@@ -15,4 +15,6 @@ global using Aurora.Coinly.Domain.Users;
 global using Aurora.Coinly.Domain.Wallets;
 global using FluentValidation;
 global using Microsoft.EntityFrameworkCore;
+global using Microsoft.Extensions.Logging;
+global using System.Diagnostics;
 global using System.Text.Json.Serialization;
