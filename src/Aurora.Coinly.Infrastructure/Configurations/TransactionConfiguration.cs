@@ -11,7 +11,7 @@ internal sealed class TransactionConfiguration : IEntityTypeConfiguration<Transa
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Description).HasMaxLength(100);
+        builder.Property(x => x.Description).HasMaxLength(Transaction.MaxDescriptionLength);
 
         builder.OwnsOne(x => x.Amount, y =>
         {
@@ -24,7 +24,7 @@ internal sealed class TransactionConfiguration : IEntityTypeConfiguration<Transa
                 .HasMaxLength(3);
         });
 
-        builder.Property(x => x.Notes).HasMaxLength(1000);
+        builder.Property(x => x.Notes).HasMaxLength(Transaction.MaxNotesLength);
 
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(40);
 

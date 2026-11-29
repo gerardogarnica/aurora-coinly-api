@@ -11,7 +11,7 @@ internal sealed class CategoryConfiguration : IEntityTypeConfiguration<Category>
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Name).HasMaxLength(100);
+        builder.Property(x => x.Name).HasMaxLength(Category.MaxNameLength);
 
         builder.Property(x => x.Type).HasConversion<string>().HasMaxLength(40);
 
@@ -22,6 +22,6 @@ internal sealed class CategoryConfiguration : IEntityTypeConfiguration<Category>
 
         builder.Property(x => x.Group).HasConversion<string>().HasMaxLength(40);
 
-        builder.Property(x => x.Notes).HasMaxLength(1000);
+        builder.Property(x => x.Notes).HasMaxLength(Category.MaxNotesLength);
     }
 }

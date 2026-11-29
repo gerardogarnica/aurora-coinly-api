@@ -10,9 +10,9 @@ internal sealed class PaymentMethodConfiguration : IEntityTypeConfiguration<Paym
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Name).HasMaxLength(100);
+        builder.Property(x => x.Name).HasMaxLength(PaymentMethod.MaxNameLength);
 
-        builder.Property(x => x.Notes).HasMaxLength(1000);
+        builder.Property(x => x.Notes).HasMaxLength(PaymentMethod.MaxNotesLength);
 
         builder
             .HasOne(x => x.Wallet)

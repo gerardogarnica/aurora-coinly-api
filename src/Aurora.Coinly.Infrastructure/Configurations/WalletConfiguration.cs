@@ -11,7 +11,7 @@ internal sealed class WalletConfiguration : IEntityTypeConfiguration<Wallet>
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Name).HasMaxLength(100);
+        builder.Property(x => x.Name).HasMaxLength(Wallet.MaxNameLength);
 
         builder.OwnsOne(x => x.AvailableAmount, y =>
         {
@@ -44,6 +44,6 @@ internal sealed class WalletConfiguration : IEntityTypeConfiguration<Wallet>
             y.Property(x => x.Value).HasColumnName("color").HasMaxLength(Color.MaxLength);
         });
 
-        builder.Property(x => x.Notes).HasMaxLength(1000);
+        builder.Property(x => x.Notes).HasMaxLength(Wallet.MaxNotesLength);
     }
 }
