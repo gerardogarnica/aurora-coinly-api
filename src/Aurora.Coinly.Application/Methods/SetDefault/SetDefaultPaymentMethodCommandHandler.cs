@@ -27,7 +27,6 @@ internal sealed class SetDefaultPaymentMethodCommandHandler(
         if (defaultMethod is not null && defaultMethod.Id != paymentMethod.Id)
         {
             defaultMethod.SetAsNotDefault(dateTimeService.UtcNow);
-            dbContext.PaymentMethods.Update(defaultMethod);
         }
 
         // Set as default
@@ -37,8 +36,6 @@ internal sealed class SetDefaultPaymentMethodCommandHandler(
         {
             return Result.Fail(result.Error);
         }
-
-        dbContext.PaymentMethods.Update(paymentMethod);
 
         await dbContext.SaveChangesAsync(cancellationToken);
 

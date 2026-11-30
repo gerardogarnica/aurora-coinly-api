@@ -65,8 +65,6 @@ internal sealed class CreatePaymentMethodCommandHandler(
         {
             var defaultMethod = methods.First(x => x.IsDefault);
             defaultMethod.SetAsNotDefault(dateTimeService.UtcNow);
-
-            dbContext.PaymentMethods.Update(defaultMethod);
         }
 
         return isDefault;

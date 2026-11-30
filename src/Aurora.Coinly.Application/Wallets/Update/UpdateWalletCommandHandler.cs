@@ -38,8 +38,6 @@ internal sealed class UpdateWalletCommandHandler(
             return Result.Fail(result.Error);
         }
 
-        dbContext.Wallets.Update(wallet);
-
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return Result.Ok();

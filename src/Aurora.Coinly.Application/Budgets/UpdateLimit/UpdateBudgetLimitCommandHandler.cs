@@ -33,8 +33,6 @@ internal sealed class UpdateBudgetLimitCommandHandler(
             return Result.Fail(result.Error);
         }
 
-        dbContext.Budgets.Update(budget);
-
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return Result.Ok();

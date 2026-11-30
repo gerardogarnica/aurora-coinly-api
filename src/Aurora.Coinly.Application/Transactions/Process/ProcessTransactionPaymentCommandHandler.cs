@@ -9,6 +9,17 @@ internal sealed class ProcessTransactionPaymentCommandHandler(
         ProcessTransactionPaymentCommand request,
         CancellationToken cancellationToken)
     {
+        // Get wallet
+        Wallet? wallet = await dbContext
+            .Wallets
+            .Include(x => x.Methods)
+            .SingleOrDefaultAsync(x => x.Id == request.WalletId && x.UserId == userContext.UserId, cancellationToken);
+
+        if (wallet is null)
+        {
+            return Result.Fail(WalletErrors.NotFound);
+        }
+
         foreach (var transactionId in request.TransactionIds)
         {
             // Get transaction
@@ -22,17 +33,6 @@ internal sealed class ProcessTransactionPaymentCommandHandler(
                 return Result.Fail(TransactionErrors.NotFound);
             }
 
-            // Get wallet
-            Wallet? wallet = await dbContext
-                .Wallets
-                .Include(x => x.Methods)
-                .SingleOrDefaultAsync(x => x.Id == request.WalletId && x.UserId == userContext.UserId, cancellationToken);
-
-            if (wallet is null)
-            {
-                return Result.Fail(WalletErrors.NotFound);
-            }
-
             // Pay transaction
             var result = transaction.Pay(
                 wallet,
@@ -43,8 +43,6 @@ internal sealed class ProcessTransactionPaymentCommandHandler(
             {
                 return Result.Fail(result.Error);
             }
-
-            dbContext.Transactions.Update(transaction);
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);

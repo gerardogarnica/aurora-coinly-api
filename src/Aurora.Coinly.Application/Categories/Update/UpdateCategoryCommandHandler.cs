@@ -39,8 +39,6 @@ internal sealed class UpdateCategoryCommandHandler(
             return Result.Fail(result.Error);
         }
 
-        dbContext.Categories.Update(category);
-
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return Result.Ok();

@@ -31,8 +31,6 @@ internal sealed class UndoTransactionPaymentCommandHandler(
             return Result.Fail(result.Error);
         }
 
-        dbContext.Transactions.Update(transaction);
-
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return Result.Ok();

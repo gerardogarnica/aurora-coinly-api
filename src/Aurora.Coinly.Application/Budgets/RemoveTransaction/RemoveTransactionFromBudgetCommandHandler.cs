@@ -40,8 +40,6 @@ internal sealed class RemoveTransactionFromBudgetCommandHandler(
             return Result.Fail(result.Error);
         }
 
-        dbContext.Budgets.Update(budget);
-
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return Result.Ok();

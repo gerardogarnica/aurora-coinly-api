@@ -47,8 +47,6 @@ internal sealed class UpdatePaymentMethodCommandHandler(
             return Result.Fail(result.Error);
         }
 
-        dbContext.PaymentMethods.Update(paymentMethod);
-
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return Result.Ok();

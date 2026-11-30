@@ -59,9 +59,6 @@ internal sealed class TransferBetweenWalletsCommandHandler(
             return Result.Fail(depositResult.Error);
         }
 
-        dbContext.Wallets.Update(sourceWallet);
-        dbContext.Wallets.Update(destinationWallet);
-
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return Result.Ok();

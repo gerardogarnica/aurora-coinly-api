@@ -76,10 +76,6 @@ internal sealed class AddSummaryTransactionCommandHandler(
         {
             dbContext.MonthlySummaries.AddRange(summaries);
         }
-        else
-        {
-            dbContext.MonthlySummaries.Update(result.Value);
-        }
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
