@@ -16,11 +16,11 @@ What they enforce is listed in `CLAUDE.md` ("Conventions enforced by architectur
 - **Never use `.BeImmutable()` on records.** `init` accessors compile to non-readonly backing fields, so every record is reported as mutable. Detect a record by the synthesized `<Clone>$` method instead.
 - **`Type.Name` carries the generic arity** (``Result`1``), so trim at the backtick before any suffix check.
 - **A reflection test that selects zero types passes silently.** When adding one, verify the selector actually matches something before trusting the green. In `ApplicationLayerTests`, `SelectImplementations` and `SelectValidators` assert `ShouldNotBeEmpty()` before returning the selection.
+- `Domain_Should_NotHaveDependencyOn_*` only checks the other Coinly assemblies. It cannot express "Domain has no third-party dependencies"; if that rule is ever wanted, use `Assembly.GetReferencedAssemblies()`. Domain has no `PackageReference` today, so only `System.*` assemblies would show up.
 
 ## Handler and validator names
 
 `Handler_Should_BeNamedAfterItsRequest` and `Validator_Should_BeNamedAfterItsRequest` read the request type from the generic argument (`ICommandHandler<TCommand>`, `AbstractValidator<T>`) and expect its name without the `Command`/`Query` suffix plus `Handler` or `Validator` (`CreateWalletCommand` → `CreateWalletHandler`, `CreateWalletValidator`). The failure message lists each misnamed type with the name it should have. The behaviors in `Abstractions/Behaviors` implement the handler interfaces too, so the naming test excludes that namespace; they still count for `sealed` and visibility.
-- `Domain_Should_NotHaveDependencyOn_*` only checks the other Coinly assemblies. It cannot express "Domain has no third-party dependencies"; if that rule is ever wanted, use `Assembly.GetReferencedAssemblies()`. Domain has no `PackageReference` today, so only `System.*` assemblies would show up.
 
 ## Scope
 

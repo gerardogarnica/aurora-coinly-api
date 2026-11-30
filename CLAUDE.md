@@ -47,7 +47,7 @@ Package versions are centrally managed in `Directory.Packages.props` — add `<P
 Each use case lives in its own folder: `src/Aurora.Coinly.Application/<Feature>/<UseCase>/` containing `XxxCommand`/`XxxQuery`, its handler `XxxHandler` and optionally `XxxValidator` (named after the use case: `CreateWalletCommand` → `CreateWalletHandler`, `CreateWalletValidator`). The matching endpoint is one class per file in `src/Aurora.Coinly.Api/Endpoints/<Feature>/`.
 
 - Custom messaging abstractions in `Application/Abstractions/Messaging`: `ICommand`, `ICommand<TResponse>`, `IQuery<TResponse>`, `ICommandHandler<>`, `ICommandHandler<,>`, `IQueryHandler<,>`, `IDomainEventHandler<>`.
-- Handlers are auto-registered via Scrutor assembly scanning (`Application/DependencyInjection.cs`) and decorated with `ValidationBehavior` (runs FluentValidation validators, for commands and queries) and `LoggingBehavior`.
+- Handlers are auto-registered via Scrutor assembly scanning (`Application/DependencyInjection.cs`) and decorated, outermost first, with `LoggingBehavior`, `PerformanceBehavior` (warns over 500 ms) and `ValidationBehavior` (runs FluentValidation validators, for commands and queries).
 - Endpoints implement `IBaseEndpoint.MapEndpoint`, are discovered by reflection (`BaseEndpointExtensions`), and inject the handler interface directly (e.g. `ICommandHandler<CreateWalletCommand, Guid>`). Endpoints map an API request record → command, call `handler.Handle`, and convert with `result.Match(onSuccess, ApiResponses.Problem)`.
 - Endpoint tag names live in `Endpoints/EndpointTags.cs`. Most endpoints call `.RequireAuthorization()`; the current user comes from `IUserContext.UserId`.
 
