@@ -7,7 +7,7 @@ internal sealed class UpdatePaymentMethodCommandValidator : AbstractValidator<Up
         RuleFor(x => x.Name)
             .NotEmpty()
             .MinimumLength(3)
-            .MaximumLength(100);
+            .MaximumLength(PaymentMethod.MaxNameLength);
 
         RuleFor(x => x.MaxDaysToReverse)
             .NotEmpty()
@@ -31,6 +31,6 @@ internal sealed class UpdatePaymentMethodCommandValidator : AbstractValidator<Up
             .InclusiveBetween(1, 31)
             .When(x => !x.AutoMarkAsPaid);
 
-        RuleFor(x => x.Notes).MaximumLength(1000);
+        RuleFor(x => x.Notes).MaximumLength(PaymentMethod.MaxNotesLength);
     }
 }

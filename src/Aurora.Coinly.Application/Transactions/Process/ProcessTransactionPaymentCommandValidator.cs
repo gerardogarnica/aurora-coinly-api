@@ -1,6 +1,4 @@
-﻿using FluentValidation;
-
-namespace Aurora.Coinly.Application.Transactions.Process;
+﻿namespace Aurora.Coinly.Application.Transactions.Process;
 
 internal sealed class ProcessTransactionPaymentCommandValidator : AbstractValidator<ProcessTransactionPaymentCommand>
 {

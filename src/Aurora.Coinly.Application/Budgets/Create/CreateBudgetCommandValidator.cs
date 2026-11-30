@@ -2,23 +2,19 @@
 
 internal sealed class CreateBudgetCommandValidator : AbstractValidator<CreateBudgetCommand>
 {
-    public CreateBudgetCommandValidator()
+    public CreateBudgetCommandValidator(IDateTimeService dateTimeService)
     {
+        int currentYear = dateTimeService.Today.Year;
+
         RuleFor(x => x.Year)
-            .InclusiveBetween(DateTime.UtcNow.Year, DateTime.UtcNow.Year + 1)
+            .InclusiveBetween(currentYear, currentYear + 1)
             .WithMessage("'{PropertyName}' must be between {From} and {To}.");
 
         RuleFor(x => x.CurrencyCode)
-            .NotEmpty()
-            .Must(BeAValidCurrencyCode).WithMessage("'{PropertyName}' is not a valid currency code.");
+            .MustBeValidCurrencyCode();
 
         RuleFor(x => x.AmountLimit)
             .GreaterThanOrEqualTo(0)
             .PrecisionScale(9, 2, true);
-    }
-
-    private static bool BeAValidCurrencyCode(string currencyCode)
-    {
-        return Currency.All.Contains(Currency.FromCode(currencyCode));
     }
 }

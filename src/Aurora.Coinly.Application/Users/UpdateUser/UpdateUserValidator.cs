@@ -6,10 +6,10 @@ internal sealed class UpdateUserValidator : AbstractValidator<UpdateUserCommand>
     {
         RuleFor(x => x.FirstName)
             .NotEmpty()
-            .MaximumLength(100);
+            .MaximumLength(User.MaxNameLength);
 
         RuleFor(x => x.LastName)
             .NotEmpty()
-            .MaximumLength(100);
+            .MaximumLength(User.MaxNameLength);
     }
 }

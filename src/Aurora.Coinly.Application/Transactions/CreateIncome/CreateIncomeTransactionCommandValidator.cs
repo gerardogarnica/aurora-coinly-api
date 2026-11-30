@@ -9,7 +9,7 @@ internal sealed class CreateIncomeTransactionCommandValidator : AbstractValidato
         RuleFor(x => x.Description)
             .NotEmpty()
             .MinimumLength(3)
-            .MaximumLength(100);
+            .MaximumLength(Transaction.MaxDescriptionLength);
 
         RuleFor(x => x.TransactionDate)
             .NotEmpty()
@@ -17,20 +17,14 @@ internal sealed class CreateIncomeTransactionCommandValidator : AbstractValidato
             .WithMessage("'{PropertyName}' must be today or in the past.");
 
         RuleFor(x => x.CurrencyCode)
-            .NotEmpty()
-            .Must(BeAValidCurrencyCode).WithMessage("'{PropertyName}' is not a valid currency code.");
+            .MustBeValidCurrencyCode();
 
         RuleFor(x => x.Amount)
             .GreaterThan(0)
             .PrecisionScale(9, 2, true);
 
-        RuleFor(x => x.Notes).MaximumLength(1000);
+        RuleFor(x => x.Notes).MaximumLength(Transaction.MaxNotesLength);
 
         RuleFor(x => x.WalletId).NotEmpty();
-    }
-
-    private static bool BeAValidCurrencyCode(string currencyCode)
-    {
-        return Currency.All.Contains(Currency.FromCode(currencyCode));
     }
 }

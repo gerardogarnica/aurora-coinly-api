@@ -9,11 +9,10 @@ internal sealed class CreateWalletCommandValidator : AbstractValidator<CreateWal
         RuleFor(x => x.Name)
             .NotEmpty()
             .MinimumLength(3)
-            .MaximumLength(100);
+            .MaximumLength(Wallet.MaxNameLength);
 
         RuleFor(x => x.CurrencyCode)
-            .NotEmpty()
-            .Must(BeAValidCurrencyCode).WithMessage("'{PropertyName}' is not a valid currency code.");
+            .MustBeValidCurrencyCode();
 
         RuleFor(x => x.Amount)
             .GreaterThanOrEqualTo(0)
@@ -21,11 +20,6 @@ internal sealed class CreateWalletCommandValidator : AbstractValidator<CreateWal
 
         RuleFor(x => x.Color).MustBeValidColor();
 
-        RuleFor(x => x.Notes).MaximumLength(1000);
-    }
-
-    private static bool BeAValidCurrencyCode(string currencyCode)
-    {
-        return Currency.All.Contains(Currency.FromCode(currencyCode));
+        RuleFor(x => x.Notes).MaximumLength(Wallet.MaxNotesLength);
     }
 }

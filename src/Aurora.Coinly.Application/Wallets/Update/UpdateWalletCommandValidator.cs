@@ -9,10 +9,10 @@ internal sealed class UpdateWalletCommandValidator : AbstractValidator<UpdateWal
         RuleFor(x => x.Name)
             .NotEmpty()
             .MinimumLength(3)
-            .MaximumLength(100);
+            .MaximumLength(Wallet.MaxNameLength);
 
         RuleFor(x => x.Color).MustBeValidColor();
 
-        RuleFor(x => x.Notes).MaximumLength(1000);
+        RuleFor(x => x.Notes).MaximumLength(Wallet.MaxNotesLength);
     }
 }

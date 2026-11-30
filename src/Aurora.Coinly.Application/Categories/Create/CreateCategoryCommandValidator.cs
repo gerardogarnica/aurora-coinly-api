@@ -9,7 +9,7 @@ internal sealed class CreateCategoryCommandValidator : AbstractValidator<CreateC
         RuleFor(x => x.Name)
             .NotEmpty()
             .MinimumLength(3)
-            .MaximumLength(100);
+            .MaximumLength(Category.MaxNameLength);
 
         RuleFor(x => x.MaxDaysToReverse)
             .NotEmpty()
@@ -17,6 +17,6 @@ internal sealed class CreateCategoryCommandValidator : AbstractValidator<CreateC
 
         RuleFor(x => x.Color).MustBeValidColor();
 
-        RuleFor(x => x.Notes).MaximumLength(1000);
+        RuleFor(x => x.Notes).MaximumLength(Category.MaxNotesLength);
     }
 }
