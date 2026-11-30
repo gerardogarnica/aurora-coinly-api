@@ -54,8 +54,6 @@ internal sealed class UpdateSummarySavingsHandler(
                 .ToListAsync(cancellationToken);
 
             summaries.ForEach(x => x.UpdateSavings(request.Amount, request.IsIncrement));
-
-            dbContext.MonthlySummaries.UpdateRange(summaries);
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);

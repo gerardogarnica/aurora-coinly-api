@@ -4,6 +4,12 @@ internal sealed class ProcessTransactionPaymentValidator : AbstractValidator<Pro
 {
     public ProcessTransactionPaymentValidator(IDateTimeService dateTimeService)
     {
+        RuleFor(x => x.TransactionIds)
+            .Cascade(CascadeMode.Stop)
+            .NotEmpty()
+            .Must(ids => ids.Distinct().Count() == ids.Length)
+            .WithMessage("'{PropertyName}' must not contain duplicates.");
+
         RuleFor(x => x.PaymentDate)
             .NotEmpty()
             .LessThanOrEqualTo(dateTimeService.Today)
