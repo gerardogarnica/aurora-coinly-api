@@ -23,7 +23,7 @@ Enums are persisted as strings (`HasConversion<string>().HasMaxLength(40)`), so 
 
 ## Money
 
-- Every amount is a `Money`, never a bare `decimal` on an entity. Columns are `numeric(9, 2)` and validators use `MustBePositiveAmount()` (> 0) or `MustBeNonNegativeAmount()` (>= 0) from `MoneyRuleExtensions`, whose `Precision` and `Scale` match the column.
+- Every amount is a `Money`, never a bare `decimal` on an entity. `MonthlySummary` (`TotalIncome`, `TotalExpense`, `Savings`) is the existing exception; don't copy it. The precision lives in `Money.Precision` and `Money.Scale` (9, 2): EF maps amounts with `.HasMoneyColumnType()` (`numeric(9, 2)`) and validators use `MustBePositiveAmount()` (> 0) or `MustBeNonNegativeAmount()` (>= 0) from `MoneyRuleExtensions`.
 - `Money` operators throw `InvalidOperationException` when currencies differ. Aggregates check first and return a `Result` (`WalletErrors.CurrenciesNotMatch`), so the exception means a bug.
 - The dashboard aggregates in a fixed `USD` (`GetDashboardSummaryHandler.CurrencyCode`). Multi-currency is on the roadmap; until then, a feature that sums across wallets must either filter by currency or say in its spec why it doesn't need to.
 

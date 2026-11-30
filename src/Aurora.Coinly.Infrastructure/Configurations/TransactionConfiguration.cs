@@ -1,5 +1,4 @@
-﻿using Aurora.Coinly.Domain.Shared;
-using Aurora.Coinly.Domain.Transactions;
+﻿using Aurora.Coinly.Domain.Transactions;
 
 namespace Aurora.Coinly.Infrastructure.Configurations;
 
@@ -17,7 +16,7 @@ internal sealed class TransactionConfiguration : IEntityTypeConfiguration<Transa
         {
             y.Property(x => x.Amount)
                 .HasColumnName("amount")
-                .HasColumnType("numeric(9, 2)");
+                .HasMoneyColumnType();
 
             y.Property(x => x.Currency)
                 .HasConversion(x => x.Code, code => Currency.FromCode(code))

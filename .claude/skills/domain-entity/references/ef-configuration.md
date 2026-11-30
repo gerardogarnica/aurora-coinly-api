@@ -35,7 +35,7 @@ Two settings apply to every configuration, so do not restate them per entity:
 ## Properties
 
 - String properties MUST have `HasMaxLength()` with a `public const int` declared on the entity (`Wallet.MaxNameLength` 100, `Wallet.MaxNotesLength` 1000, `Transaction.MaxDescriptionLength`). The validator reuses the same constant, so the number lives in one place.
-- Money amounts are `numeric(9, 2)`, matching `MoneyRuleExtensions.Precision` and `Scale` in the validators (`MustBePositiveAmount()`, `MustBeNonNegativeAmount()`).
+- Money amounts are `numeric(9, 2)` from `Money.Precision` and `Money.Scale`: map them with `.HasMoneyColumnType()` (`Infrastructure/Database/MoneyColumnExtensions.cs`), never a hand-written `HasColumnType("numeric(9, 2)")`. The validators read the same constants through `MustBePositiveAmount()` and `MustBeNonNegativeAmount()`.
 - Enums are stored as strings: `.HasConversion<string>().HasMaxLength(40)`.
 - Foreign keys and relationships MUST be configured explicitly.
 
@@ -107,7 +107,7 @@ builder.OwnsOne(x => x.AvailableAmount, y =>
 {
     y.Property(x => x.Amount)
         .HasColumnName("available_amount")
-        .HasColumnType("numeric(9, 2)");
+        .HasMoneyColumnType();
 
     y.Property(x => x.Currency)
         .HasConversion(x => x.Code, code => Currency.FromCode(code))
@@ -173,7 +173,7 @@ internal sealed class {Entity}Configuration : IEntityTypeConfiguration<{Entity}>
         {
             y.Property(x => x.Amount)
                 .HasColumnName("target_amount")
-                .HasColumnType("numeric(9, 2)");
+                .HasMoneyColumnType();
 
             y.Property(x => x.Currency)
                 .HasConversion(x => x.Code, code => Currency.FromCode(code))

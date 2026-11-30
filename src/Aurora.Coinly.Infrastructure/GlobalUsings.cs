@@ -2,6 +2,7 @@
 global using Aurora.Coinly.Application.Abstractions.Exceptions;
 global using Aurora.Coinly.Application.Abstractions.Time;
 global using Aurora.Coinly.Domain.Abstractions;
+global using Aurora.Coinly.Domain.Shared;
 global using Aurora.Coinly.Infrastructure.Cryptography;
 global using Aurora.Coinly.Infrastructure.Database;
 global using Aurora.Coinly.Infrastructure.Outbox;
@@ -14,3 +15,4 @@ global using Microsoft.Extensions.Options;
 global using Microsoft.IdentityModel.Tokens;
 global using Newtonsoft.Json;
 global using Quartz;
+global using System.Globalization;
