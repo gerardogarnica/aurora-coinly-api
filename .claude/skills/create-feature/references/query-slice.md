@@ -7,13 +7,13 @@ src/Aurora.Coinly.Application/{Feature}/
 ├── {Entity}Model.cs                       ← record + ToModel() extension, shared by the feature's queries
 ├── GetById/
 │   ├── Get{Entity}ByIdQuery.cs
-│   └── Get{Entity}ByIdQueryHandler.cs
+│   └── Get{Entity}ByIdHandler.cs
 └── GetList/
     ├── Get{Entity}ListQuery.cs
-    └── Get{Entity}ListQueryHandler.cs
+    └── Get{Entity}ListHandler.cs
 ```
 
-**Queries are not validated.** `ValidationBehavior` decorates `ICommandHandler<>` and `ICommandHandler<,>` only (`Application/DependencyInjection.cs`), so a validator written for a query never runs. Route constraints and model binding cover the input; anything else (a date range that must be ordered) is checked in the handler and returned as a `Result.Fail(...)`, or the decorator is extended to queries as a deliberate change.
+**Queries are validated like commands.** `ValidationBehavior.QueryHandler<,>` decorates `IQueryHandler<,>` (`Application/DependencyInjection.cs`), so a `{UseCase}Validator` runs before the handler and a failure returns a `ValidationError` (400). Write one only when the query has input rules beyond route constraints and model binding (`GetWalletHistoryValidator`: `DateTo >= DateFrom`). A handler that builds a value object still checks the factory's `Result` (`DateRange.Create`).
 
 | Shape | Returns |
 |---|---|
@@ -63,10 +63,10 @@ public sealed record Get{Entity}ByIdQuery(Guid Id) : IQuery<{Entity}Model>;
 ```
 
 ```csharp
-// src/Aurora.Coinly.Application/{Feature}/GetById/Get{Entity}ByIdQueryHandler.cs
+// src/Aurora.Coinly.Application/{Feature}/GetById/Get{Entity}ByIdHandler.cs
 namespace Aurora.Coinly.Application.{Feature}.GetById;
 
-internal sealed class Get{Entity}ByIdQueryHandler(
+internal sealed class Get{Entity}ByIdHandler(
     ICoinlyDbContext dbContext,
     IUserContext userContext) : IQueryHandler<Get{Entity}ByIdQuery, {Entity}Model>
 {
@@ -101,10 +101,10 @@ public sealed record Get{Entity}ListQuery(bool ShowDeleted) : IQuery<IReadOnlyCo
 ```
 
 ```csharp
-// src/Aurora.Coinly.Application/{Feature}/GetList/Get{Entity}ListQueryHandler.cs
+// src/Aurora.Coinly.Application/{Feature}/GetList/Get{Entity}ListHandler.cs
 namespace Aurora.Coinly.Application.{Feature}.GetList;
 
-internal sealed class Get{Entity}ListQueryHandler(
+internal sealed class Get{Entity}ListHandler(
     ICoinlyDbContext dbContext,
     IUserContext userContext) : IQueryHandler<Get{Entity}ListQuery, IReadOnlyCollection<{Entity}Model>>
 {
@@ -151,7 +151,7 @@ See `.claude/rules/ef-core-queries.md` for query shape rules.
 
 ## Rules
 
-- Queries are `public sealed record`s implementing `IQuery<TResponse>`; one handler each, `internal sealed`, suffix `QueryHandler`.
+- Queries are `public sealed record`s implementing `IQuery<TResponse>`; one handler each, `internal sealed`, named `{UseCase}Handler` (`GetWalletByIdQuery` → `GetWalletByIdHandler`).
 - **Return models, never domain entities.**
 - **Always filter by `userContext.UserId`.**
 - `AsNoTracking()` — nothing in a query is meant to be saved.
@@ -166,9 +166,6 @@ public sealed record Get{Entity}ByIdQuery(Guid Id) : IQuery<{Entity}>;
 
 // ✅ CORRECT: a model DTO
 public sealed record Get{Entity}ByIdQuery(Guid Id) : IQuery<{Entity}Model>;
-
-// ❌ WRONG: a query validator — it is never executed
-internal sealed class Get{Entity}ByIdQueryValidator : AbstractValidator<Get{Entity}ByIdQuery> { }
 
 // ❌ WRONG: string interpolation into SQL
 string sql = $"SELECT * FROM coinly.wallets WHERE name = '{request.Name}'";

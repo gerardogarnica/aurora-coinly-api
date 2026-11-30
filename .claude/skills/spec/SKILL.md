@@ -66,7 +66,7 @@ Presenta en el chat un borrador corto (objetivo, alcance, diseño a grandes rasg
 - Antes de diseñar las capas, lee las skills que se usarán al implementar, para que el diseño ya siga sus convenciones (no las ejecutes: aquí no se escribe código):
   - `.claude/skills/domain-entity/SKILL.md` y sus referencias `aggregate-root.md`, `errors-and-events.md` y `ef-configuration.md` (la tabla "Persistence consequences" decide el mapping y la sección 8 del spec);
   - `.claude/skills/create-feature/SKILL.md` y sus referencias `command-slice.md`, `query-slice.md` y `endpoint.md` (comando o consulta, nombres, carpeta por caso de uso, endpoint).
-  - Usa en el spec sus nombres exactos: `{Verb}{Entity}Command`, `{Verb}{Entity}CommandHandler`, `{Entity}Errors.{Code}`, `{Entity}Model`, `Endpoints/{Feature}/{UseCase}.cs`.
+  - Usa en el spec sus nombres exactos: `{Verb}{Entity}Command`, `{Verb}{Entity}Handler`, `{Entity}Errors.{Code}`, `{Entity}Model`, `Endpoints/{Feature}/{UseCase}.cs`.
 - Presenta el diseño en el orden de la plantilla: capas (Domain, Application, Infrastructure, API), errores y códigos HTTP, datos y migraciones, tests.
 - Ten en cuenta lo propio de Coinly: todo dato pertenece a un usuario (filtro por `UserId`, `NotFound` si no es suyo), los efectos en otros agregados van por eventos de dominio y el outbox, y los importes son `Money` (`numeric(9, 2)`).
 - Ajusta la extensión a la complejidad: unas frases si es directo, hasta 200–300 palabras si tiene matices.

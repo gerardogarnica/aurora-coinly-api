@@ -5,8 +5,8 @@ A command is a state change. Every command slice lives in its own folder:
 ```
 src/Aurora.Coinly.Application/{Feature}/{UseCase}/
 ├── {Verb}{Entity}Command.cs
-├── {Verb}{Entity}CommandHandler.cs
-└── {Verb}{Entity}CommandValidator.cs
+├── {Verb}{Entity}Handler.cs
+└── {Verb}{Entity}Validator.cs
 ```
 
 | Interface | Handler returns | Use for |
@@ -29,42 +29,38 @@ public sealed record Create{Entity}Command(
 ```
 
 ```csharp
-// src/Aurora.Coinly.Application/{Feature}/Create/Create{Entity}CommandValidator.cs
+// src/Aurora.Coinly.Application/{Feature}/Create/Create{Entity}Validator.cs
 namespace Aurora.Coinly.Application.{Feature}.Create;
 
-internal sealed class Create{Entity}CommandValidator : AbstractValidator<Create{Entity}Command>
+internal sealed class Create{Entity}Validator : AbstractValidator<Create{Entity}Command>
 {
-    public Create{Entity}CommandValidator()
+    public Create{Entity}Validator()
     {
         RuleFor(x => x.Name)
             .NotEmpty()
             .MinimumLength(3)
-            .MaximumLength(100);
+            .MaximumLength({Entity}.MaxNameLength);
 
-        RuleFor(x => x.CurrencyCode)
-            .NotEmpty()
-            .Must(BeAValidCurrencyCode).WithMessage("'{PropertyName}' is not a valid currency code.");
+        // NotEmpty + a code in Currency.All
+        RuleFor(x => x.CurrencyCode).MustBeValidCurrencyCode();
 
         RuleFor(x => x.Amount)
             .GreaterThanOrEqualTo(0)
             .PrecisionScale(9, 2, true);
 
-        // NotEmpty + MaximumLength(Color.MaxLength); needs using Aurora.Coinly.Application.Abstractions.Validations
+        // NotEmpty + MaximumLength(Color.MaxLength)
         RuleFor(x => x.Color).MustBeValidColor();
 
-        RuleFor(x => x.Notes).MaximumLength(1000);
+        RuleFor(x => x.Notes).MaximumLength({Entity}.MaxNotesLength);
     }
-
-    private static bool BeAValidCurrencyCode(string currencyCode) =>
-        Currency.All.Contains(Currency.FromCode(currencyCode));
 }
 ```
 
 ```csharp
-// src/Aurora.Coinly.Application/{Feature}/Create/Create{Entity}CommandHandler.cs
+// src/Aurora.Coinly.Application/{Feature}/Create/Create{Entity}Handler.cs
 namespace Aurora.Coinly.Application.{Feature}.Create;
 
-internal sealed class Create{Entity}CommandHandler(
+internal sealed class Create{Entity}Handler(
     ICoinlyDbContext dbContext,
     IUserContext userContext,
     IDateTimeService dateTimeService) : ICommandHandler<Create{Entity}Command, Guid>
@@ -125,10 +121,10 @@ public sealed record Update{Entity}Command(
 ```
 
 ```csharp
-// src/Aurora.Coinly.Application/{Feature}/Update/Update{Entity}CommandHandler.cs
+// src/Aurora.Coinly.Application/{Feature}/Update/Update{Entity}Handler.cs
 namespace Aurora.Coinly.Application.{Feature}.Update;
 
-internal sealed class Update{Entity}CommandHandler(
+internal sealed class Update{Entity}Handler(
     ICoinlyDbContext dbContext,
     IUserContext userContext,
     IDateTimeService dateTimeService) : ICommandHandler<Update{Entity}Command>
@@ -173,8 +169,6 @@ internal sealed class Update{Entity}CommandHandler(
 }
 ```
 
-Existing handlers (`UpdateCategoryCommandHandler`, `UpdateBudgetLimitCommandHandler`) still call `dbContext.X.Update(entity)` on the tracked entity. It works today but is redundant; don't copy it into new handlers (see Tracking rules).
-
 ## Tracking rules
 
 - **Don't call `Update()` on an entity you loaded from the context.** It is already tracked; `SaveChangesAsync` detects the changes. `Update()` only adds risk: it marks every entity in the graph `Modified` when its key is set.
@@ -197,10 +191,13 @@ if (wallet is null)
 ## Validation rules reference
 
 ```csharp
-// Strings
+// Strings — the length is a constant on the entity, shared with its EF configuration
 RuleFor(x => x.Name)
     .NotEmpty()
-    .MaximumLength(100);
+    .MaximumLength({Entity}.MaxNameLength);
+
+// Currency codes
+RuleFor(x => x.CurrencyCode).MustBeValidCurrencyCode();
 
 // Money amounts — match the numeric(9, 2) column
 RuleFor(x => x.Amount)

@@ -141,8 +141,8 @@ dotnet add reference ../{name}.Infrastructure/{name}.Infrastructure.csproj
 | Interfaces | IPascalCase | `IDomainEvent` |
 | Commands | `[Acción][Entidad]Command` | `CreateWalletCommand` |
 | Queries | `Get[Entidad][ById\|List]Query` | `GetWalletByIdQuery` |
-| Handlers | `[Command\|Query]Handler` | `CreateWalletCommandHandler` |
-| Validators | `[Command]Validator` | `CreateWalletCommandValidator` |
+| Handlers | `{UseCase}Handler` (sin `Command`/`Query`) | `CreateWalletHandler` ||Query]Handler` | `CreateWalletHandler` |
+| Validators | `{UseCase}Validator` | `CreateWalletValidator` |
 | Models | `[Entidad]Model` | `WalletModel` |
 | Domain events | `[Entidad][Hecho]Event` | `WalletSavingsUpdatedEvent` |
 | Handlers de eventos | `[Efecto]On[Hecho]EventHandler` | `UpdateSummaryOnTransactionPaidEventHandler` |
@@ -173,7 +173,7 @@ Se registran con Scrutor mediante `services.Decorate(...)`, sin registro manual 
 LoggingBehavior → ValidationBehavior → handler
 ```
 
-Logging envuelve a validation para que el log capture el round-trip completo, incluidos los fallos de validación. Decide explícitamente si `ValidationBehavior` decora también a los queries o solo a los commands — en Aurora Coinly decora **solo los commands**.
+Logging envuelve a validation para que el log capture el round-trip completo, incluidos los fallos de validación. Decide explícitamente si `ValidationBehavior` decora también a los queries o solo a los commands — en Aurora Coinly decora **commands y queries**.
 
 ## Errores frecuentes
 
