@@ -14,7 +14,6 @@ internal sealed class CreateBudgetValidator : AbstractValidator<CreateBudgetComm
             .MustBeValidCurrencyCode();
 
         RuleFor(x => x.AmountLimit)
-            .GreaterThanOrEqualTo(0)
-            .PrecisionScale(9, 2, true);
+            .MustBeNonNegativeAmount();
     }
 }

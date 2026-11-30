@@ -15,8 +15,7 @@ internal sealed class CreateWalletValidator : AbstractValidator<CreateWalletComm
             .MustBeValidCurrencyCode();
 
         RuleFor(x => x.Amount)
-            .GreaterThanOrEqualTo(0)
-            .PrecisionScale(9, 2, true);
+            .MustBeNonNegativeAmount();
 
         RuleFor(x => x.Color).MustBeValidColor();
 

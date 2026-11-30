@@ -44,9 +44,8 @@ internal sealed class Create{Entity}Validator : AbstractValidator<Create{Entity}
         // NotEmpty + a code in Currency.All
         RuleFor(x => x.CurrencyCode).MustBeValidCurrencyCode();
 
-        RuleFor(x => x.Amount)
-            .GreaterThanOrEqualTo(0)
-            .PrecisionScale(9, 2, true);
+        // >= 0 and numeric(9, 2)
+        RuleFor(x => x.Amount).MustBeNonNegativeAmount();
 
         // NotEmpty + MaximumLength(Color.MaxLength)
         RuleFor(x => x.Color).MustBeValidColor();
@@ -199,10 +198,9 @@ RuleFor(x => x.Name)
 // Currency codes
 RuleFor(x => x.CurrencyCode).MustBeValidCurrencyCode();
 
-// Money amounts — match the numeric(9, 2) column
-RuleFor(x => x.Amount)
-    .GreaterThan(0)
-    .PrecisionScale(9, 2, true);
+// Money amounts — MoneyRuleExtensions matches the numeric(9, 2) column
+RuleFor(x => x.Amount).MustBePositiveAmount();      // > 0: transactions, transfers, assignments
+RuleFor(x => x.AmountLimit).MustBeNonNegativeAmount(); // >= 0: opening balances, budget limits
 
 // Guids
 RuleFor(x => x.WalletId)

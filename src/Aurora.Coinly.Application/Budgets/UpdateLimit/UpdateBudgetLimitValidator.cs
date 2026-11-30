@@ -5,7 +5,6 @@ internal sealed class UpdateBudgetLimitValidator : AbstractValidator<UpdateBudge
     public UpdateBudgetLimitValidator()
     {
         RuleFor(x => x.AmountLimit)
-            .GreaterThanOrEqualTo(0)
-            .PrecisionScale(9, 2, true);
+            .MustBeNonNegativeAmount();
     }
 }

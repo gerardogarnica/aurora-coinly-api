@@ -5,7 +5,6 @@ internal sealed class AssignToAvailableValidator : AbstractValidator<AssignToAva
     public AssignToAvailableValidator()
     {
         RuleFor(x => x.Amount)
-            .GreaterThan(0)
-            .PrecisionScale(9, 2, true);
+            .MustBePositiveAmount();
     }
 }

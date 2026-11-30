@@ -82,7 +82,7 @@ Its error catalog goes in a separate `{ValueObject}Errors.cs` in the same folder
 - Private constructor; the static factory is the only way in. The constructor only assigns; validation lives in the factory, because EF Core and the outbox's Json.NET resolver both build the value object through that constructor. Name its parameters after the properties (`value` → `Value`), which both bind by name.
 - No serializer or persistence attributes: Domain references no NuGet package.
 - Normalize before validating (`Trim()`) so the stored form is canonical and the length check applies to what is stored.
-- `public const int MaxLength` when there is a length limit; the EF configuration (`HasMaxLength(Color.MaxLength)`) and the validators reuse it, so the number lives in one place. A string field shared by several commands gets one rule extension in its own `internal static class {ValueObject}RuleExtensions` under `Application/Abstractions/Validations/` (`ColorRuleExtensions.MustBeValidColor()`, `CurrencyRuleExtensions.MustBeValidCurrencyCode()`, `PasswordRuleExtensions.MustBeStrongPassword()`).
+- `public const int MaxLength` when there is a length limit; the EF configuration (`HasMaxLength(Color.MaxLength)`) and the validators reuse it, so the number lives in one place. A string field shared by several commands gets one rule extension in its own `internal static class {ValueObject}RuleExtensions` under `Application/Abstractions/Validations/` (`ColorRuleExtensions.MustBeValidColor()`, `CurrencyRuleExtensions.MustBeValidCurrencyCode()`, `MoneyRuleExtensions.MustBePositiveAmount()`, `PasswordRuleExtensions.MustBeStrongPassword()`).
 - Consumers unwrap with `.Value` only after checking `.IsSuccessful`.
 
 ## Persistence

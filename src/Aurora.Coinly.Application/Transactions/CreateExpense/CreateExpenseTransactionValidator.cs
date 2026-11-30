@@ -22,8 +22,7 @@ internal sealed class CreateExpenseTransactionValidator : AbstractValidator<Crea
             .MustBeValidCurrencyCode();
 
         RuleFor(x => x.Amount)
-            .GreaterThan(0)
-            .PrecisionScale(9, 2, true);
+            .MustBePositiveAmount();
 
         RuleFor(x => x.Notes).MaximumLength(Transaction.MaxNotesLength);
 

@@ -5,7 +5,6 @@ internal sealed class TransferBetweenWalletsValidator : AbstractValidator<Transf
     public TransferBetweenWalletsValidator()
     {
         RuleFor(x => x.Amount)
-            .GreaterThan(0)
-            .PrecisionScale(9, 2, true);
+            .MustBePositiveAmount();
     }
 }
