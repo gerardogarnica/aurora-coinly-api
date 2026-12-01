@@ -11,7 +11,7 @@ internal static class LoggingBehavior
             TCommand command,
             CancellationToken cancellationToken)
         {
-            LogProcessing(logger, typeof(TCommand).Name, command);
+            LogProcessing(logger, typeof(TCommand).Name);
 
             Result<TResponse> result = await innerHandler.Handle(command, cancellationToken);
 
@@ -30,7 +30,7 @@ internal static class LoggingBehavior
             TCommand command,
             CancellationToken cancellationToken)
         {
-            LogProcessing(logger, typeof(TCommand).Name, command);
+            LogProcessing(logger, typeof(TCommand).Name);
 
             Result result = await innerHandler.Handle(command, cancellationToken);
 
@@ -49,7 +49,7 @@ internal static class LoggingBehavior
             TQuery query,
             CancellationToken cancellationToken)
         {
-            LogProcessing(logger, typeof(TQuery).Name, query);
+            LogProcessing(logger, typeof(TQuery).Name);
 
             Result<TResponse> result = await innerHandler.Handle(query, cancellationToken);
 
@@ -59,11 +59,11 @@ internal static class LoggingBehavior
         }
     }
 
-    private static void LogProcessing<TRequest>(ILogger logger, string requestName, TRequest request)
+    private static void LogProcessing(ILogger logger, string requestName)
     {
         if (logger.IsEnabled(LogLevel.Information))
         {
-            logger.LogInformation("Processing request {RequestName} {Request}", requestName, request);
+            logger.LogInformation("Processing request {RequestName}", requestName);
         }
     }
 
