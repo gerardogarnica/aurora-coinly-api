@@ -44,10 +44,10 @@ Package versions are centrally managed in `Directory.Packages.props` — add `<P
 
 ### Request flow (vertical slices, no MediatR)
 
-Each use case lives in its own folder: `src/Aurora.Coinly.Application/<Feature>/<UseCase>/` containing `XxxCommand`/`XxxQuery`, `XxxCommandHandler`/`XxxQueryHandler`, and optionally `XxxCommandValidator`. The matching endpoint is one class per file in `src/Aurora.Coinly.Api/Endpoints/<Feature>/`.
+Each use case lives in its own folder: `src/Aurora.Coinly.Application/<Feature>/<UseCase>/` containing `XxxCommand`/`XxxQuery`, its handler `XxxHandler` and optionally `XxxValidator` (named after the use case: `CreateWalletCommand` → `CreateWalletHandler`, `CreateWalletValidator`). The matching endpoint is one class per file in `src/Aurora.Coinly.Api/Endpoints/<Feature>/`.
 
 - Custom messaging abstractions in `Application/Abstractions/Messaging`: `ICommand`, `ICommand<TResponse>`, `IQuery<TResponse>`, `ICommandHandler<>`, `ICommandHandler<,>`, `IQueryHandler<,>`, `IDomainEventHandler<>`.
-- Handlers are auto-registered via Scrutor assembly scanning (`Application/DependencyInjection.cs`) and decorated with `ValidationBehavior` (commands only — runs FluentValidation validators) and `LoggingBehavior`.
+- Handlers are auto-registered via Scrutor assembly scanning (`Application/DependencyInjection.cs`) and decorated, outermost first, with `LoggingBehavior`, `PerformanceBehavior` (warns over 500 ms) and `ValidationBehavior` (runs FluentValidation validators, for commands and queries).
 - Endpoints implement `IBaseEndpoint.MapEndpoint`, are discovered by reflection (`BaseEndpointExtensions`), and inject the handler interface directly (e.g. `ICommandHandler<CreateWalletCommand, Guid>`). Endpoints map an API request record → command, call `handler.Handle`, and convert with `result.Match(onSuccess, ApiResponses.Problem)`.
 - Endpoint tag names live in `Endpoints/EndpointTags.cs`. Most endpoints call `.RequireAuthorization()`; the current user comes from `IUserContext.UserId`.
 
@@ -74,7 +74,7 @@ Event handlers typically delegate to another command handler (e.g. `UpdateSummar
 ### Persistence
 
 - `ApplicationDbContext` uses schema `coinly`, snake_case naming (`UseSnakeCaseNamingConvention`), and applies all `IEntityTypeConfiguration` classes from `Infrastructure/Configurations`.
-- Application code depends on `ICoinlyDbContext` (scoped, one context per request). For handlers that need parallel queries, use `ICoinlyDbContextFactory.CreateDbContextAsync` to get independent contexts (see `GetDashboardSummaryQueryHandler`).
+- Application code depends on `ICoinlyDbContext` (scoped, one context per request). For handlers that need parallel queries, use `ICoinlyDbContextFactory.CreateDbContextAsync` to get independent contexts (see `GetDashboardSummaryHandler`).
 - Time comes from `IDateTimeService` (`UtcNow`, `Today`) — don't use `DateTime.UtcNow` directly in handlers.
 
 ### Configuration
@@ -87,7 +87,7 @@ Key sections: `ConnectionStrings:AuroraCoinlyConnection`, `Jwt` (`JwtAuthOptions
 
 - Layer dependencies: Domain → nothing; Application ↛ Infrastructure/Api; Infrastructure ↛ Api.
 - Commands/queries: `sealed`, names end with `Command`/`Query`.
-- Command/query handlers and validators: `sealed`, **not public** (use `internal`), suffixes `CommandHandler`/`QueryHandler`/`Validator`.
+- Command/query handlers and validators: `sealed`, **not public** (use `internal`), named after the command or query they handle without its `Command`/`Query` suffix: `{UseCase}Handler` and `{UseCase}Validator`.
 - Domain event handlers: `sealed`, suffix `EventHandler`.
 - Endpoints: `public sealed`.
 - Entities: `sealed`, private parameterless ctor, public static `Create`. Domain events: `sealed`, suffix `Event`.

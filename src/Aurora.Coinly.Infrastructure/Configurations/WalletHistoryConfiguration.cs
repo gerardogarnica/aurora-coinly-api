@@ -1,5 +1,4 @@
-﻿using Aurora.Coinly.Domain.Shared;
-using Aurora.Coinly.Domain.Wallets;
+﻿using Aurora.Coinly.Domain.Wallets;
 
 namespace Aurora.Coinly.Infrastructure.Configurations;
 
@@ -19,7 +18,7 @@ internal sealed class WalletHistoryConfiguration : IEntityTypeConfiguration<Wall
         {
             y.Property(x => x.Amount)
                 .HasColumnName("amount")
-                .HasColumnType("numeric(9, 2)");
+                .HasMoneyColumnType();
 
             y.Property(x => x.Currency)
                 .HasConversion(x => x.Code, code => Currency.FromCode(code))
@@ -28,7 +27,7 @@ internal sealed class WalletHistoryConfiguration : IEntityTypeConfiguration<Wall
 
         builder.OwnsOne(x => x.AvailableBalance, y =>
         {
-            y.Property(x => x.Amount).HasColumnType("numeric(9, 2)");
+            y.Property(x => x.Amount).HasMoneyColumnType();
             y.Property(x => x.Currency)
                 .HasConversion(x => x.Code, code => Currency.FromCode(code))
                 .HasMaxLength(3);
@@ -36,7 +35,7 @@ internal sealed class WalletHistoryConfiguration : IEntityTypeConfiguration<Wall
 
         builder.OwnsOne(x => x.SavingsBalance, y =>
         {
-            y.Property(x => x.Amount).HasColumnType("numeric(9, 2)");
+            y.Property(x => x.Amount).HasMoneyColumnType();
             y.Property(x => x.Currency)
                 .HasConversion(x => x.Code, code => Currency.FromCode(code))
                 .HasMaxLength(3);

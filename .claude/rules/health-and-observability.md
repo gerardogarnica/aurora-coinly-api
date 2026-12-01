@@ -19,6 +19,8 @@ paths:
 ## Errors
 
 - Expected failures are `Result`s mapped by `ApiResponses.Problem` to ProblemDetails (`type`, `title`, `status`, `detail`, plus `errors` for validation).
+- `LoggingBehavior` (Application) logs each command and query: `Information` on start and success; on failure, the error code and message at `Warning` for expected outcomes (validation, not found, conflict, unauthorized) and at `Error` only for `BaseErrorType.Failure`. It logs only the request's type name (`RequestName`), never its contents, so commands carrying passwords or tokens need no redacted `ToString()`. Keep it that way: logging the request object would put those secrets in Seq.
+- `PerformanceBehavior` (Application) logs a `Warning` "Long-running request {RequestName} ({ElapsedMilliseconds} milliseconds)" for any command or query over 500 ms, including one that ends in an exception. Search Seq by `RequestName`, the same property `LoggingBehavior` uses.
 - Unexpected exceptions go through `ValidationExceptionHandler` and `GlobalExceptionHandler` (`Api/Middlewares/`), registered with `AddExceptionHandler`; `AddProblemDetails` adds a `requestId` (the trace identifier) to every ProblemDetails. A 500 never carries the exception message.
 
 ## Swagger

@@ -9,6 +9,12 @@ namespace Aurora.Coinly.Domain.{Aggregate};
 public sealed class {Entity} : BaseEntity
 {
     // ═══════════════════════════════════════════════════════════════
+    // CONSTANTS (string lengths, reused by the EF configuration and the validators)
+    // ═══════════════════════════════════════════════════════════════
+    public const int MaxNameLength = 100;
+    public const int MaxNotesLength = 1000;
+
+    // ═══════════════════════════════════════════════════════════════
     // PRIVATE COLLECTIONS (encapsulated)
     // ═══════════════════════════════════════════════════════════════
     private readonly List<{ChildEntity}> _{childEntities} = [];

@@ -43,6 +43,7 @@ Clean Architecture (también Onion o Hexagonal): separación por capas con depen
 │   │   │   ├── Authentication/       # IUserContext, ITokenProvider
 │   │   │   ├── Behaviors/
 │   │   │   │   ├── LoggingBehavior.cs
+│   │   │   │   ├── PerformanceBehavior.cs
 │   │   │   │   └── ValidationBehavior.cs
 │   │   │   ├── Data/                 # I{Name}DbContext, I{Name}DbContextFactory
 │   │   │   ├── Exceptions/
@@ -141,8 +142,8 @@ dotnet add reference ../{name}.Infrastructure/{name}.Infrastructure.csproj
 | Interfaces | IPascalCase | `IDomainEvent` |
 | Commands | `[Acción][Entidad]Command` | `CreateWalletCommand` |
 | Queries | `Get[Entidad][ById\|List]Query` | `GetWalletByIdQuery` |
-| Handlers | `[Command\|Query]Handler` | `CreateWalletCommandHandler` |
-| Validators | `[Command]Validator` | `CreateWalletCommandValidator` |
+| Handlers | `{UseCase}Handler` (sin `Command`/`Query`) | `CreateWalletHandler` |
+| Validators | `{UseCase}Validator` | `CreateWalletValidator` |
 | Models | `[Entidad]Model` | `WalletModel` |
 | Domain events | `[Entidad][Hecho]Event` | `WalletSavingsUpdatedEvent` |
 | Handlers de eventos | `[Efecto]On[Hecho]EventHandler` | `UpdateSummaryOnTransactionPaidEventHandler` |
@@ -170,10 +171,10 @@ dotnet add reference ../{name}.Infrastructure/{name}.Infrastructure.csproj
 Se registran con Scrutor mediante `services.Decorate(...)`, sin registro manual de cada handler. Cada `Decorate` envuelve al anterior, así que el orden de registro es el inverso al de ejecución:
 
 ```
-LoggingBehavior → ValidationBehavior → handler
+LoggingBehavior → PerformanceBehavior → ValidationBehavior → handler
 ```
 
-Logging envuelve a validation para que el log capture el round-trip completo, incluidos los fallos de validación. Decide explícitamente si `ValidationBehavior` decora también a los queries o solo a los commands — en Aurora Coinly decora **solo los commands**.
+Logging envuelve a validation para que el log capture el round-trip completo, incluidos los fallos de validación. `PerformanceBehavior` va entre ambos y registra un `Warning` para cualquier petición de más de 500 ms, también si termina en excepción. Decide explícitamente si `ValidationBehavior` decora también a los queries o solo a los commands — en Aurora Coinly decora **commands y queries**.
 
 ## Errores frecuentes
 

@@ -27,19 +27,19 @@ The domain entity must already exist — if it does not, or a business rule has 
 | Handler | `ICommandHandler<TCommand>` / `<TCommand, TResponse>` | `IQueryHandler<TQuery, TResponse>` |
 | Returns | `Result` / `Result<Guid>` | `Result<TResponse>` |
 | Tracking | tracked load, then `SaveChangesAsync` | `AsNoTracking()` for lists; see query-slice.md |
-| Validator | yes | **not run** — `ValidationBehavior` decorates commands only |
+| Validator | yes | yes, when the query has input rules (`GetWalletHistoryValidator`) |
 
 ## Non-negotiable conventions
 
 - **Folder = use case.** One folder per use case under `src/Aurora.Coinly.Application/{Feature}/` (e.g. `Wallets/Transfer/`) holding the command/query, its handler and its validator. The model DTO shared by a feature's queries lives one level up (`Wallets/WalletModel.cs`).
 - **Handlers are `internal sealed`** with a primary constructor, and the method is `Handle` (not `HandleAsync`). The parameter is named `request`.
-- **Handler names keep the suffix** — `CreateWalletCommandHandler`, `GetWalletByIdQueryHandler`. Validators are `{Command}Validator`: `CreateWalletCommandValidator`. The architecture tests fail otherwise.
+- **Handlers and validators are named after the use case** — the command or query name without its `Command`/`Query` suffix: `CreateWalletCommand` → `CreateWalletHandler` and `CreateWalletValidator`, `GetWalletByIdQuery` → `GetWalletByIdHandler`. The architecture tests compare each name with the request it handles and fail otherwise.
 - **Commands and queries are `public sealed record`s**; handlers, validators and endpoint request records are `internal`.
 - **No manual DI registration.** Scrutor discovers handlers, validators and domain event handlers; endpoints are discovered by reflection. Never touch a `DependencyInjection.cs` for a new slice.
 - **Return `Result`, never throw** for an expected failure. Errors come from `{Entity}Errors` in the Domain layer.
-- **Validation lives in the validator**, not the handler. It runs automatically for commands; the handler never checks input shape.
+- **Validation lives in the validator**, not the handler. It runs automatically for commands and queries; the handler never checks input shape.
 - **Every query filters by owner.** Load with `x.UserId == userContext.UserId` (plus the id); nothing found → `{Entity}Errors.NotFound`. Never return another user's row and never answer "forbidden".
-- **Data access through `ICoinlyDbContext`.** Use `ICoinlyDbContextFactory` only when a handler runs several queries in parallel (`GetDashboardSummaryQueryHandler`). Application never references Infrastructure.
+- **Data access through `ICoinlyDbContext`.** Use `ICoinlyDbContextFactory` only when a handler runs several queries in parallel (`GetDashboardSummaryHandler`). Application never references Infrastructure.
 - **Don't call `Update()` on a tracked entity** — it only needs `SaveChangesAsync`. See `.claude/rules/ef-core-queries.md`.
 - **Queries return models, never domain entities.** `{Entity}Model` records with a `ToModel()` extension.
 - **Endpoints implement `IBaseEndpoint`**, resolve the handler interface from DI, close with `result.Match(..., ApiResponses.Problem)`, tag with `EndpointTags`, and call `.RequireAuthorization()`.
@@ -51,11 +51,10 @@ The domain entity must already exist — if it does not, or a business rule has 
 Handlers are wrapped by decorators registered with Scrutor's `Decorate(...)` in `Application/DependencyInjection.cs`. Execution order:
 
 ```
-LoggingBehavior → ValidationBehavior → handler      (commands)
-LoggingBehavior → handler                           (queries)
+LoggingBehavior → PerformanceBehavior → ValidationBehavior → handler      (commands and queries)
 ```
 
-Logging wraps validation so the log captures the full round-trip, including validation failures. A failed validation returns a `ValidationError` (400 with an `errors` extension) without reaching the handler.
+Logging wraps validation so the log captures the full round-trip, including validation failures. `PerformanceBehavior` sits between them and logs a `Warning` for any request over 500 ms, measured in a `finally` so a request that throws is reported too. A failed validation returns a `ValidationError` (400 with an `errors` extension) without reaching the handler. `LoggingBehavior` logs a failure as `Warning` with its error code, and as `Error` only for `BaseErrorType.Failure`; expected outcomes (validation, not found, conflict, unauthorized) are not faults.
 
 ## Domain event handlers
 
@@ -67,9 +66,9 @@ A side effect of another aggregate (monthly summary, budget totals) is a domain 
 |---|---|---|
 | Command | `{Verb}{Entity}Command` | `CreateWalletCommand` |
 | Query | `Get{X}Query` | `GetWalletByIdQuery`, `GetWalletListQuery` |
-| Command handler | `{Command}Handler` | `CreateWalletCommandHandler` |
-| Query handler | `{Query}Handler` | `GetWalletListQueryHandler` |
-| Validator | `{Command}Validator` | `CreateWalletCommandValidator` |
+| Command handler | `{UseCase}Handler` | `CreateWalletHandler` |
+| Query handler | `{UseCase}Handler` | `GetWalletListHandler` |
+| Validator | `{UseCase}Validator` | `CreateWalletValidator` |
 | Model | `{Entity}Model` | `WalletModel` |
 | Event handler | `{Effect}On{Event}EventHandler` | `UpdateSummaryOnSavingsAssignedEventHandler` |
 | Endpoint | `{UseCase}.cs` in `Endpoints/{Feature}/` | `Endpoints/Wallets/CreateWallet.cs` |

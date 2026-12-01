@@ -6,6 +6,9 @@ namespace Aurora.Coinly.Domain.Transactions;
 
 public sealed class Transaction : BaseEntity
 {
+    public const int MaxDescriptionLength = 100;
+    public const int MaxNotesLength = 1000;
+
     public Guid UserId { get; private set; }
     public string Description { get; private set; }
     public Guid CategoryId { get; private set; }

@@ -4,6 +4,9 @@ namespace Aurora.Coinly.Domain.Categories;
 
 public sealed class Category : BaseEntity
 {
+    public const int MaxNameLength = 100;
+    public const int MaxNotesLength = 1000;
+
     public Guid UserId { get; private set; }
     public string Name { get; private set; }
     public CategoryGroup Group { get; private set; } = CategoryGroup.Other;

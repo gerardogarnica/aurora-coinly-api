@@ -2,6 +2,9 @@
 
 public sealed record Money(decimal Amount, Currency Currency) : IValueObject
 {
+    public const int Precision = 9;
+    public const int Scale = 2;
+
     public static Money Zero() => Zero(Currency.Default);
     public static Money Zero(Currency currency) => new(0, currency);
 

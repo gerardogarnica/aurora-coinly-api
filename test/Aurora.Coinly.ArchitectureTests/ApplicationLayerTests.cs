@@ -1,4 +1,5 @@
 ﻿using Aurora.Coinly.Application.Abstractions.Messaging;
+using FluentValidation;
 using NetArchTest.Rules;
 using Shouldly;
 
@@ -6,240 +7,190 @@ namespace Aurora.Coinly.ArchitectureTests;
 
 public class ApplicationLayerTests : BaseTest
 {
-    [Fact]
-    public void Command_Should_BeSealed()
-    {
-        TestResult testResult = Types.InAssembly(ApplicationAssembly)
-            .That()
-            .ImplementInterface(typeof(ICommand<>))
-            .Or()
-            .ImplementInterface(typeof(ICommand))
-            .And()
-            .AreNotAbstract()
-            .Should()
-            .BeSealed()
-            .GetResult();
+    private const string BehaviorsNamespace = "Aurora.Coinly.Application.Abstractions.Behaviors";
 
-        testResult.IsSuccessful.ShouldBeTrue();
+    // One entry per interface: chaining them with .Or() would leave the first branch unfiltered.
+    public static TheoryData<Type> Requests =>
+    [
+        typeof(ICommand),
+        typeof(ICommand<>),
+        typeof(IQuery<>)
+    ];
+
+    public static TheoryData<Type, string> RequestSuffixes => new()
+    {
+        { typeof(ICommand), "Command" },
+        { typeof(ICommand<>), "Command" },
+        { typeof(IQuery<>), "Query" }
+    };
+
+    public static TheoryData<Type> Handlers =>
+    [
+        typeof(ICommandHandler<>),
+        typeof(ICommandHandler<,>),
+        typeof(IQueryHandler<,>)
+    ];
+
+    [Theory]
+    [MemberData(nameof(Requests))]
+    public void Request_Should_BeSealed(Type requestInterface)
+    {
+        PredicateList requests = SelectImplementations(requestInterface);
+
+        requests.Should().BeSealed().GetResult().IsSuccessful.ShouldBeTrue();
     }
 
-    [Fact]
-    public void Command_Should_HaveCommandSuffix()
+    [Theory]
+    [MemberData(nameof(RequestSuffixes))]
+    public void Request_Should_HaveSuffix(Type requestInterface, string suffix)
     {
-        TestResult testResult = Types.InAssembly(ApplicationAssembly)
-            .That()
-            .ImplementInterface(typeof(ICommand<>))
-            .Or()
-            .ImplementInterface(typeof(ICommand))
-            .And()
-            .AreNotAbstract()
-            .Should()
-            .HaveNameEndingWith("Command")
-            .GetResult();
+        PredicateList requests = SelectImplementations(requestInterface);
 
-        testResult.IsSuccessful.ShouldBeTrue();
+        requests.Should().HaveNameEndingWith(suffix).GetResult().IsSuccessful.ShouldBeTrue();
     }
 
-    [Fact]
-    public void CommandHandler_Should_BeSealed()
+    [Theory]
+    [MemberData(nameof(Handlers))]
+    public void Handler_Should_BeSealed(Type handlerInterface)
     {
-        TestResult testResult = Types.InAssembly(ApplicationAssembly)
-            .That()
-            .ImplementInterface(typeof(ICommandHandler<>))
-            .Or()
-            .ImplementInterface(typeof(ICommandHandler<,>))
-            .And()
-            .AreNotAbstract()
-            .Should()
-            .BeSealed()
-            .GetResult();
+        PredicateList handlers = SelectImplementations(handlerInterface);
 
-        testResult.IsSuccessful.ShouldBeTrue();
+        handlers.Should().BeSealed().GetResult().IsSuccessful.ShouldBeTrue();
     }
 
-    [Fact]
-    public void CommandHandler_ShouldNot_BePublic()
+    [Theory]
+    [MemberData(nameof(Handlers))]
+    public void Handler_ShouldNot_BePublic(Type handlerInterface)
     {
-        TestResult testResult = Types.InAssembly(ApplicationAssembly)
-            .That()
-            .ImplementInterface(typeof(ICommandHandler<>))
-            .Or()
-            .ImplementInterface(typeof(ICommandHandler<,>))
-            .And()
-            .AreNotAbstract()
-            .Should()
-            .NotBePublic()
-            .GetResult();
+        PredicateList handlers = SelectImplementations(handlerInterface);
 
-        testResult.IsSuccessful.ShouldBeTrue();
+        handlers.Should().NotBePublic().GetResult().IsSuccessful.ShouldBeTrue();
     }
 
-    [Fact]
-    public void CommandHandler_Should_HaveCommandHandlerSuffix()
+    [Theory]
+    [MemberData(nameof(Handlers))]
+    public void Handler_Should_BeNamedAfterItsRequest(Type handlerInterface)
     {
-        TestResult testResult = Types.InAssembly(ApplicationAssembly)
-            .That()
-            .ImplementInterface(typeof(ICommandHandler<>))
-            .Or()
-            .ImplementInterface(typeof(ICommandHandler<,>))
+        // The behaviors decorate every handler, so they implement the interfaces too.
+        Type[] handlers = [.. SelectImplementations(handlerInterface)
             .And()
-            .AreNotAbstract()
-            .And()
-            .DoNotResideInNamespace("Aurora.Coinly.Application.Abstractions.Behaviors")
-            .Should()
-            .HaveNameEndingWith("CommandHandler")
-            .Or()
-            .HaveNameEndingWith("CommandBaseHandler`1")
-            .GetResult();
+            .DoNotResideInNamespace(BehaviorsNamespace)
+            .GetTypes()];
 
-        testResult.IsSuccessful.ShouldBeTrue();
-    }
+        handlers.ShouldNotBeEmpty();
 
-    [Fact]
-    public void Query_Should_BeSealed()
-    {
-        TestResult testResult = Types.InAssembly(ApplicationAssembly)
-            .That()
-            .ImplementInterface(typeof(IQuery<>))
-            .And()
-            .AreNotAbstract()
-            .Should()
-            .BeSealed()
-            .GetResult();
+        string[] misnamed = [.. handlers
+            .Select(handler => (Handler: handler, Request: GetRequestType(handler, handlerInterface)))
+            .Where(x => x.Handler.Name != GetExpectedName(x.Request, "Handler"))
+            .Select(x => $"{x.Handler.Name} handles {x.Request.Name}: expected {GetExpectedName(x.Request, "Handler")}")];
 
-        testResult.IsSuccessful.ShouldBeTrue();
-    }
-
-    [Fact]
-    public void Query_Should_HaveQuerySuffix()
-    {
-        TestResult testResult = Types.InAssembly(ApplicationAssembly)
-            .That()
-            .ImplementInterface(typeof(IQuery<>))
-            .And()
-            .AreNotAbstract()
-            .Should()
-            .HaveNameEndingWith("Query")
-            .GetResult();
-
-        testResult.IsSuccessful.ShouldBeTrue();
-    }
-
-    [Fact]
-    public void QueryHandler_Should_BeSealed()
-    {
-        TestResult testResult = Types.InAssembly(ApplicationAssembly)
-            .That()
-            .ImplementInterface(typeof(IQueryHandler<,>))
-            .And()
-            .AreNotAbstract()
-            .Should()
-            .BeSealed()
-            .GetResult();
-
-        testResult.IsSuccessful.ShouldBeTrue();
-    }
-
-    [Fact]
-    public void QueryHandler_ShouldNot_BePublic()
-    {
-        TestResult testResult = Types.InAssembly(ApplicationAssembly)
-            .That()
-            .ImplementInterface(typeof(IQueryHandler<,>))
-            .And()
-            .AreNotAbstract()
-            .Should()
-            .NotBePublic()
-            .GetResult();
-
-        testResult.IsSuccessful.ShouldBeTrue();
-    }
-
-    [Fact]
-    public void QueryHandler_Should_HaveQueryHandlerSuffix()
-    {
-        TestResult testResult = Types.InAssembly(ApplicationAssembly)
-            .That()
-            .ImplementInterface(typeof(IQueryHandler<,>))
-            .And()
-            .AreNotAbstract()
-            .And()
-            .DoNotResideInNamespace("Aurora.Coinly.Application.Abstractions.Behaviors")
-            .Should()
-            .HaveNameEndingWith("QueryHandler")
-            .Or()
-            .HaveNameEndingWith("QueryHandler`1")
-            .GetResult();
-
-        testResult.IsSuccessful.ShouldBeTrue();
-    }
-
-    [Fact]
-    public void Validator_Should_HaveValidatorSuffix()
-    {
-        TestResult testResult = Types.InAssembly(ApplicationAssembly)
-            .That()
-            .Inherit(typeof(FluentValidation.AbstractValidator<>))
-            .Should()
-            .HaveNameEndingWith("Validator")
-            .GetResult();
-
-        testResult.IsSuccessful.ShouldBeTrue();
+        misnamed.ShouldBeEmpty();
     }
 
     [Fact]
     public void Validator_Should_BeSealed()
     {
-        TestResult testResult = Types.InAssembly(ApplicationAssembly)
-            .That()
-            .Inherit(typeof(FluentValidation.AbstractValidator<>))
-            .Should()
-            .BeSealed()
-            .GetResult();
+        PredicateList validators = SelectValidators();
 
-        testResult.IsSuccessful.ShouldBeTrue();
+        validators.Should().BeSealed().GetResult().IsSuccessful.ShouldBeTrue();
     }
 
     [Fact]
     public void Validator_ShouldNot_BePublic()
     {
-        TestResult testResult = Types.InAssembly(ApplicationAssembly)
-            .That()
-            .Inherit(typeof(FluentValidation.AbstractValidator<>))
-            .Should()
-            .NotBePublic()
-            .GetResult();
+        PredicateList validators = SelectValidators();
 
-        testResult.IsSuccessful.ShouldBeTrue();
+        validators.Should().NotBePublic().GetResult().IsSuccessful.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Validator_Should_BeNamedAfterItsRequest()
+    {
+        Type[] validators = [.. SelectValidators().GetTypes()];
+
+        string[] misnamed = [.. validators
+            .Select(validator => (Validator: validator, Request: GetValidatedType(validator)))
+            .Where(x => x.Validator.Name != GetExpectedName(x.Request, "Validator"))
+            .Select(x => $"{x.Validator.Name} validates {x.Request.Name}: expected {GetExpectedName(x.Request, "Validator")}")];
+
+        misnamed.ShouldBeEmpty();
     }
 
     [Fact]
     public void DomainEventHandlers_Should_BeSealed()
     {
-        TestResult testResult = Types.InAssembly(ApplicationAssembly)
-            .That()
-            .ImplementInterface(typeof(IDomainEventHandler<>))
-            .And()
-            .AreNotAbstract()
-            .Should()
-            .BeSealed()
-            .GetResult();
+        PredicateList handlers = SelectImplementations(typeof(IDomainEventHandler<>));
 
-        testResult.IsSuccessful.ShouldBeTrue();
+        handlers.Should().BeSealed().GetResult().IsSuccessful.ShouldBeTrue();
     }
 
     [Fact]
     public void DomainEventHandlers_Should_HaveEventHandlerSuffix()
     {
-        TestResult testResult = Types.InAssembly(ApplicationAssembly)
-            .That()
-            .ImplementInterface(typeof(IDomainEventHandler<>))
-            .And()
-            .AreNotAbstract()
-            .Should()
-            .HaveNameEndingWith("EventHandler")
-            .GetResult();
+        PredicateList handlers = SelectImplementations(typeof(IDomainEventHandler<>));
 
-        testResult.IsSuccessful.ShouldBeTrue();
+        handlers.Should().HaveNameEndingWith("EventHandler").GetResult().IsSuccessful.ShouldBeTrue();
+    }
+
+    // A selector that matches nothing makes every rule pass, so each one must find at least one type.
+    private static PredicateList SelectImplementations(Type contract)
+    {
+        PredicateList types = Types.InAssembly(ApplicationAssembly)
+            .That()
+            .ImplementInterface(contract)
+            .And()
+            .AreNotAbstract();
+
+        types.GetTypes().ShouldNotBeEmpty();
+
+        return types;
+    }
+
+    private static PredicateList SelectValidators()
+    {
+        PredicateList validators = Types.InAssembly(ApplicationAssembly)
+            .That()
+            .Inherit(typeof(AbstractValidator<>))
+            .And()
+            .AreNotAbstract();
+
+        validators.GetTypes().ShouldNotBeEmpty();
+
+        return validators;
+    }
+
+    private static Type GetRequestType(Type handler, Type handlerInterface) =>
+        handler
+            .GetInterfaces()
+            .First(i => i.IsGenericType && i.GetGenericTypeDefinition() == handlerInterface)
+            .GetGenericArguments()[0];
+
+    private static Type GetValidatedType(Type validator)
+    {
+        Type? type = validator;
+
+        while (type is not null && !(type.IsGenericType && type.GetGenericTypeDefinition() == typeof(AbstractValidator<>)))
+        {
+            type = type.BaseType;
+        }
+
+        return type!.GetGenericArguments()[0];
+    }
+
+    // CreateWalletCommand → CreateWalletHandler / CreateWalletValidator
+    private static string GetExpectedName(Type request, string suffix)
+    {
+        string useCase = request.Name;
+
+        foreach (string requestSuffix in new[] { "Command", "Query" })
+        {
+            if (useCase.EndsWith(requestSuffix, StringComparison.Ordinal))
+            {
+                useCase = useCase[..^requestSuffix.Length];
+                break;
+            }
+        }
+
+        return useCase + suffix;
     }
 }

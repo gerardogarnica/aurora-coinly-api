@@ -6,7 +6,7 @@
 **Rama:** — · **PR:** —
 **Relacionado:** `.claude/rules/` (cada punto enlaza la rule donde está documentado)
 
-Problemas encontrados al revisar los agents, skills y rules de Coinly. Ninguno está corregido. Cada punto dice dónde está en el código, qué riesgo tiene, qué se propone y cómo abordarlo:
+Problemas encontrados al revisar los agents, skills y rules de Coinly. Cada punto dice dónde está en el código, qué riesgo tiene, qué se propone y cómo abordarlo:
 
 - **Acotado:** diseño corto en el chat y se implementa con la skill indicada.
 - **Spec:** cambio arquitectónico, que pasa por `spec` → `write-plan` → `execute-plan`.
@@ -24,12 +24,12 @@ Cuando se resuelva un punto, márcalo en la tabla, enlaza el PR y actualiza la r
 | 5 | Media | Ninguna sección de opciones se valida al arrancar | Acotado | Pendiente |
 | 6 | Media | Producción no aplica migraciones | ADR | Pendiente |
 | 7 | Media | Las tablas no tienen índice por `UserId` | Acotado | Pendiente |
-| 8 | Media | Los validadores de queries nunca se ejecutan | Acotado | Pendiente |
+| 8 | Media | Los validadores de queries nunca se ejecutan | Acotado | Hecho en `feature/application-improvements` |
 | 9 | Media | `/health` no comprueba nada | Acotado | Pendiente |
 | 10 | Baja | `BudgetUpdatedEvent` lleva una entidad y no se usa | Acotado | Pendiente |
 | 11 | Baja | `ProcessOutboxJob` ignora el `CancellationToken` y registra demasiados logs | Acotado (con el punto 2) | Pendiente |
-| 12 | Baja | `Update()` sobre entidades ya trackeadas | Acotado | Pendiente |
-| 13 | Baja | Tests de arquitectura con el error de `.Or()` | Acotado | Pendiente |
+| 12 | Baja | `Update()` sobre entidades ya trackeadas | Acotado | Hecho en `feature/application-improvements` |
+| 13 | Baja | Tests de arquitectura con el error de `.Or()` | Acotado | Hecho en `feature/application-improvements` |
 | 14 | Baja | Los datos de prueba de los tests de dominio dependen de la fecha actual | Acotado | Pendiente |
 
 Orden sugerido:

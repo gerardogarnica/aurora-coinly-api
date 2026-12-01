@@ -24,7 +24,7 @@ paths:
 
 ## Language
 
-New documents are written in **Spanish**. Identifiers, code, paths, routes, error codes and technical terms with no established translation stay in English (`AssignToSavingsCommandHandler`, `Wallet.NotFound`, `outbox_messages`).
+New documents are written in **Spanish**. Identifiers, code, paths, routes, error codes and technical terms with no established translation stay in English (`AssignToSavingsHandler`, `Wallet.NotFound`, `outbox_messages`).
 
 ## Header
 
