@@ -1,5 +1,4 @@
 ﻿using Aurora.Coinly.Domain.Budgets;
-using Aurora.Coinly.Domain.Shared;
 
 namespace Aurora.Coinly.Infrastructure.Configurations;
 
@@ -15,7 +14,7 @@ internal sealed class BudgetTransactionConfiguration : IEntityTypeConfiguration<
 
         builder.OwnsOne(x => x.Amount, y =>
         {
-            y.Property(x => x.Amount).HasColumnType("numeric(9, 2)");
+            y.Property(x => x.Amount).HasMoneyColumnType();
             y.Property(x => x.Currency)
                 .HasConversion(x => x.Code, code => Currency.FromCode(code))
                 .HasMaxLength(3);

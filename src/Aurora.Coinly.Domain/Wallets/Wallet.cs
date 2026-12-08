@@ -5,6 +5,9 @@ namespace Aurora.Coinly.Domain.Wallets;
 
 public sealed class Wallet : BaseEntity
 {
+    public const int MaxNameLength = 100;
+    public const int MaxNotesLength = 1000;
+
     private readonly List<WalletHistory> _operations = [];
     private readonly List<PaymentMethod> _methods = [];
 

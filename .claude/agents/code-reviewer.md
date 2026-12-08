@@ -17,7 +17,7 @@ This is Aurora Coinly, a .NET 10 personal finance REST API following Clean Archi
 - **Data ownership**: every handler filters by `userContext.UserId`; a missing row is `{Entity}Errors.NotFound`.
 - **Time**: handlers use `IDateTimeService` (`UtcNow`, `Today`), never `DateTime.UtcNow`.
 - **Password hashing**: always through `IPasswordHasher`, never inline.
-- **Naming enforced by architecture tests**: `{X}Command` / `{X}CommandHandler` / `{X}CommandValidator`, `{X}Query` / `{X}QueryHandler`; handlers and validators `internal sealed`; endpoints `public sealed`.
+- **Naming enforced by architecture tests**: `{X}Command` / `{X}Query`, handled by `{X}Handler` and validated by `{X}Validator` (`CreateWalletCommand` → `CreateWalletHandler`, `CreateWalletValidator`); handlers and validators `internal sealed`; endpoints `public sealed`.
 - **Global usings**: each project's `GlobalUsings.cs` already imports the Domain aggregate namespaces, `Domain.Abstractions`, `Domain.Shared`, the Application abstractions and FluentValidation — no need to add them explicitly.
 - **Enums**: live in their owning aggregate folder, never in `Shared/`.
 - **Code style**: `.editorconfig` with many rules at `error`, `TreatWarningsAsErrors`, `AnalysisMode=All` and SonarAnalyzer. File-scoped namespaces; no `this.`; namespace matches folder; explicit accessibility modifiers; null propagation `?.` over null checks; no magic numbers/strings.

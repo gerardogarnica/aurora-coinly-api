@@ -21,7 +21,7 @@ So a new value object is `public sealed record {Name} : IValueObject` with a pri
 | `Email` | trimmed and lowercased address in `Value`, at most `Email.MaxLength` (255) characters; `MailAddress` must parse it back to the same string (no `"Name <a@b.com>"`) and the host needs a dot | `Email.Create(value)` → `Result<Email>` (`EmailErrors`) |
 | `Password` | the password **hash** in `Hash` (8–500 characters), never the plain password; the handler hashes with `IPasswordHasher` first, and plain-password rules live in the validators | `Password.Create(hash)` → `Result<Password>` (`PasswordErrors`) |
 
-A factory that validates returns `Result<T>` and never throws. `Money` and `Currency` have nothing to validate: `Currency.FromCode` falls back to `Currency.Default` for an unknown code, and the command validator checks the code against `Currency.All`. `Money` throws only when its operators mix currencies; aggregates check that first, so the exception means a bug.
+A factory that validates returns `Result<T>` and never throws. `Money` and `Currency` have nothing to validate: `Currency.FromCode` falls back to `Currency.Default` for an unknown code, and the command validator checks the code against `Currency.All` with `MustBeValidCurrencyCode()`. `Money` throws only when its operators mix currencies; aggregates check that first, so the exception means a bug.
 
 A handler checks the result and returns its error:
 
@@ -82,7 +82,7 @@ Its error catalog goes in a separate `{ValueObject}Errors.cs` in the same folder
 - Private constructor; the static factory is the only way in. The constructor only assigns; validation lives in the factory, because EF Core and the outbox's Json.NET resolver both build the value object through that constructor. Name its parameters after the properties (`value` → `Value`), which both bind by name.
 - No serializer or persistence attributes: Domain references no NuGet package.
 - Normalize before validating (`Trim()`) so the stored form is canonical and the length check applies to what is stored.
-- `public const int MaxLength` when there is a length limit; the EF configuration (`HasMaxLength(Color.MaxLength)`) and the validators reuse it, so the number lives in one place. A string field shared by several commands gets one rule extension in `Application/Abstractions/Validations/RuleBuilderOptionsExtensions.cs` (`MustBeValidColor()`).
+- `public const int MaxLength` when there is a length limit; `Money` declares `Precision` and `Scale` the same way. the EF configuration (`HasMaxLength(Color.MaxLength)`) and the validators reuse it, so the number lives in one place. A string field shared by several commands gets one rule extension in its own `internal static class {ValueObject}RuleExtensions` under `Application/Abstractions/Validations/` (`ColorRuleExtensions.MustBeValidColor()`, `CurrencyRuleExtensions.MustBeValidCurrencyCode()`, `MoneyRuleExtensions.MustBePositiveAmount()`, `PasswordRuleExtensions.MustBeStrongPassword()`).
 - Consumers unwrap with `.Value` only after checking `.IsSuccessful`.
 
 ## Persistence

@@ -1,5 +1,4 @@
-﻿using Aurora.Coinly.Domain.Shared;
-using Aurora.Coinly.Domain.Wallets;
+﻿using Aurora.Coinly.Domain.Wallets;
 
 namespace Aurora.Coinly.Infrastructure.Configurations;
 
@@ -11,13 +10,13 @@ internal sealed class WalletConfiguration : IEntityTypeConfiguration<Wallet>
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Name).HasMaxLength(100);
+        builder.Property(x => x.Name).HasMaxLength(Wallet.MaxNameLength);
 
         builder.OwnsOne(x => x.AvailableAmount, y =>
         {
             y.Property(x => x.Amount)
                 .HasColumnName("available_amount")
-                .HasColumnType("numeric(9, 2)");
+                .HasMoneyColumnType();
 
             y.Property(x => x.Currency)
                 .HasConversion(x => x.Code, code => Currency.FromCode(code))
@@ -28,7 +27,7 @@ internal sealed class WalletConfiguration : IEntityTypeConfiguration<Wallet>
         {
             y.Property(x => x.Amount)
                 .HasColumnName("savings_amount")
-                .HasColumnType("numeric(9, 2)");
+                .HasMoneyColumnType();
 
             y.Property(x => x.Currency)
                 .HasConversion(x => x.Code, code => Currency.FromCode(code))
@@ -44,6 +43,6 @@ internal sealed class WalletConfiguration : IEntityTypeConfiguration<Wallet>
             y.Property(x => x.Value).HasColumnName("color").HasMaxLength(Color.MaxLength);
         });
 
-        builder.Property(x => x.Notes).HasMaxLength(1000);
+        builder.Property(x => x.Notes).HasMaxLength(Wallet.MaxNotesLength);
     }
 }

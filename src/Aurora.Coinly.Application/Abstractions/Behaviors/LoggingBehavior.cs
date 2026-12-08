@@ -1,6 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
-
-namespace Aurora.Coinly.Application.Abstractions.Behaviors;
+﻿namespace Aurora.Coinly.Application.Abstractions.Behaviors;
 
 internal static class LoggingBehavior
 {
@@ -13,24 +11,11 @@ internal static class LoggingBehavior
             TCommand command,
             CancellationToken cancellationToken)
         {
-            if (logger.IsEnabled(LogLevel.Information))
-            {
-                logger.LogInformation("Processing request: {Name} {@Request}", typeof(TCommand).Name, command);
-            }
+            LogProcessing(logger, typeof(TCommand).Name);
 
             Result<TResponse> result = await innerHandler.Handle(command, cancellationToken);
 
-            if (result.IsSuccessful)
-            {
-                if (logger.IsEnabled(LogLevel.Information))
-                {
-                    logger.LogInformation("Request processed successfully: {Name} {@Response}", typeof(TResponse).Name, result);
-                }
-            }
-            else
-            {
-                logger.LogError("Request processed with errors: {Name} {@Response}", typeof(TResponse).Name, result);
-            }
+            LogProcessed(logger, typeof(TCommand).Name, result);
 
             return result;
         }
@@ -45,24 +30,11 @@ internal static class LoggingBehavior
             TCommand command,
             CancellationToken cancellationToken)
         {
-            if (logger.IsEnabled(LogLevel.Information))
-            {
-                logger.LogInformation("Processing request: {Name} {@Request}", typeof(TCommand).Name, command);
-            }
+            LogProcessing(logger, typeof(TCommand).Name);
 
             Result result = await innerHandler.Handle(command, cancellationToken);
 
-            if (result.IsSuccessful)
-            {
-                if (logger.IsEnabled(LogLevel.Information))
-                {
-                    logger.LogInformation("Request processed successfully: {Name} {@Response}", typeof(TCommand).Name, result);
-                }
-            }
-            else
-            {
-                logger.LogError("Request processed with errors: {Name} {@Response}", typeof(TCommand).Name, result);
-            }
+            LogProcessed(logger, typeof(TCommand).Name, result);
 
             return result;
         }
@@ -77,26 +49,47 @@ internal static class LoggingBehavior
             TQuery query,
             CancellationToken cancellationToken)
         {
-            if (logger.IsEnabled(LogLevel.Information))
-            {
-                logger.LogInformation("Processing request: {Name} {@Request}", typeof(TQuery).Name, query);
-            }
+            LogProcessing(logger, typeof(TQuery).Name);
 
             Result<TResponse> result = await innerHandler.Handle(query, cancellationToken);
 
-            if (result.IsSuccessful)
-            {
-                if (logger.IsEnabled(LogLevel.Information))
-                {
-                    logger.LogInformation("Request processed successfully: {Name} {@Response}", typeof(TResponse).Name, result);
-                }
-            }
-            else
-            {
-                logger.LogError("Request processed with errors: {Name} {@Response}", typeof(TResponse).Name, result);
-            }
+            LogProcessed(logger, typeof(TQuery).Name, result);
 
             return result;
+        }
+    }
+
+    private static void LogProcessing(ILogger logger, string requestName)
+    {
+        if (logger.IsEnabled(LogLevel.Information))
+        {
+            logger.LogInformation("Processing request {RequestName}", requestName);
+        }
+    }
+
+    private static void LogProcessed(ILogger logger, string requestName, Result result)
+    {
+        if (result.IsSuccessful)
+        {
+            if (logger.IsEnabled(LogLevel.Information))
+            {
+                logger.LogInformation("Request {RequestName} processed successfully", requestName);
+            }
+
+            return;
+        }
+
+        // Validation, not found, conflict and authentication errors are expected outcomes, not faults.
+        LogLevel level = result.Error.ErrorType == BaseErrorType.Failure ? LogLevel.Error : LogLevel.Warning;
+
+        if (logger.IsEnabled(level))
+        {
+            logger.Log(
+                level,
+                "Request {RequestName} failed with {ErrorCode}: {ErrorMessage}",
+                requestName,
+                result.Error.Code,
+                result.Error.Message);
         }
     }
 }

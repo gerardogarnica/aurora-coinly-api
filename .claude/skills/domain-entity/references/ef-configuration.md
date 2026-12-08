@@ -34,17 +34,17 @@ Two settings apply to every configuration, so do not restate them per entity:
 
 ## Properties
 
-- String properties MUST have `HasMaxLength()` matching the validator (`Name` 100, `Notes` 1000).
-- Money amounts are `numeric(9, 2)`, matching `.PrecisionScale(9, 2, true)` in the validators.
+- String properties MUST have `HasMaxLength()` with a `public const int` declared on the entity (`Wallet.MaxNameLength` 100, `Wallet.MaxNotesLength` 1000, `Transaction.MaxDescriptionLength`). The validator reuses the same constant, so the number lives in one place.
+- Money amounts are `numeric(9, 2)` from `Money.Precision` and `Money.Scale`: map them with `.HasMoneyColumnType()` (`Infrastructure/Database/MoneyColumnExtensions.cs`), never a hand-written `HasColumnType("numeric(9, 2)")`. The validators read the same constants through `MustBePositiveAmount()` and `MustBeNonNegativeAmount()`.
 - Enums are stored as strings: `.HasConversion<string>().HasMaxLength(40)`.
 - Foreign keys and relationships MUST be configured explicitly.
 
 ```csharp
-builder.Property(x => x.Name).HasMaxLength(100);
+builder.Property(x => x.Name).HasMaxLength(Wallet.MaxNameLength);
 
 builder.Property(x => x.Type).HasConversion<string>().HasMaxLength(40);
 
-builder.Property(x => x.Notes).HasMaxLength(1000);
+builder.Property(x => x.Notes).HasMaxLength(Wallet.MaxNotesLength);
 ```
 
 ## Primary keys
@@ -107,7 +107,7 @@ builder.OwnsOne(x => x.AvailableAmount, y =>
 {
     y.Property(x => x.Amount)
         .HasColumnName("available_amount")
-        .HasColumnType("numeric(9, 2)");
+        .HasMoneyColumnType();
 
     y.Property(x => x.Currency)
         .HasConversion(x => x.Code, code => Currency.FromCode(code))
@@ -167,13 +167,13 @@ internal sealed class {Entity}Configuration : IEntityTypeConfiguration<{Entity}>
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Name).HasMaxLength(100);
+        builder.Property(x => x.Name).HasMaxLength({Entity}.MaxNameLength);
 
         builder.OwnsOne(x => x.TargetAmount, y =>
         {
             y.Property(x => x.Amount)
                 .HasColumnName("target_amount")
-                .HasColumnType("numeric(9, 2)");
+                .HasMoneyColumnType();
 
             y.Property(x => x.Currency)
                 .HasConversion(x => x.Code, code => Currency.FromCode(code))
@@ -185,7 +185,7 @@ internal sealed class {Entity}Configuration : IEntityTypeConfiguration<{Entity}>
             y.Property(x => x.Value).HasColumnName("color").HasMaxLength(Color.MaxLength);
         });
 
-        builder.Property(x => x.Notes).HasMaxLength(1000);
+        builder.Property(x => x.Notes).HasMaxLength({Entity}.MaxNotesLength);
 
         builder.HasIndex(x => x.UserId);
     }
@@ -204,7 +204,7 @@ internal sealed class {Entity}Configuration : IEntityTypeConfiguration<{Entity}>
 ## Anti-patterns
 
 ❌ Using data annotations in domain entities
-❌ Hardcoding a string length that differs from the validator's `MaximumLength`
+❌ Hardcoding a string length in `HasMaxLength` or `MaximumLength` instead of the entity constant
 ❌ Adding `HasColumnName` outside owned types (snake_case is already global)
 ❌ Passing a schema to `ToTable()` (the default schema is already set)
 ❌ Rewriting an existing enum mapping (`int` ↔ `string`) — that is a destructive migration over existing data

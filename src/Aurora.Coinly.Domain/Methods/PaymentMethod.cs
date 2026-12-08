@@ -4,6 +4,9 @@ namespace Aurora.Coinly.Domain.Methods;
 
 public sealed class PaymentMethod : BaseEntity
 {
+    public const int MaxNameLength = 100;
+    public const int MaxNotesLength = 1000;
+
     public Guid UserId { get; private set; }
     public string Name { get; private set; }
     public bool IsDefault { get; private set; }
