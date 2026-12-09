@@ -8,12 +8,14 @@ Las convenciones completas (nombres, encabezado, estados, idioma) están en `.cl
 |---|---|
 | `product/` | Requisitos de producto |
 | `architecture/` | Referencias de arquitectura y ADRs (`adr/NNNN-<tema>.md`) |
-| `specs/` | Specs de diseño: `YYYY-MM-DD-<tema>-design.md` |
-| `plans/` | Planes de implementación: `YYYY-MM-DD-<tema>-plan.md` |
+| `features/YYYY-###-<tema>/` | Una carpeta por feature con toda su cadena: `feature.md`, `COI-NN-<tema>.story.md`, `<tema>.design.md`, `<tema>.plan.md` |
+| `changes/YYYY-MM-DD-<tema>/` | Una carpeta por trabajo sin feature (historia suelta, cambio técnico, punto de una revisión): `story.md`, `design.md`, `plan.md` |
 | `reviews/` | Revisiones, análisis de gaps y planes de remediación |
-| `templates/` | Plantillas de spec, plan y ADR |
+| `templates/` | Plantillas de feature, historia, spec, plan y ADR |
 
 Los documentos nuevos se escriben en español; código, rutas e identificadores van en inglés.
+
+La cadena es `feature → historia → spec → plan`. Cada eslabón es opcional según el tamaño: un bug o un cambio acotado no necesita feature, y una historia acotada no necesita spec.
 
 ## Índice
 
@@ -24,9 +26,18 @@ Los documentos nuevos se escriben en español; código, rutas e identificadores 
 - [.NET Clean Architecture — plantilla de arranque](architecture/clean-architecture-template.md)
 - ADRs: —
 
-### Specs y planes
+### Features
 
-| Fecha | Tema | Estado | Spec | Plan |
+Una fila por carpeta de feature. Sus historias, spec y plan están dentro de la carpeta y `feature.md` lista las historias.
+
+| Nº | Tema | Estado | Milestone | Tickets | Feature |
+|---|---|---|---|---|---|
+
+### Cambios sin feature
+
+Una fila por carpeta de `changes/`.
+
+| Fecha | Tema | Estado | Tickets | Carpeta |
 |---|---|---|---|---|
 
 ### Revisiones

@@ -107,6 +107,8 @@ Detailed conventions live in `.claude/rules/` and load automatically when you re
 | Rule | Covers |
 |---|---|
 | `ef-core-queries.md` | `UserId` ownership filter, parallel queries with the factory, query shape, raw SQL, tracking and `Update()`, pagination |
+| `concurrency.md` | `xmin` concurrency token, translating conflicts in the handler, aggregates still unprotected |
+| `authentication.md` | Refresh token hashing and rotation, filtered token includes, 401 vs 400, known gaps |
 | `domain-model.md` | Enum placement, value objects, `Money`, soft delete, wallet balances and history, event payloads |
 | `domain-events-outbox.md` | Outbox flow, eventual consistency, single-attempt delivery and recovery, idempotent handlers, serialization, job debt |
 | `startup-and-migrations.md` | Migrations on startup (Dev/Staging only), configuration sections and secrets, pipeline order, Quartz |
@@ -114,7 +116,7 @@ Detailed conventions live in `.claude/rules/` and load automatically when you re
 | `unit-tests.md` | Domain test layout, fixed dates, assertions, naming; no Application tests yet |
 | `architecture-tests.md` | NetArchTest pitfalls (`.Or()`, records, zero-type selectors), what the selectors cover |
 | `build-and-packaging.md` | No spaces in project names, central package management, warnings as errors, CI |
-| `documentation.md` | `docs/` layout, spec/plan/ADR naming, header and status lifecycle, Spanish for new documents |
+| `documentation.md` | `docs/` layout, feature/story/spec/plan/ADR naming, header and status lifecycle, Spanish for new documents |
 
 When a change introduces a new area-specific decision, add it to the matching rule (or a new one), not here. This file only changes when the architecture, stack or workflow changes.
 
@@ -127,6 +129,7 @@ When a change introduces a new area-specific decision, add it to the matching ru
 5. Verify with the `dotnet-test-runner` agent.
 
 Scale the process to the change:
+- **Idea or roadmap item** to define or prioritize first: `backlog` (the feature) → `story` (each user story) → `spec`, which decides whether it is bounded or architectural.
 - **Bounded** (an existing flow: a handler, an entity, an endpoint): short design in chat, approval, then implement with `domain-entity` / `create-feature` / `unit-testing`.
 - **Architectural** (new feature, several aggregates, a new pattern or dependency, a complex migration): `spec` → `write-plan` → `execute-plan`, with documents in `docs/` (see `.claude/rules/documentation.md`).
 - Before a PR: `arch-guard` and `code-reviewer` in parallel.
