@@ -1,6 +1,6 @@
 ---
 name: spec
-description: Crea un spec de diseño con preguntas guiadas. Explora el código, redacta un borrador con supuestos numerados, refina solo los que el usuario elija, compara enfoques y escribe docs/specs/YYYY-MM-DD-<tema>-design.md con la plantilla del repo. Úsala cuando el usuario pida un spec, una especificación o un diseño, o traiga una historia de usuario, un ticket o un punto del roadmap que definir.
+description: Crea un spec de diseño con preguntas guiadas. Explora el código, redacta un borrador con supuestos numerados, refina solo los que el usuario elija, compara enfoques y escribe <tema>.design.md en la carpeta del feature (docs/features/...) o design.md en la del cambio (docs/changes/...), con la plantilla del repo. Úsala cuando el usuario pida un spec, una especificación o un diseño, o traiga una historia de usuario, un ticket o un punto del roadmap que definir.
 argument-hint: <historia de usuario, ticket o punto del roadmap>
 ---
 
@@ -16,8 +16,13 @@ Habla con el usuario en español. Sigue `.claude/rules/documentation.md` (estruc
 
 - Lee lo que trae el encargo y lo que lo rodea:
   - los requisitos de producto (`docs/product/`, si hay) y el roadmap del `README.md`;
-  - specs relacionadas (`docs/specs/`);
+  - specs relacionadas (`docs/features/*/*.design.md`, `docs/changes/*/design.md`);
   - el código afectado y las rules de `.claude/rules/` de esas áreas.
+- **Si el encargo es una historia** (`docs/features/.../*.story.md` o `docs/changes/.../story.md`): léela, y también su feature si tiene uno.
+  - Su "Como… quiero… para…" responde la pregunta de propósito: no la repitas.
+  - Sus criterios de aceptación son los criterios de éxito del spec.
+  - Su `**Tickets:**` pasa al encabezado del spec.
+  - Si otras historias del mismo feature comparten las mismas decisiones de diseño, propón cubrirlas en el mismo spec; si el usuario acepta, sus criterios y tickets se suman.
 - Si el **propósito** no está claro (para quién es, qué problema resuelve, cómo se sabe que está bien), haz primero una sola pregunta sobre eso. No propongas soluciones sin saberlo.
 - Si el encargo mezcla varios subsistemas independientes, dilo y propón dividirlo; haz el spec del primero.
 
@@ -25,7 +30,7 @@ Habla con el usuario en español. Sigue `.claude/rules/documentation.md` (estruc
 
 Dila en voz alta para que el usuario pueda corregirla:
 
-- **Acotado:** cambia un flujo que ya existe (un handler, una entidad, un endpoint). No lleva spec: presenta un diseño corto en el chat y espera la aprobación. Con ella, esta skill termina y la implementación sigue con las skills del repo (`domain-entity`, `create-feature`, `unit-testing`) y el flujo de `CLAUDE.md`.
+- **Acotado:** cambia un flujo que ya existe (un handler, una entidad, un endpoint). No lleva spec: presenta un diseño corto en el chat y espera la aprobación. Si viene de una historia, el diseño corto dice cómo se cumple cada criterio de aceptación, y al aprobarse pones `**Spec:** No aplica (acotado)` en la historia. Con la aprobación, esta skill termina y la implementación sigue con las skills del repo (`domain-entity`, `create-feature`, `unit-testing`) y el flujo de `CLAUDE.md`.
 - **Arquitectónico:** feature nueva, varios agregados, un patrón nuevo, una dependencia nueva o una migración compleja. Sigue con el paso 3.
 - Si dudas, elige arquitectónico.
 
@@ -74,12 +79,21 @@ Presenta en el chat un borrador corto (objetivo, alcance, diseño a grandes rasg
 
 ## 7. Escritura
 
-- Crea `docs/specs/YYYY-MM-DD-<tema>-design.md` a partir de `docs/templates/spec.md`:
+- Crea el spec a partir de `docs/templates/spec.md`, en la carpeta que le toca:
+  - **historia de un feature:** `<tema>.design.md` en la carpeta del feature (`docs/features/YYYY-###-<feature>/`);
+  - **historia suelta:** `design.md` en la carpeta de su historia (`docs/changes/YYYY-MM-DD-<tema>/`);
+  - **sin historia** (cambio técnico, punto de una revisión): crea `docs/changes/YYYY-MM-DD-<tema>/` y, dentro, `design.md`.
+- En el fichero:
   - `<tema>` en kebab-case inglés, igual que la rama (`feature/<tema>`);
   - `**Estado:** Borrador` y el resto del encabezado completo;
   - los supuestos finales van a la sección 4 y los enfoques a la sección 5;
   - las secciones que no apliquen se quedan con una línea de motivo.
-- Añade la fila del spec en `docs/README.md` (tabla "Specs y planes"), con la columna "Plan" en `—`: la rellena `write-plan`.
+- `docs/README.md`:
+  - si está en un feature, no cambia: el feature ya tiene su fila;
+  - si es una carpeta de `changes/` nueva, añade su fila en la tabla "Cambios sin feature", con `Borrador` y los tickets del spec.
+- Si viene de historias:
+  - enlázalas en la sección 1 y copia sus criterios de aceptación a la sección 2;
+  - pon la ruta del spec en el `**Spec:**` de cada historia.
 
 ## 8. Autorrevisión
 
@@ -91,11 +105,12 @@ Revisa el fichero y corrige sin preguntar:
 4. **Alcance:** lo excluido indica dónde se cubrirá; el spec cabe en un solo plan (si no, propone dividirlo).
 5. **Ambigüedad:** ningún requisito admite dos lecturas; si alguno sí, elige una y escríbela.
 6. **Convenciones:** el diseño no contradice `domain-entity` ni `create-feature` (nombres, visibilidad, errores como `Result`, mapping, comando frente a consulta, filtro por `UserId`).
-7. **ADR:** si alguna decisión trasciende esta feature (un patrón transversal, una librería nueva, una convención que afecta a otros agregados), propón al usuario registrarla como ADR en `docs/architecture/adr/` con `docs/templates/adr.md`, enlazado desde el spec.
+7. **Trazabilidad:** si viene de una historia, cada criterio de aceptación tiene respuesta en el diseño (secciones 6 y 7) y al menos un test o paso de verificación manual en la sección 9. Si algún criterio no se cumple, dilo: o cambia el diseño o cambia la historia, con el visto bueno del usuario.
+8. **ADR:** si alguna decisión trasciende esta feature (un patrón transversal, una librería nueva, una convención que afecta a otros agregados), propón al usuario registrarla como ADR en `docs/architecture/adr/` con `docs/templates/adr.md`, enlazado desde el spec.
 
 ## 9. Revisión del usuario
 
 - Pide al usuario que revise el fichero. Si pide cambios, aplícalos y repite el paso 8.
-- Con su aprobación, cambia el encabezado a `**Estado:** Aprobado` y la columna "Estado" de su fila en `docs/README.md`.
+- Con su aprobación, cambia el encabezado a `**Estado:** Aprobado` (y, si está en `changes/`, la columna "Estado" de su fila en `docs/README.md`).
 - No hagas commit salvo que te lo pida.
-- Siguiente paso, **automático**: en cuanto el usuario apruebe el spec, invoca la skill `write-plan` con la ruta del spec, sin preguntar. Escribir el plan no toca código, y la siguiente aprobación del usuario es la del plan. `write-plan` lo guarda en `docs/plans/` y lo enlaza desde el encabezado del spec (`**Plan:**`).
+- Siguiente paso, **automático**: en cuanto el usuario apruebe el spec, invoca la skill `write-plan` con la ruta del spec, sin preguntar. Escribir el plan no toca código, y la siguiente aprobación del usuario es la del plan. `write-plan` lo guarda junto al spec, en la misma carpeta, y lo enlaza desde el encabezado del spec (`**Plan:**`).
