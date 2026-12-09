@@ -2,6 +2,8 @@
 
 Aurora Coinly is a personal finance management API that helps users track incomes, expenses, budgets, wallets, and payment methods efficiently and securely.
 
+The current version is **1.0.0**.
+
 ## Table of Contents
 
 - [Technologies](#technologies)
@@ -14,9 +16,11 @@ Aurora Coinly is a personal finance management API that helps users track income
   - [Payment Methods](#payment-methods)
   - [Dashboard and Insights](#dashboard-and-insights)
   - [User Profile](#user-profile)
+  - [Operations](#operations)
   - [Architecture and Quality](#architecture-and-quality)
 - [Installation](#installation)
 - [Usage](#usage)
+- [Deployment and Releases](#deployment-and-releases)
 - [Project Structure](#project-structure)
 - [Roadmap and Upcoming Releases](#roadmap-and-upcoming-releases)
 - [Contributing](#contributing)
@@ -27,26 +31,29 @@ Aurora Coinly is a personal finance management API that helps users track income
 ## Technologies
 
 - **.NET 10**: Modern, high-performance backend framework.
-- **C# 14**: Latest language features (records, `DateOnly`, etc.).
+- **C# 14**: Latest language features (records, primary constructors, etc.).
 - **Entity Framework Core**: ORM for data access and persistence with PostgreSQL.
 - **PostgreSQL**: Robust, open-source relational database.
-- **FluentValidation**: Command validation and consistent error handling.
+- **FluentValidation**: Command and query validation and consistent error handling.
 - **JWT**: Authentication with access and refresh tokens.
 - **Swagger/OpenAPI**: Interactive API documentation.
 - **Clean Architecture**: Clear separation of concerns (Domain, Application, Infrastructure, API).
 - **Outbox pattern**: Domain messages for async processing and consistency.
-- **OpenTelemetry**: Traces, metrics, and logs (OTLP in development, Azure Monitor in production).
+- **Quartz.NET**: Background job that processes the outbox.
+- **Scrutor**: Assembly scanning to register and decorate handlers.
+- **OpenTelemetry**: Traces, metrics, and logs, exported with OTLP.
 - **Docker & Docker Compose**: API, PostgreSQL, and Seq for observability.
-- **Automated migrations**: EF Core to keep the database schema up to date.
+- **Automated migrations**: EF Core migrations applied on startup in Development and Staging.
+- **xUnit and NetArchTest**: Domain unit tests and architecture tests.
 
 ## Features
 
 ### Authentication and Users
 
-- **Register** (`POST /aurora/coinly/auth/register`): Create new user accounts.
 - **Login** (`POST /aurora/coinly/auth/login`): Sign in with JWT.
 - **Refresh token** (`POST /aurora/coinly/auth/refresh`): Renew access tokens.
 - **Change password** (`PUT /aurora/coinly/auth/change-password`): Securely update password.
+- There is no public registration: user accounts are not created through the API.
 - Ready for role-based authorization integration.
 
 ### Wallets
@@ -60,12 +67,12 @@ Aurora Coinly is a personal finance management API that helps users track income
 
 ### Transactions
 
-- **Income** (`POST /aurora/coinly/transactions/income`): Record income with category, payment method, and dates.
-- **Expense** (`POST /aurora/coinly/transactions/expense`): Record expenses with category, payment method, and max payment date.
+- **Income** (`POST /aurora/coinly/transactions/income`): Record income with a category and a wallet. It is paid into the wallet when created.
+- **Expense** (`POST /aurora/coinly/transactions/expense`): Record expenses with a category and a payment method, which determines the max payment date. It can be paid from a wallet when created.
 - **Statuses**: Pending, Paid, Removed.
-- **Pay transactions** (`PUT /aurora/coinly/transactions/pay`): Mark transactions as paid.
-- **Undo payment** (`PUT /aurora/coinly/transactions/{id}/undopayment`): Revert a transaction payment.
-- **Remove** (`DELETE /aurora/coinly/transactions/{id}`): Delete a transaction.
+- **Pay transactions** (`PUT /aurora/coinly/transactions/pay`): Pay one or more transactions from a wallet.
+- **Undo payment** (`PUT /aurora/coinly/transactions/{id}/undopayment`): Return a paid transaction to Pending.
+- **Remove** (`DELETE /aurora/coinly/transactions/{id}`): Mark a pending transaction as Removed.
 - **Filtered listing**: By date range, status, category, payment method, and date type (transaction or payment).
 - **Automatic monthly summary**: Paid income and expenses automatically update monthly totals (MonthlySummary).
 
@@ -87,7 +94,7 @@ Aurora Coinly is a personal finance management API that helps users track income
 
 - **Payment method CRUD**: Create, list, get by ID, update, and delete.
 - **Default method**: Endpoint to set a method as default (`PUT /aurora/coinly/methods/{id}/default`).
-- Used in transactions to link expenses/income to a payment method.
+- Used in expenses, and linked to a wallet.
 
 ### Dashboard and Insights
 
@@ -103,8 +110,13 @@ Aurora Coinly is a personal finance management API that helps users track income
 
 ### User Profile
 
-- **Get profile** (`GET /aurora/coinly/me`): Authenticated user data.
-- **Update profile** (`PUT /aurora/coinly/me`): Update name, email, etc.
+- **Get profile** (`GET /aurora/coinly/users/me`): Authenticated user data.
+- **Update profile** (`PUT /aurora/coinly/users/me`): Update first and last name.
+
+### Operations
+
+- **Health check** (`GET /health`): Outside the `aurora/coinly/` prefix. It tells whether the API is running, but does not check the database.
+- **Outbox**: A background job delivers domain events every `Outbox:IntervalInSeconds`, so their effects (monthly summary, budgets) are not immediate. Each event is tried once; a failure is recorded in the `error` column of `coinly.outbox_messages`.
 
 ### Architecture and Quality
 
@@ -112,7 +124,8 @@ Aurora Coinly is a personal finance management API that helps users track income
 - **Error handling**: `Result<T>`, problem details, and global exception handlers.
 - **Domain events**: For side effects (e.g. summary updates when assigning to savings).
 - **RESTful API** documented with Swagger and easy to consume.
-- **Observability**: OpenTelemetry (traces, metrics, logs) with OTLP (Seq in Docker) or Azure Monitor.
+- **Observability**: OpenTelemetry (traces, metrics, logs) with OTLP (Seq in Docker).
+- **Architecture tests**: The test suite fails when a layer dependency or a naming convention is broken.
 
 ## Installation
 
@@ -122,7 +135,7 @@ Aurora Coinly is a personal finance management API that helps users track income
 - PostgreSQL (local or container)
 - Optional: Docker and Docker Compose to run the full stack
 
-### Steps (local development)
+### Initial setup
 
 1. **Clone the repository**
 
@@ -134,47 +147,96 @@ Aurora Coinly is a personal finance management API that helps users track income
 2. **Restore dependencies**
 
    ```bash
-   dotnet restore
+   dotnet restore "Aurora Coinly.slnx"
    ```
 
-3. **Configure database**
+3. **Set the JWT signing key**
 
-   Ensure PostgreSQL is running and the connection string is set in `appsettings.Development.json` (or environment variables). Then apply migrations:
+   Login fails without a key of at least 32 bytes; the placeholder in `appsettings.Development.json` is too short. Keep the real one in user secrets, so it is never committed:
 
    ```bash
-   dotnet ef database update --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api
+   dotnet user-secrets set "Jwt:Key" "$(openssl rand -base64 48)" --project src/Aurora.Coinly.Api
    ```
 
-4. **Run the API**
+### Option A: Run the API directly
+
+1. **Start PostgreSQL**. If you don't have one, use the container from Docker Compose:
 
    ```bash
+   docker compose up -d aurora.coinly.database
+   ```
+
+2. **Run the API**. The default connection string only works inside Docker Compose, so override it with an environment variable:
+
+   ```bash
+   export ConnectionStrings__AuroraCoinlyConnection="Host=localhost;Port=5432;Database=auroracoinly;Username=postgres;Password=postgres"
    dotnet run --project src/Aurora.Coinly.Api
    ```
 
-### With Docker Compose
+   In PowerShell, set it with `$env:ConnectionStrings__AuroraCoinlyConnection = "..."`. Don't store it in user secrets: the Docker Compose container reads them too, and `localhost` doesn't reach the database from there.
+
+Migrations are applied on startup in Development.
+
+### Option B: Run with Docker Compose
 
 ```bash
 docker compose up -d
 ```
 
-The API will be available at `http://localhost:5000` (and optionally `https://localhost:5001` depending on configuration). PostgreSQL on port 5432 and Seq on 8080/5341 for observability.
+The API will be available at `http://localhost:5000` and `https://localhost:5001`, PostgreSQL on port 5432, and Seq (logs and traces) at `http://localhost:8080`.
+
+The Compose files are set up for Windows: the container reads your user secrets and the HTTPS development certificate from `%APPDATA%`. Visual Studio creates the certificate; without it, export one first:
+
+```bash
+dotnet dev-certs https -ep "$APPDATA/ASP.NET/Https/Aurora.Coinly.Api.pfx" -p "<password>"
+dotnet user-secrets set "Kestrel:Certificates:Development:Password" "<password>" --project src/Aurora.Coinly.Api
+```
 
 ## Usage
 
 1. Open in your browser: **http://localhost:5000/swagger** (or the URL configured in your environment).
-2. Use the Swagger documentation to explore and test endpoints under the `aurora/coinly/` prefix.
-3. For protected endpoints, use `auth/login` or `auth/register` first, then include the token in `Authorization: Bearer <token>`.
+2. Use the Swagger documentation to explore the endpoints under the `aurora/coinly/` prefix.
+3. For protected endpoints, call `auth/login` first, then send the token in the `Authorization: Bearer <token>` header. Swagger has no **Authorize** button yet, so use an HTTP client such as Postman. With the Development settings, access tokens last one minute.
+4. Check that the service is up with `GET /health`.
+
+## Deployment and Releases
+
+- **CI/CD** (`.github/workflows/build.yml`): every push to `staging` or `main` builds the solution, runs the tests, publishes the image to `ghcr.io/gerardogarnica/aurora-coinly-api` (`:staging` or `:production`, plus `:<commit sha>`), and triggers the Dokploy deploy for that environment. Pull requests only build and test.
+- **Releases**: the version lives in `Directory.Build.props` (`<Version>`). Pushing a matching `vX.Y.Z` tag on a commit already deployed from `main` tags that same image as `:X.Y.Z` and `:X.Y`, without rebuilding or deploying.
+- **Migrations**: applied on startup in Development and Staging. **Production does not migrate on startup**: apply them by hand with the deploy, for example with a script that you can review first:
+
+  ```bash
+  dotnet ef migrations script --idempotent --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api --output migrations.sql
+  ```
+
+- **Configuration**: `appsettings.json` has no environment values, so each deployed environment sets these variables:
+
+  | Variable | Value |
+  |----------|-------|
+  | `ASPNETCORE_ENVIRONMENT` | `Staging` or `Production` |
+  | `ConnectionStrings__AuroraCoinlyConnection` | PostgreSQL connection string |
+  | `Jwt__Key` | Random value of at least 32 bytes, different in each environment |
+  | `Jwt__Issuer`, `Jwt__Audience` | Token issuer and audience |
+  | `Jwt__LifeTimeInMinutes` | Access token lifetime |
+  | `Jwt__RefreshTokenExpirationDays` | Refresh token lifetime |
+  | `Outbox__IntervalInSeconds`, `Outbox__BatchSize` | How often the outbox runs and how many messages it takes each time |
+  | `Cors__AllowedOrigins__0` | Frontend origin (`__1`, `__2`... for more) |
+  | `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_PROTOCOL` | Optional: where to send telemetry |
+
+  The options are not validated at startup: a missing value shows up as an error when it is first used. The container listens on port 8080.
 
 ## Project Structure
 
 Aurora Coinly follows Clean Architecture:
 
-| Layer | Contents |
-|-------|----------|
-| **Domain** | Entities, value objects, business rules, domain events, enums (TransactionType, TransactionStatus, BudgetFrequency, CategoryGroup, WalletType, etc.). |
-| **Application** | Use cases, DTOs, FluentValidation validators, infrastructure interfaces. |
-| **Infrastructure** | DbContext, EF configurations, migrations, JWT, password hashing, Outbox implementation, time and encryption services. |
-| **API** | Minimal endpoints, middlewares, Swagger, observability, global exception handling. |
+| Layer | Project | Contents |
+|-------|---------|----------|
+| **Domain** | `Aurora.Coinly.Domain` | Entities, value objects, business rules, domain events, enums (TransactionType, TransactionStatus, BudgetFrequency, CategoryGroup, WalletType, etc.). |
+| **Application** | `Aurora.Coinly.Application` | Use cases, DTOs, FluentValidation validators, infrastructure interfaces. |
+| **Infrastructure** | `Aurora.Coinly.Infrastructure` | DbContext, EF configurations, migrations, JWT, password hashing, Outbox implementation, time services. |
+| **API** | `Aurora.Coinly.Api` | Minimal endpoints, middlewares, Swagger, observability, global exception handling. |
+| **Tests** | `Aurora.Coinly.Domain.UnitTests` | Entity behavior, value objects, and domain events. |
+| **Tests** | `Aurora.Coinly.ArchitectureTests` | Layer dependencies and project conventions. |
 
 ## Roadmap and Upcoming Releases
 
@@ -200,13 +262,20 @@ Planned features and improvements for future versions:
 
 ## Contributing
 
-Contributions are welcome:
+Contributions are welcome. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 1. Fork the repository.
-2. Create a branch (`git checkout -b feature/your-feature-name`).
+2. Create a branch from `staging` (`git checkout -b feature/your-feature-name origin/staging`).
 3. Commit your changes (`git commit -m 'Add some feature'`).
 4. Push to the branch (`git push origin feature/your-feature-name`).
-5. Open a Pull Request.
+5. Open a Pull Request against `staging`.
+
+Before submitting, make sure the solution builds and the tests pass. Warnings are treated as errors.
+
+```bash
+dotnet build "Aurora Coinly.slnx"
+dotnet test "Aurora Coinly.slnx"
+```
 
 ## License
 
