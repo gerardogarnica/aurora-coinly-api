@@ -77,7 +77,7 @@ public class TransactionTests : BaseTest
         transaction.Status.Should().Be(TransactionStatus.Paid);
         transaction.PaymentDate.Should().Be(paymentDate);
         transaction.WalletId.Should().NotBeNull();
-        transaction.WalletId!.Should().Be(wallet.Id);
+        transaction.WalletId.Should().Be(wallet.Id);
         transaction.PaidOnUtc.Should().NotBeNull();
     }
 
@@ -102,7 +102,7 @@ public class TransactionTests : BaseTest
         // Assert
         var domainEvent = AssertDomainEventWasPublished<TransactionPaidEvent>(transaction);
         domainEvent.Should().NotBeNull();
-        domainEvent!.TransactionId.Should().Be(transaction.Id);
+        domainEvent.TransactionId.Should().Be(transaction.Id);
     }
 
     [Fact]
@@ -227,7 +227,7 @@ public class TransactionTests : BaseTest
         // Assert
         var domainEvent = AssertDomainEventWasPublished<TransactionUnpaidEvent>(transaction);
         domainEvent.Should().NotBeNull();
-        domainEvent!.TransactionId.Should().Be(transaction.Id);
+        domainEvent.TransactionId.Should().Be(transaction.Id);
     }
 
     [Fact]

@@ -106,7 +106,7 @@ public class BudgetTests : BaseTest
 
         // Act
         var result = budget.AssignTransaction(transaction);
-        var budgetTransaction = result.Value!;
+        var budgetTransaction = result.Value;
 
         // Assert
         result.IsSuccessful.Should().BeTrue();
