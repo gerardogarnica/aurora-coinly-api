@@ -18,7 +18,7 @@ internal sealed class ProcessOutboxJob(
     {
         logger.LogInformation("Starting to process Coinly outbox messages.");
 
-        await using var transaction = await dbContext.Database.BeginTransactionAsync();
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(context.CancellationToken);
 
         var messages = GetOutboxMessages();
 
@@ -32,7 +32,7 @@ internal sealed class ProcessOutboxJob(
                     outboxMessage.Content,
                     SerializerSettings.Instance)!;
 
-                await domainEventsDispatcher.DispatchAsync([domainEvent]);
+                await domainEventsDispatcher.DispatchAsync([domainEvent], context.CancellationToken);
             }
             catch (Exception processException)
             {
@@ -44,7 +44,7 @@ internal sealed class ProcessOutboxJob(
             await UpdateOutboxMessageAsync(outboxMessage, exception);
         }
 
-        await transaction.CommitAsync();
+        await transaction.CommitAsync(context.CancellationToken);
 
         logger.LogInformation("Completed processing Coinly outbox messages.");
     }

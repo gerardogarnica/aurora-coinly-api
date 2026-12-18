@@ -25,7 +25,7 @@ internal sealed class GetTransactionListHandler(
 
         query = request.DisplayDateType == DisplayDateType.TransactionDate
             ? query.Where(x => x.TransactionDate >= dateRange.Start && x.TransactionDate <= dateRange.End)
-            : query.Where(x => x.PaymentDate! >= dateRange.Start && x.PaymentDate! <= dateRange.End);
+            : query.Where(x => x.PaymentDate >= dateRange.Start && x.PaymentDate <= dateRange.End);
 
         if (request.Status is not null)
         {
