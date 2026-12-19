@@ -17,7 +17,7 @@ dotnet test "Aurora Coinly.slnx"
 
 # Single test project / single test
 dotnet test test/Aurora.Coinly.Domain.UnitTests
-dotnet test test/Aurora.Coinly.ArchitectureTests --filter "FullyQualifiedName~ApplicationLayerTests.Command_Should_BeSealed"
+dotnet test test/Aurora.Coinly.ArchitectureTests --filter-method "*.Request_Should_BeSealed"
 
 # Run the API (needs PostgreSQL; connection string "AuroraCoinlyConnection")
 dotnet run --project src/Aurora.Coinly.Api
@@ -98,7 +98,7 @@ Key sections: `ConnectionStrings:AuroraCoinlyConnection`, `Jwt` (`JwtAuthOptions
 - `Aurora.Coinly.Domain.UnitTests` — xUnit + FluentAssertions, organized per aggregate.
 - `Aurora.Coinly.ArchitectureTests` — xUnit + NetArchTest + Shouldly.
 - There are no integration tests yet, though `Program` is exposed as `public partial class` for future `WebApplicationFactory` use.
-- Both test projects are xUnit v2, so `dotnet test` is the runner. Migrating to xUnit v3 (which breaks `dotnet test` on .NET 10 and needs the built `.exe` instead) is planned as separate work; it changes CI, the `dotnet-test-runner` agent and this file together.
+- The test projects are xUnit v3 on Microsoft.Testing.Platform (MTP). `global.json` sets `"test": { "runner": "Microsoft.Testing.Platform" }`, which the .NET 10 SDK needs for `dotnet test` to run them; every test project must use MTP, or `dotnet test` refuses to start. Filter with `--filter-class` / `--filter-method`, not the VSTest `--filter "FullyQualifiedName~..."`.
 
 ## Area-specific rules
 
@@ -134,7 +134,7 @@ Scale the process to the change:
 - **Architectural** (new feature, several aggregates, a new pattern or dependency, a complex migration): `spec` → `write-plan` → `execute-plan`, with documents in `docs/` (see `.claude/rules/documentation.md`).
 - Before a PR: `arch-guard` and `code-reviewer` in parallel.
 
-Agents: `dotnet-test-runner` (build + both test projects, reports only failures), `arch-guard` (layering, data ownership, migrations; read-only), `code-reviewer` (quality and test gaps).
+Agents: `dotnet-test-runner` (build + all test projects, reports only failures), `arch-guard` (layering, data ownership, migrations; read-only), `code-reviewer` (quality and test gaps).
 
 ## Working conventions
 

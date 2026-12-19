@@ -156,7 +156,7 @@ Exercise the currency rules explicitly: `Money` operators throw `InvalidOperatio
 ## Tools & libraries
 
 The stack is fixed — do not introduce others:
-- xUnit v2 (2.9.3)
+- xUnit v3 (Microsoft.Testing.Platform)
 - FluentAssertions 8
 
 `GlobalUsings.cs` imports FluentAssertions, the Domain abstractions and shared namespaces, the aggregate namespaces and `Domain.UnitTests.Abstractions`; `Xunit` comes from the `.csproj` (`<Using Include="Xunit" />`). Don't add per-file `using` directives for them. (`Aurora.Coinly.Domain.Wallets` is not in `GlobalUsings.cs`; `WalletTests` imports it explicitly.)
@@ -165,7 +165,7 @@ The stack is fixed — do not introduce others:
 
 ```bash
 dotnet build "Aurora Coinly.slnx"
-dotnet test test/Aurora.Coinly.Domain.UnitTests --no-build --filter "FullyQualifiedName~Aurora.Coinly.Domain.UnitTests.Wallets.WalletTests"
+dotnet test test/Aurora.Coinly.Domain.UnitTests --no-build --filter-class "Aurora.Coinly.Domain.UnitTests.Wallets.WalletTests"
 ```
 
 The final verification is the `dotnet-test-runner` agent.

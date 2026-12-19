@@ -31,7 +31,7 @@ Once the entity exists, continue with the `create-feature` skill for the use cas
    ```
 
 8. **Write the tests** with the `unit-testing` skill: `{Aggregate}Data.cs` builder and `{Aggregate}Tests.cs`.
-9. **Verify** — launch the `dotnet-test-runner` agent (Agent tool, `subagent_type: dotnet-test-runner`). It runs `dotnet build` (warnings are errors here) and both test projects, and reports only failures. The architecture tests check that the entity is `sealed`, has a private parameterless constructor and a public static `Create`, and that its events are `sealed` with the `Event` suffix. Do not consider the entity done until that agent comes back clean.
+9. **Verify** — launch the `dotnet-test-runner` agent (Agent tool, `subagent_type: dotnet-test-runner`). It runs `dotnet build` (warnings are errors here) and all test projects, and reports only failures. The architecture tests check that the entity is `sealed`, has a private parameterless constructor and a public static `Create`, and that its events are `sealed` with the `Event` suffix. Do not consider the entity done until that agent comes back clean.
 
 ## What to write
 

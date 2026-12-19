@@ -34,7 +34,7 @@
 - Test: `ruta`
 
 - [ ] Escribir el test que falla
-- [ ] Verlo fallar (`dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.Domain.UnitTests --no-build --filter "FullyQualifiedName~Namespace.ClassName"`)
+- [ ] Verlo fallar (`dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.Domain.UnitTests --no-build --filter-class "Namespace.ClassName"`)
 - [ ] Implementar lo mínimo
 - [ ] Verlo pasar
 - [ ] Si la tarea crea tipos en Application o Api: `dotnet test test/Aurora.Coinly.ArchitectureTests --no-build`

@@ -38,7 +38,7 @@ Crea el plan a partir de `docs/templates/plan.md`, en la misma carpeta que el sp
   - **Ficheros:** rutas exactas a crear, modificar y testear.
   - Pasos de 2 a 5 minutos, en orden de TDD:
     1. el test que falla, con su **código completo**;
-    2. el comando para verlo fallar y el fallo esperado: `dotnet build "Aurora Coinly.slnx"` y después `dotnet test test/Aurora.Coinly.Domain.UnitTests --no-build --filter "FullyQualifiedName~Aurora.Coinly.Domain.UnitTests.{Aggregate}.{Entity}Tests"`; si es un error de compilación, el stub que hace falta para ver fallar la assertion;
+    2. el comando para verlo fallar y el fallo esperado: `dotnet build "Aurora Coinly.slnx"` y después `dotnet test test/Aurora.Coinly.Domain.UnitTests --no-build --filter-class "Aurora.Coinly.Domain.UnitTests.{Aggregate}.{Entity}Tests"`; si es un error de compilación, el stub que hace falta para ver fallar la assertion;
     3. la implementación, con su **código completo**;
     4. el comando para verlo pasar;
     5. `Commit` con el mensaje exacto (en inglés, imperativo) y los ficheros a añadir.

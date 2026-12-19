@@ -6,7 +6,7 @@ paths:
 
 # Architecture test conventions
 
-Stack: xUnit **v2** + NetArchTest.Rules 1.3.2 + Shouldly (**not** FluentAssertions — that stays in the unit test project). One file per layer: `DomainLayerTests`, `ApplicationLayerTests`, `ApiLayerTests`, plus `LayerDependencyTests` for the inter-assembly rules. The project references only `Aurora.Coinly.Api`; `BaseTest` exposes the four assemblies.
+Stack: xUnit **v3** + NetArchTest.Rules 1.3.2 + Shouldly (**not** FluentAssertions — that stays in the unit test project). One file per layer: `DomainLayerTests`, `ApplicationLayerTests`, `ApiLayerTests`, plus `LayerDependencyTests` for the inter-assembly rules. The project references only `Aurora.Coinly.Api`; `BaseTest` exposes the four assemblies.
 
 What they enforce is listed in `CLAUDE.md` ("Conventions enforced by architecture tests"). When a convention changes, change the test in the same commit.
 
@@ -16,6 +16,7 @@ What they enforce is listed in `CLAUDE.md` ("Conventions enforced by architectur
 - **Never use `.BeImmutable()` on records.** `init` accessors compile to non-readonly backing fields, so every record is reported as mutable. Detect a record by the synthesized `<Clone>$` method instead.
 - **`Type.Name` carries the generic arity** (``Result`1``), so trim at the backtick before any suffix check.
 - **A reflection test that selects zero types passes silently.** When adding one, verify the selector actually matches something before trusting the green. In `ApplicationLayerTests`, `SelectImplementations` and `SelectValidators` assert `ShouldNotBeEmpty()` before returning the selection.
+- **`TestResult` exists in both `NetArchTest.Rules` and `Xunit` (v3).** The `.csproj` adds a global alias (`<Using Include="NetArchTest.Rules.TestResult" Alias="TestResult" />`) so `TestResult result = ...GetResult()` keeps meaning the NetArchTest type. Don't remove it.
 - `Domain_Should_NotHaveDependencyOn_*` only checks the other Coinly assemblies. It cannot express "Domain has no third-party dependencies"; if that rule is ever wanted, use `Assembly.GetReferencedAssemblies()`. Domain has no `PackageReference` today, so only `System.*` assemblies would show up.
 
 ## Handler and validator names

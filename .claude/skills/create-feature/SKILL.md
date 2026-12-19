@@ -17,7 +17,7 @@ The domain entity must already exist — if it does not, or a business rule has 
 3. **Write the Application slice** in `src/Aurora.Coinly.Application/{Feature}/{UseCase}/`. Templates: [references/command-slice.md](references/command-slice.md) and [references/query-slice.md](references/query-slice.md).
 4. **Write the endpoint** in `src/Aurora.Coinly.Api/Endpoints/{Feature}/{UseCase}.cs`. Template: [references/endpoint.md](references/endpoint.md).
 5. **Write the tests.** Domain methods the slice relies on get tests in `Aurora.Coinly.Domain.UnitTests` (use the `unit-testing` skill). There is no Application test project yet, so handlers and validators are verified by the architecture tests and by hand (Swagger or `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http`).
-6. **Verify** — launch the `dotnet-test-runner` agent (Agent tool, `subagent_type: dotnet-test-runner`). It runs `dotnet build` (warnings are errors here) and both test projects, and reports only failures. Do not consider the feature done until that agent comes back clean — the architecture tests catch most naming, sealing and visibility mistakes in a new slice.
+6. **Verify** — launch the `dotnet-test-runner` agent (Agent tool, `subagent_type: dotnet-test-runner`). It runs `dotnet build` (warnings are errors here) and all test projects, and reports only failures. Do not consider the feature done until that agent comes back clean — the architecture tests catch most naming, sealing and visibility mistakes in a new slice.
 
 ## Command or query
 
