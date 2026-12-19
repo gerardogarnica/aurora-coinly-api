@@ -5,10 +5,13 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
     <PackageReference Include="Scrutor" />
   </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Aurora.Coinly.Domain\Aurora.Coinly.Domain.csproj" />
   </ItemGroup>
+
   <ItemGroup>
+	<InternalsVisibleTo Include="Aurora.Coinly.Application.UnitTests" />
 	<InternalsVisibleTo Include="Aurora.Coinly.ArchitectureTests" />
   </ItemGroup>
 </Project>

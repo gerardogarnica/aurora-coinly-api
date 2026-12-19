@@ -12,6 +12,7 @@
     <Project Path="src/Aurora.Coinly.Infrastructure/Aurora.Coinly.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="test/Aurora.Coinly.Application.UnitTests/Aurora.Coinly.Application.UnitTests.csproj" Id="8c762182-9f51-4ae8-abd9-1f753cdbeaba" />
     <Project Path="test/Aurora.Coinly.ArchitectureTests/Aurora.Coinly.ArchitectureTests.csproj" />
     <Project Path="test/Aurora.Coinly.Domain.UnitTests/Aurora.Coinly.Domain.UnitTests.csproj" />
   </Folder>
