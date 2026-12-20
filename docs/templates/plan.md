@@ -42,7 +42,7 @@
 
 ## Verificación final
 
-- [ ] `dotnet-test-runner` limpio (build + los dos proyectos de tests)
+- [ ] `dotnet test "Aurora Coinly.slnx"` sale con 0
 - [ ] `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` (si cambió el modelo)
-- [ ] `arch-guard` y `code-reviewer`
+- [ ] agente `code-reviewer`
 - [ ] Verificación manual:

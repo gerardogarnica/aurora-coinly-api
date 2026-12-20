@@ -15,7 +15,7 @@ The `unit-testing` skill covers only the Domain project so far.
 
 ## Running
 
-`dotnet test` runs in Microsoft.Testing.Platform mode (`global.json`). Filter by class with `--filter-class "Aurora.Coinly.Domain.UnitTests.Wallets.WalletTests"` or by method with `--filter-method "*.Create_Should_SetProperties"`; the VSTest `--filter "FullyQualifiedName~..."` matches nothing and exits with code 8. Build the solution first and pass `--no-build`, or `dotnet test` rebuilds the project and its dependencies.
+`dotnet test` runs in Microsoft.Testing.Platform mode (`global.json`). Filter by class with `--filter-class "Aurora.Coinly.Domain.UnitTests.Wallets.WalletTests"` or by method with `--filter-method "*.Create_Should_SetProperties"`. A filter that matches no test exits with code 8. Build the solution first and pass `--no-build`, or `dotnet test` rebuilds the project and its dependencies.
 
 ## Dates
 

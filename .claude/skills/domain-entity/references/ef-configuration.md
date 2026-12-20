@@ -4,10 +4,11 @@ Maps domain entities to tables with the Fluent API, keeping the Domain layer per
 
 ## Core principles
 
-1. Domain MUST remain persistence-ignorant
-2. One configuration per entity, `internal sealed class {Entity}Configuration : IEntityTypeConfiguration<{Entity}>`
-3. Fluent API only — no data annotations
-4. Configurations MUST be deterministic and version-safe
+1. Domain stays persistence-ignorant: no EF attributes on entities.
+2. One configuration per entity, `internal sealed class {Entity}Configuration : IEntityTypeConfiguration<{Entity}>`.
+3. Fluent API only, no data annotations.
+4. No business logic inside configurations.
+5. Configurations are deterministic and version-safe.
 
 ## Location
 
@@ -34,10 +35,10 @@ Two settings apply to every configuration, so do not restate them per entity:
 
 ## Properties
 
-- String properties MUST have `HasMaxLength()` with a `public const int` declared on the entity (`Wallet.MaxNameLength` 100, `Wallet.MaxNotesLength` 1000, `Transaction.MaxDescriptionLength`). The validator reuses the same constant, so the number lives in one place.
+- String properties have `HasMaxLength()` with a `public const int` declared on the entity (`Wallet.MaxNameLength` 100, `Wallet.MaxNotesLength` 1000, `Transaction.MaxDescriptionLength`). The validator reuses the same constant, so the number lives in one place.
 - Money amounts are `numeric(9, 2)` from `Money.Precision` and `Money.Scale`: map them with `.HasMoneyColumnType()` (`Infrastructure/Database/MoneyColumnExtensions.cs`), never a hand-written `HasColumnType("numeric(9, 2)")`. The validators read the same constants through `MustBePositiveAmount()` and `MustBeNonNegativeAmount()`.
 - Enums are stored as strings: `.HasConversion<string>().HasMaxLength(40)`.
-- Foreign keys and relationships MUST be configured explicitly.
+- Configure foreign keys and relationships explicitly.
 
 ```csharp
 builder.Property(x => x.Name).HasMaxLength(Wallet.MaxNameLength);
@@ -191,15 +192,6 @@ internal sealed class {Entity}Configuration : IEntityTypeConfiguration<{Entity}>
     }
 }
 ```
-
-## Critical rules
-
-1. Domain entities MUST NOT contain EF attributes
-2. No business logic inside configurations
-3. All relationships MUST be defined explicitly
-4. String lengths and decimal precision MUST match the validators
-5. Value objects as owned types
-6. Never pass a schema to `ToTable()` and never add `HasColumnName` outside owned types
 
 ## Anti-patterns
 

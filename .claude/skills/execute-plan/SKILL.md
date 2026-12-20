@@ -1,6 +1,7 @@
 ---
 name: execute-plan
-description: Ejecuta tarea a tarea un plan aprobado de docs/features/ o docs/changes/. Invoca la skill indicada en cada tarea, aplica TDD, marca los checkboxes, hace un commit por tarea y termina con la verificación completa (dotnet-test-runner, check de EF, arch-guard y code-reviewer). Úsala solo cuando el usuario pida ejecutar o implementar un plan; nunca la encadenes por tu cuenta tras write-plan.
+description: Ejecuta tarea a tarea un plan aprobado de docs/features/ o docs/changes/. Invoca la skill indicada en cada tarea, aplica TDD, marca los checkboxes, hace un commit por tarea y termina con la verificación completa (dotnet test, check de EF y code-reviewer). Úsala solo cuando el usuario pida ejecutar o implementar un plan; nunca la encadenes por tu cuenta tras write-plan.
+disable-model-invocation: true
 argument-hint: <ruta del plan (opcional), p. ej. docs/features/2026-001-savings-goals/goal-progress.plan.md>
 ---
 
@@ -27,7 +28,7 @@ Lee el plan entero, y el spec que enlaza, **antes** de la primera tarea. Si hay 
 
 ## 3. Por cada tarea
 
-1. Invoca (Skill tool) la skill de su línea `**Skill:**`, salvo que sea `—`. De esa skill aplica sus convenciones y plantillas; **el orden de los pasos (TDD) y la verificación los marca el plan**, aunque la skill escriba los tests al final o pida lanzar `dotnet-test-runner` al terminar (aquí se lanza según el paso 5).
+1. Invoca (Skill tool) la skill de su línea `**Skill:**`, salvo que sea `—`. De esa skill aplica sus convenciones y plantillas; **el orden de los pasos (TDD) y la verificación los marca el plan**, aunque la skill escriba los tests al final o pida verificar al terminar (aquí se verifica según el paso 5).
 2. Sigue los pasos en orden:
    - escribe el test y **míralo fallar** con el comando del plan; si falla por otro motivo que el esperado, para;
    - implementa y **míralo pasar**;
@@ -48,9 +49,9 @@ Las desviaciones que el usuario apruebe quedan anotadas en el plan.
 
 ## 5. Verificación
 
-- Al terminar cada capa y al final: agente `dotnet-test-runner` (build y los dos proyectos de tests).
+- Al terminar cada capa y al final: `dotnet test "Aurora Coinly.slnx"` (compila la solución y ejecuta todos los proyectos de tests). Solo vale si sale con 0; con 8 no se ejecutó ninguna prueba.
 - Si cambió el modelo de EF: `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api`, con el build al día.
-- Al final, `arch-guard` y `code-reviewer` **en paralelo**, con la lista de ficheros del plan, el spec y lo que está fuera de alcance. Verifica cada hallazgo antes de aceptarlo. Corrige los errores propios **sin hacer commit** (la aprobación del plan solo cubre un commit por tarea) y pregunta al usuario si los commitea. Presenta las sugerencias opcionales en una tabla con tu recomendación para que el usuario elija.
+- Al final, el agente `code-reviewer`, con la lista de ficheros del plan, el spec y lo que está fuera de alcance. Verifica cada hallazgo antes de aceptarlo. Corrige los errores propios **sin hacer commit** (la aprobación del plan solo cubre un commit por tarea) y pregunta al usuario si los commitea. Presenta las sugerencias opcionales en una tabla con tu recomendación para que el usuario elija.
 - Da al usuario los pasos de verificación manual del plan.
 
 ## 6. Final

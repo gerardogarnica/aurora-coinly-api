@@ -97,9 +97,11 @@ Key sections: `ConnectionStrings:AuroraCoinlyConnection`, `Jwt` (`JwtAuthOptions
 ## Tests
 
 - `Aurora.Coinly.Domain.UnitTests` — xUnit + FluentAssertions, organized per aggregate.
+- `Aurora.Coinly.Application.UnitTests` — xUnit + FluentAssertions + NSubstitute, handlers and helpers against a substituted `ICoinlyDbContext`.
 - `Aurora.Coinly.ArchitectureTests` — xUnit + NetArchTest + Shouldly.
 - There are no integration tests yet, though `Program` is exposed as `public partial class` for future `WebApplicationFactory` use.
-- The test projects are xUnit v3 on Microsoft.Testing.Platform (MTP). `global.json` sets `"test": { "runner": "Microsoft.Testing.Platform" }`, which the .NET 10 SDK needs for `dotnet test` to run them; every test project must use MTP, or `dotnet test` refuses to start. Filter with `--filter-class` / `--filter-method`, not the VSTest `--filter "FullyQualifiedName~..."`.
+- The test projects are xUnit v3 on Microsoft.Testing.Platform (MTP). `global.json` sets `"test": { "runner": "Microsoft.Testing.Platform" }`, which the .NET 10 SDK needs for `dotnet test` to run them; every test project must use MTP, or `dotnet test` refuses to start. Narrow a run with `--filter-class` / `--filter-method`.
+- `dotnet test` exits with 0 when every test passed and with 8 when no test ran (a filter that matched nothing); any other code is a failure. `MSB3021` / `MSB3027` ("file is locked by another process") means the API is running: stop it and run again. A change is done only when `dotnet test "Aurora Coinly.slnx"` exits with 0.
 
 ## Area-specific rules
 
@@ -114,7 +116,7 @@ Detailed conventions live in `.claude/rules/` and load automatically when you re
 | `domain-events-outbox.md` | Outbox flow, eventual consistency, single-attempt delivery and recovery, idempotent handlers, serialization, job debt |
 | `startup-and-migrations.md` | Migrations on startup (Dev/Staging only), configuration sections and secrets, pipeline order, Quartz |
 | `health-and-observability.md` | `/health`, error responses, Swagger, OpenTelemetry/Seq |
-| `unit-tests.md` | Domain test layout, fixed dates, assertions, naming; no Application tests yet |
+| `unit-tests.md` | Domain and Application test layout, `Seed` and `MockDbSetHelper`, fixed dates, assertions, naming |
 | `architecture-tests.md` | NetArchTest pitfalls (`.Or()`, records, zero-type selectors), what the selectors cover |
 | `build-and-packaging.md` | No spaces in project names, central package management, warnings as errors, CI |
 | `documentation.md` | `docs/` layout, feature/story/spec/plan/ADR naming, header and status lifecycle, Spanish for new documents |
@@ -127,15 +129,15 @@ When a change introduces a new area-specific decision, add it to the matching ru
 2. Propose a plan and list files to change.
 3. Implement the smallest viable change.
 4. Add or update tests when appropriate.
-5. Verify with the `dotnet-test-runner` agent.
+5. Verify with `dotnet test "Aurora Coinly.slnx"`.
 
 Scale the process to the change:
 - **Idea or roadmap item** to define or prioritize first: `backlog` (the feature) → `story` (each user story) → `spec`, which decides whether it is bounded or architectural.
 - **Bounded** (an existing flow: a handler, an entity, an endpoint): short design in chat, approval, then implement with `domain-entity` / `create-feature` / `unit-testing`.
 - **Architectural** (new feature, several aggregates, a new pattern or dependency, a complex migration): `spec` → `write-plan` → `execute-plan`, with documents in `docs/` (see `.claude/rules/documentation.md`).
-- Before a PR: `arch-guard` and `code-reviewer` in parallel.
+- Before a PR: the `code-reviewer` agent.
 
-Agents: `dotnet-test-runner` (build + all test projects, reports only failures), `arch-guard` (layering, data ownership, migrations; read-only), `code-reviewer` (quality and test gaps).
+Agent: `code-reviewer` (branch diff: correctness, layering, data ownership, EF query shape, migrations, conventions and test gaps; read-only).
 
 ## Working conventions
 

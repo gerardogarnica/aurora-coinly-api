@@ -16,8 +16,8 @@ The domain entity must already exist — if it does not, or a business rule has 
 2. **Check the domain first.** If the operation needs a new aggregate method, a new `{Entity}Errors` entry, or a new domain event, add those before writing the handler. The rule belongs in the aggregate, never in the handler.
 3. **Write the Application slice** in `src/Aurora.Coinly.Application/{Feature}/{UseCase}/`. Templates: [references/command-slice.md](references/command-slice.md) and [references/query-slice.md](references/query-slice.md).
 4. **Write the endpoint** in `src/Aurora.Coinly.Api/Endpoints/{Feature}/{UseCase}.cs`. Template: [references/endpoint.md](references/endpoint.md).
-5. **Write the tests.** Domain methods the slice relies on get tests in `Aurora.Coinly.Domain.UnitTests` (use the `unit-testing` skill). There is no Application test project yet, so handlers and validators are verified by the architecture tests and by hand (Swagger or `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http`).
-6. **Verify** — launch the `dotnet-test-runner` agent (Agent tool, `subagent_type: dotnet-test-runner`). It runs `dotnet build` (warnings are errors here) and all test projects, and reports only failures. Do not consider the feature done until that agent comes back clean — the architecture tests catch most naming, sealing and visibility mistakes in a new slice.
+5. **Write the tests.** Domain methods the slice relies on get tests in `Aurora.Coinly.Domain.UnitTests` (use the `unit-testing` skill). Handler tests go in `Aurora.Coinly.Application.UnitTests`, following `.claude/rules/unit-tests.md`; the `unit-testing` skill doesn't cover them yet. Also check the endpoint by hand (Swagger or `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http`).
+6. **Verify** — run `dotnet test "Aurora Coinly.slnx"`. It builds the solution (warnings are errors here) and runs every test project. The feature is done only when it exits with 0; the architecture tests catch most naming, sealing and visibility mistakes in a new slice.
 
 ## Command or query
 
@@ -29,7 +29,7 @@ The domain entity must already exist — if it does not, or a business rule has 
 | Tracking | tracked load, then `SaveChangesAsync` | `AsNoTracking()` for lists; see query-slice.md |
 | Validator | yes | yes, when the query has input rules (`GetWalletHistoryValidator`) |
 
-## Non-negotiable conventions
+## Conventions
 
 - **Folder = use case.** One folder per use case under `src/Aurora.Coinly.Application/{Feature}/` (e.g. `Wallets/Transfer/`) holding the command/query, its handler and its validator. The model DTO shared by a feature's queries lives one level up (`Wallets/WalletModel.cs`).
 - **Handlers are `internal sealed`** with a primary constructor, and the method is `Handle` (not `HandleAsync`). The parameter is named `request`.

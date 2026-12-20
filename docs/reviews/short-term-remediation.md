@@ -136,7 +136,7 @@ Orden sugerido:
   - índices compuestos donde la consulta lo pida: `transactions (user_id, transaction_date)`, `monthly_summaries (user_id, year, month)`.
 
   Todo en una sola migración.
-- **Enfoque:** acotado (skill `domain-entity`, sección de EF). Conviene que `arch-guard` revise la migración, porque Staging migra al arrancar.
+- **Enfoque:** acotado (skill `domain-entity`, sección de EF). Conviene que el agente `code-reviewer` revise la migración, porque Staging migra al arrancar.
 
 ### 8. Los validadores de queries nunca se ejecutan
 

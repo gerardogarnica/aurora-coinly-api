@@ -168,7 +168,7 @@ dotnet build "Aurora Coinly.slnx"
 dotnet test test/Aurora.Coinly.Domain.UnitTests --no-build --filter-class "Aurora.Coinly.Domain.UnitTests.Wallets.WalletTests"
 ```
 
-The final verification is the `dotnet-test-runner` agent.
+The final verification is `dotnet test "Aurora Coinly.slnx"`, which must exit with 0.
 
 ## Related skills
 
