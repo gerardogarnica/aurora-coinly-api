@@ -85,13 +85,14 @@ Key sections: `ConnectionStrings:AuroraCoinlyConnection`, `Jwt` (`JwtAuthOptions
 
 `test/Aurora.Coinly.ArchitectureTests` (NetArchTest) fails if these are violated, which fails CI:
 
-- Layer dependencies: Domain → nothing; Application ↛ Infrastructure/Api; Infrastructure ↛ Api.
+- Layer dependencies: Domain → nothing; Application ↛ Infrastructure/Api; Infrastructure ↛ Api. Domain references only `System.*` assemblies. Infrastructure depends on Application only through `Application.Abstractions`, never on a use-case slice.
 - Commands/queries: `sealed`, names end with `Command`/`Query`.
 - Command/query handlers and validators: `sealed`, **not public** (use `internal`), named after the command or query they handle without its `Command`/`Query` suffix: `{UseCase}Handler` and `{UseCase}Validator`.
 - Domain event handlers: `sealed`, suffix `EventHandler`.
 - Endpoints: `public sealed`.
-- Entities: `sealed`, private parameterless ctor, public static `Create`. Domain events: `sealed`, suffix `Event`.
-- Value objects (`IValueObject`): `sealed record`, no public ctor (except the positional `Money`). Every public record in Domain outside `Abstractions` must implement `IValueObject`.
+- Entities: `sealed`, private parameterless ctor, public static `Create`, no public setters (`init` is allowed). Domain events: `sealed`, inherit `DomainEvent`, suffix `Event`.
+- Value objects (`IValueObject`): `sealed record`, no public ctor, public static `Create` returning `Result<T>` (except the positional `Money`, and `Currency`, a catalog resolved with `FromCode`). Every public record in Domain outside `Abstractions` must implement `IValueObject`.
+- Errors: a public static class in Domain is an `XxxErrors` class, and it exposes only `static readonly BaseError` fields whose code starts with `Xxx.`, or static methods returning `BaseError` for parameterized errors. No enums in `Domain.Shared`.
 
 ## Tests
 
