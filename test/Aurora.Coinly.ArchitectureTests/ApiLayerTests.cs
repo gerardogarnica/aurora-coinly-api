@@ -1,6 +1,7 @@
 ﻿using Aurora.Coinly.Api.Endpoints;
 using NetArchTest.Rules;
 using Shouldly;
+using TestResult = NetArchTest.Rules.TestResult;
 
 namespace Aurora.Coinly.ArchitectureTests;
 

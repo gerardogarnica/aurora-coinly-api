@@ -34,7 +34,7 @@
 - Test: `ruta`
 
 - [ ] Escribir el test que falla
-- [ ] Verlo fallar (`dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.Domain.UnitTests --no-build --filter "FullyQualifiedName~Namespace.ClassName"`)
+- [ ] Verlo fallar (`dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.Domain.UnitTests --no-build --filter-class "Namespace.ClassName"`)
 - [ ] Implementar lo mínimo
 - [ ] Verlo pasar
 - [ ] Si la tarea crea tipos en Application o Api: `dotnet test test/Aurora.Coinly.ArchitectureTests --no-build`
@@ -42,7 +42,7 @@
 
 ## Verificación final
 
-- [ ] `dotnet-test-runner` limpio (build + los dos proyectos de tests)
+- [ ] `dotnet test "Aurora Coinly.slnx"` sale con 0
 - [ ] `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` (si cambió el modelo)
-- [ ] `arch-guard` y `code-reviewer`
+- [ ] agente `code-reviewer`
 - [ ] Verificación manual:

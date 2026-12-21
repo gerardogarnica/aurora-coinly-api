@@ -17,7 +17,7 @@ dotnet test "Aurora Coinly.slnx"
 
 # Single test project / single test
 dotnet test test/Aurora.Coinly.Domain.UnitTests
-dotnet test test/Aurora.Coinly.ArchitectureTests --filter "FullyQualifiedName~ApplicationLayerTests.Command_Should_BeSealed"
+dotnet test test/Aurora.Coinly.ArchitectureTests --filter-method "*.Request_Should_BeSealed"
 
 # Run the API (needs PostgreSQL; connection string "AuroraCoinlyConnection")
 dotnet run --project src/Aurora.Coinly.Api
@@ -85,20 +85,23 @@ Key sections: `ConnectionStrings:AuroraCoinlyConnection`, `Jwt` (`JwtAuthOptions
 
 `test/Aurora.Coinly.ArchitectureTests` (NetArchTest) fails if these are violated, which fails CI:
 
-- Layer dependencies: Domain → nothing; Application ↛ Infrastructure/Api; Infrastructure ↛ Api.
+- Layer dependencies: Domain → nothing; Application ↛ Infrastructure/Api; Infrastructure ↛ Api. Domain references only `System.*` assemblies. Infrastructure depends on Application only through `Application.Abstractions`, never on a use-case slice.
 - Commands/queries: `sealed`, names end with `Command`/`Query`.
 - Command/query handlers and validators: `sealed`, **not public** (use `internal`), named after the command or query they handle without its `Command`/`Query` suffix: `{UseCase}Handler` and `{UseCase}Validator`.
 - Domain event handlers: `sealed`, suffix `EventHandler`.
 - Endpoints: `public sealed`.
-- Entities: `sealed`, private parameterless ctor, public static `Create`. Domain events: `sealed`, suffix `Event`.
-- Value objects (`IValueObject`): `sealed record`, no public ctor (except the positional `Money`). Every public record in Domain outside `Abstractions` must implement `IValueObject`.
+- Entities: `sealed`, private parameterless ctor, public static `Create`, no public setters (`init` is allowed). Domain events: `sealed`, inherit `DomainEvent`, suffix `Event`.
+- Value objects (`IValueObject`): `sealed record`, no public ctor, public static `Create` returning `Result<T>` (except the positional `Money`, and `Currency`, a catalog resolved with `FromCode`). Every public record in Domain outside `Abstractions` must implement `IValueObject`.
+- Errors: a public static class in Domain is an `XxxErrors` class, and it exposes only `static readonly BaseError` fields whose code starts with `Xxx.`, or static methods returning `BaseError` for parameterized errors. No enums in `Domain.Shared`.
 
 ## Tests
 
 - `Aurora.Coinly.Domain.UnitTests` — xUnit + FluentAssertions, organized per aggregate.
+- `Aurora.Coinly.Application.UnitTests` — xUnit + FluentAssertions + NSubstitute, handlers and helpers against a substituted `ICoinlyDbContext`.
 - `Aurora.Coinly.ArchitectureTests` — xUnit + NetArchTest + Shouldly.
 - There are no integration tests yet, though `Program` is exposed as `public partial class` for future `WebApplicationFactory` use.
-- Both test projects are xUnit v2, so `dotnet test` is the runner. Migrating to xUnit v3 (which breaks `dotnet test` on .NET 10 and needs the built `.exe` instead) is planned as separate work; it changes CI, the `dotnet-test-runner` agent and this file together.
+- The test projects are xUnit v3 on Microsoft.Testing.Platform (MTP). `global.json` sets `"test": { "runner": "Microsoft.Testing.Platform" }`, which the .NET 10 SDK needs for `dotnet test` to run them; every test project must use MTP, or `dotnet test` refuses to start. Narrow a run with `--filter-class` / `--filter-method`.
+- `dotnet test` exits with 0 when every test passed and with 8 when no test ran (a filter that matched nothing); any other code is a failure. `MSB3021` / `MSB3027` ("file is locked by another process") means the API is running: stop it and run again. A change is done only when `dotnet test "Aurora Coinly.slnx"` exits with 0.
 
 ## Area-specific rules
 
@@ -113,7 +116,7 @@ Detailed conventions live in `.claude/rules/` and load automatically when you re
 | `domain-events-outbox.md` | Outbox flow, eventual consistency, single-attempt delivery and recovery, idempotent handlers, serialization, job debt |
 | `startup-and-migrations.md` | Migrations on startup (Dev/Staging only), configuration sections and secrets, pipeline order, Quartz |
 | `health-and-observability.md` | `/health`, error responses, Swagger, OpenTelemetry/Seq |
-| `unit-tests.md` | Domain test layout, fixed dates, assertions, naming; no Application tests yet |
+| `unit-tests.md` | Domain and Application test layout, `Seed` and `MockDbSetHelper`, fixed dates, assertions, naming |
 | `architecture-tests.md` | NetArchTest pitfalls (`.Or()`, records, zero-type selectors), what the selectors cover |
 | `build-and-packaging.md` | No spaces in project names, central package management, warnings as errors, CI |
 | `documentation.md` | `docs/` layout, feature/story/spec/plan/ADR naming, header and status lifecycle, Spanish for new documents |
@@ -126,15 +129,15 @@ When a change introduces a new area-specific decision, add it to the matching ru
 2. Propose a plan and list files to change.
 3. Implement the smallest viable change.
 4. Add or update tests when appropriate.
-5. Verify with the `dotnet-test-runner` agent.
+5. Verify with `dotnet test "Aurora Coinly.slnx"`.
 
 Scale the process to the change:
 - **Idea or roadmap item** to define or prioritize first: `backlog` (the feature) → `story` (each user story) → `spec`, which decides whether it is bounded or architectural.
 - **Bounded** (an existing flow: a handler, an entity, an endpoint): short design in chat, approval, then implement with `domain-entity` / `create-feature` / `unit-testing`.
 - **Architectural** (new feature, several aggregates, a new pattern or dependency, a complex migration): `spec` → `write-plan` → `execute-plan`, with documents in `docs/` (see `.claude/rules/documentation.md`).
-- Before a PR: `arch-guard` and `code-reviewer` in parallel.
+- Before a PR: the `code-reviewer` agent.
 
-Agents: `dotnet-test-runner` (build + both test projects, reports only failures), `arch-guard` (layering, data ownership, migrations; read-only), `code-reviewer` (quality and test gaps).
+Agent: `code-reviewer` (branch diff: correctness, layering, data ownership, EF query shape, migrations, conventions and test gaps; read-only).
 
 ## Working conventions
 

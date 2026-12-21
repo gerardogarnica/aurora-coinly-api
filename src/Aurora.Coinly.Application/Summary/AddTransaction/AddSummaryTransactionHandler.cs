@@ -54,7 +54,7 @@ internal sealed class AddSummaryTransactionHandler(
                 .SingleOrDefaultAsync(x =>
                     x.UserId == transaction.UserId &&
                     x.Year == transaction.PaymentDate!.Value.Year &&
-                    x.Month == transaction.PaymentDate!.Value.Month &&
+                    x.Month == transaction.PaymentDate.Value.Month &&
                     x.CurrencyCode == transaction.Amount.Currency.Code,
                     cancellationToken)
             : summaries.Find(x => x.Month == transaction.PaymentDate!.Value.Month);

@@ -2,6 +2,7 @@
 using FluentValidation;
 using NetArchTest.Rules;
 using Shouldly;
+using TestResult = NetArchTest.Rules.TestResult;
 
 namespace Aurora.Coinly.ArchitectureTests;
 
