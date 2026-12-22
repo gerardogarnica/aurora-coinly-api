@@ -1,5 +1,6 @@
-﻿using Aurora.Coinly.Application.Categories;
+using Aurora.Coinly.Application.Categories;
 using Aurora.Coinly.Application.Categories.GetList;
+using Aurora.Coinly.Domain.Transactions;
 
 namespace Aurora.Coinly.Api.Endpoints.Categories;
 
@@ -10,11 +11,12 @@ public sealed class GetCategories : IBaseEndpoint
         app.MapGet(
             "categories",
             async (
-                [FromQuery(Name = "deleted")] bool showDeleted,
+                [FromQuery(Name = "type")] TransactionType? type,
                 IQueryHandler<GetCategoryListQuery, IReadOnlyCollection<CategoryModel>> handler,
-                CancellationToken cancellationToken) =>
+                CancellationToken cancellationToken,
+                [FromQuery(Name = "archived")] bool showArchived = false) =>
             {
-                var query = new GetCategoryListQuery(showDeleted);
+                var query = new GetCategoryListQuery(type, showArchived);
 
                 Result<IReadOnlyCollection<CategoryModel>> result = await handler.Handle(query, cancellationToken);
 

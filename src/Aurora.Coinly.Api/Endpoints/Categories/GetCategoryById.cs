@@ -24,7 +24,7 @@ public sealed class GetCategoryById : IBaseEndpoint
             .WithName("GetCategoryById")
             .WithTags(EndpointTags.Categories)
             .Produces<CategoryModel>(StatusCodes.Status200OK)
-            .Produces<ProblemDetails>(StatusCodes.Status204NoContent)
+            .Produces<ProblemDetails>(StatusCodes.Status404NotFound)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     }
 }

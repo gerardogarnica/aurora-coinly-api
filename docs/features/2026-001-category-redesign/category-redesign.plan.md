@@ -3292,8 +3292,8 @@ internal sealed class SubcategoryConfiguration : IEntityTypeConfiguration<Subcat
 - Modificar: `src/Aurora.Coinly.Api/Endpoints/Categories/CreateCategory.cs`, `UpdateCategory.cs`, `GetCategories.cs`, `GetCategoryById.cs`; `src/Aurora.Coinly.Api/Endpoints/Transactions/CreateExpenseTransaction.cs`, `CreateIncomeTransaction.cs`, `GetTransactions.cs`; `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http`
 - Borrar: `src/Aurora.Coinly.Api/Endpoints/Categories/DeleteCategory.cs`
 
-- [ ] Ver el fallo de partida: `dotnet build "Aurora Coinly.slnx"`. Fallo esperado: errores en `Aurora.Coinly.Api` (comandos y requests viejos, `DeleteCategoryCommand`).
-- [ ] Reemplaza `CreateCategory.cs`:
+- [x] Ver el fallo de partida: `dotnet build "Aurora Coinly.slnx"`. Fallo esperado: errores en `Aurora.Coinly.Api` (comandos y requests viejos, `DeleteCategoryCommand`).
+- [x] Reemplaza `CreateCategory.cs`:
 
 ```csharp
 using Aurora.Coinly.Application.Categories.Create;
@@ -3346,7 +3346,7 @@ public sealed class CreateCategory : IBaseEndpoint
 }
 ```
 
-- [ ] Reemplaza `UpdateCategory.cs`:
+- [x] Reemplaza `UpdateCategory.cs`:
 
 ```csharp
 using Aurora.Coinly.Application.Categories.Update;
@@ -3396,7 +3396,7 @@ public sealed class UpdateCategory : IBaseEndpoint
 }
 ```
 
-- [ ] Reemplaza `GetCategories.cs`:
+- [x] Reemplaza `GetCategories.cs`:
 
 ```csharp
 using Aurora.Coinly.Application.Categories;
@@ -3432,9 +3432,9 @@ public sealed class GetCategories : IBaseEndpoint
 }
 ```
 
-- [ ] En `GetCategoryById.cs`, reemplaza `.Produces<ProblemDetails>(StatusCodes.Status204NoContent)` por `.Produces<ProblemDetails>(StatusCodes.Status404NotFound)`.
-- [ ] Borra `DeleteCategory.cs`.
-- [ ] Crea `ArchiveCategory.cs`:
+- [x] En `GetCategoryById.cs`, reemplaza `.Produces<ProblemDetails>(StatusCodes.Status204NoContent)` por `.Produces<ProblemDetails>(StatusCodes.Status404NotFound)`.
+- [x] Borra `DeleteCategory.cs`.
+- [x] Crea `ArchiveCategory.cs`:
 
 ```csharp
 using Aurora.Coinly.Application.Categories.Archive;
@@ -3471,7 +3471,7 @@ public sealed class ArchiveCategory : IBaseEndpoint
 }
 ```
 
-- [ ] Crea `ReactivateCategory.cs`:
+- [x] Crea `ReactivateCategory.cs`:
 
 ```csharp
 using Aurora.Coinly.Application.Categories.Reactivate;
@@ -3508,7 +3508,7 @@ public sealed class ReactivateCategory : IBaseEndpoint
 }
 ```
 
-- [ ] Crea `CreateSubcategory.cs`:
+- [x] Crea `CreateSubcategory.cs`:
 
 ```csharp
 using Aurora.Coinly.Application.Categories.CreateSubcategory;
@@ -3549,7 +3549,7 @@ public sealed class CreateSubcategory : IBaseEndpoint
 }
 ```
 
-- [ ] Crea `UpdateSubcategory.cs`:
+- [x] Crea `UpdateSubcategory.cs`:
 
 ```csharp
 using Aurora.Coinly.Application.Categories.UpdateSubcategory;
@@ -3591,7 +3591,7 @@ public sealed class UpdateSubcategory : IBaseEndpoint
 }
 ```
 
-- [ ] Crea `MoveSubcategory.cs`:
+- [x] Crea `MoveSubcategory.cs`:
 
 ```csharp
 using Aurora.Coinly.Application.Categories.MoveSubcategory;
@@ -3633,7 +3633,7 @@ public sealed class MoveSubcategory : IBaseEndpoint
 }
 ```
 
-- [ ] Crea `ArchiveSubcategory.cs`:
+- [x] Crea `ArchiveSubcategory.cs`:
 
 ```csharp
 using Aurora.Coinly.Application.Categories.ArchiveSubcategory;
@@ -3671,7 +3671,7 @@ public sealed class ArchiveSubcategory : IBaseEndpoint
 }
 ```
 
-- [ ] Crea `ReactivateSubcategory.cs`:
+- [x] Crea `ReactivateSubcategory.cs`:
 
 ```csharp
 using Aurora.Coinly.Application.Categories.ReactivateSubcategory;
@@ -3709,7 +3709,7 @@ public sealed class ReactivateSubcategory : IBaseEndpoint
 }
 ```
 
-- [ ] Transacciones:
+- [x] Transacciones:
   - en `Endpoints/Transactions/CreateExpenseTransaction.cs` y `CreateIncomeTransaction.cs`, reemplaza `request.CategoryId,` por `request.SubcategoryId,` y, en el request, `Guid CategoryId,` por `Guid SubcategoryId,`; añade a ambos `.Produces<ProblemDetails>(StatusCodes.Status404NotFound)` detrás del 400;
   - en `Endpoints/Transactions/GetTransactions.cs`, añade debajo de la propiedad `CategoryId` de `GetTransactionsQueryParameters`:
 
@@ -3719,7 +3719,7 @@ public sealed class ReactivateSubcategory : IBaseEndpoint
 ```
 
     y en `new GetTransactionListQuery(...)` añade `queryParams.SubcategoryId,` detrás de `queryParams.CategoryId,`.
-- [ ] Reemplaza `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http` (sustituye los marcadores `<...>` al usarlo):
+- [x] Reemplaza `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http` (sustituye los marcadores `<...>` al usarlo):
 
 ```http
 @host = http://localhost:5000/aurora/coinly
@@ -3828,8 +3828,8 @@ Authorization: Bearer {{token}}
 ```
 
   (Comprueba la ruta del dashboard en `Endpoints/Dashboard/` y ajústala si no es `dashboard`.)
-- [ ] Verlo pasar: `dotnet build "Aurora Coinly.slnx"` (0 errores) y `dotnet test "Aurora Coinly.slnx" --no-build` (sale con 0; incluye `Aurora.Coinly.ArchitectureTests`, que comprueba nombres, `sealed` y visibilidad de los slices y endpoints nuevos y de `Icon`/`IconErrors`).
-- [ ] Commit: `Expose category and subcategory endpoints` con los siete endpoints nuevos, los cuatro de categorías modificados, `git rm src/Aurora.Coinly.Api/Endpoints/Categories/DeleteCategory.cs`, los tres de transacciones, `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http` y este plan.
+- [x] Verlo pasar: `dotnet build "Aurora Coinly.slnx"` (0 errores) y `dotnet test "Aurora Coinly.slnx" --no-build` (sale con 0; incluye `Aurora.Coinly.ArchitectureTests`, que comprueba nombres, `sealed` y visibilidad de los slices y endpoints nuevos y de `Icon`/`IconErrors`).
+- [x] Commit: `Expose category and subcategory endpoints` con los siete endpoints nuevos, los cuatro de categorías modificados, `git rm src/Aurora.Coinly.Api/Endpoints/Categories/DeleteCategory.cs`, los tres de transacciones, `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http` y este plan.
 
 ### Tarea 14: migración `RedesignCategories`
 

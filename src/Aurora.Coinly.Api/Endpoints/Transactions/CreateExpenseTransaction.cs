@@ -14,7 +14,7 @@ public sealed class CreateExpenseTransaction : IBaseEndpoint
                 CancellationToken cancellationToken) =>
             {
                 var command = new CreateExpenseTransactionCommand(
-                    request.CategoryId,
+                    request.SubcategoryId,
                     request.PaymentMethodId,
                     request.Description,
                     request.TransactionDate,
@@ -35,11 +35,12 @@ public sealed class CreateExpenseTransaction : IBaseEndpoint
             .WithTags(EndpointTags.Transactions)
             .Produces<Guid>(StatusCodes.Status201Created)
             .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
+            .Produces<ProblemDetails>(StatusCodes.Status404NotFound)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     }
 
     internal sealed record CreateExpenseTransactionRequest(
-        Guid CategoryId,
+        Guid SubcategoryId,
         Guid PaymentMethodId,
         string Description,
         DateOnly TransactionDate,

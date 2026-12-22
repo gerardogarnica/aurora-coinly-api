@@ -20,6 +20,7 @@ public sealed class GetTransactions : IBaseEndpoint
                     queryParams.DateTo,
                     queryParams.Status,
                     queryParams.CategoryId,
+                    queryParams.SubcategoryId,
                     queryParams.PaymentMethodId,
                     queryParams.DateFilterType == TransactionDateFilterType.Transaction
                         ? DisplayDateType.TransactionDate
@@ -49,6 +50,9 @@ public sealed class GetTransactions : IBaseEndpoint
 
         [FromQuery(Name = "cid")]
         public Guid? CategoryId { get; set; }
+
+        [FromQuery(Name = "sid")]
+        public Guid? SubcategoryId { get; set; }
 
         [FromQuery(Name = "mid")]
         public Guid? PaymentMethodId { get; set; }

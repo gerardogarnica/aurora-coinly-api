@@ -1,5 +1,4 @@
-﻿using Aurora.Coinly.Application.Categories.Update;
-using Aurora.Coinly.Domain.Categories;
+using Aurora.Coinly.Application.Categories.Update;
 
 namespace Aurora.Coinly.Api.Endpoints.Categories;
 
@@ -18,9 +17,8 @@ public sealed class UpdateCategory : IBaseEndpoint
                 var command = new UpdateCategoryCommand(
                     id,
                     request.Name,
-                    request.MaxDaysToReverse,
+                    request.Icon,
                     request.Color,
-                    request.Group,
                     request.Notes);
 
                 Result result = await handler.Handle(command, cancellationToken);
@@ -34,14 +32,14 @@ public sealed class UpdateCategory : IBaseEndpoint
             .WithTags(EndpointTags.Categories)
             .Produces(StatusCodes.Status202Accepted)
             .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
+            .Produces<ProblemDetails>(StatusCodes.Status404NotFound)
+            .Produces<ProblemDetails>(StatusCodes.Status409Conflict)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     }
 
     internal sealed record UpdateCategoryRequest(
         string Name,
-        int MaxDaysToReverse,
+        string Icon,
         string Color,
-        [property: JsonConverter(typeof(JsonStringEnumConverter))]
-        CategoryGroup Group,
         string? Notes);
 }
