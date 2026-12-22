@@ -19,6 +19,18 @@ internal sealed class UpdateCategoryHandler(
             return Result.Fail(CategoryErrors.NotFound);
         }
 
+        // Check that no other category of the same type has the name
+        List<string> names = await dbContext
+            .Categories
+            .Where(x => x.UserId == userContext.UserId && x.Type == category.Type && x.Id != category.Id)
+            .Select(x => x.Name)
+            .ToListAsync(cancellationToken);
+
+        if (names.Exists(x => string.Equals(x, request.Name, StringComparison.OrdinalIgnoreCase)))
+        {
+            return Result.Fail(CategoryErrors.NameAlreadyExists);
+        }
+
         Result<Icon> icon = Icon.Create(request.Icon);
         if (!icon.IsSuccessful)
         {

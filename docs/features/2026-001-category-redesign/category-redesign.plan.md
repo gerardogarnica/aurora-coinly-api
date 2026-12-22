@@ -1919,7 +1919,7 @@ public sealed record DashboardTransactionCategoryModel(
 - Crear: `test/Aurora.Coinly.Application.UnitTests/Categories/CategoryCommandData.cs`
 - Test: `test/Aurora.Coinly.Application.UnitTests/Categories/Create/CreateCategoryHandlerTests.cs`
 
-- [ ] Escribir el test que falla. Añade a `test/Aurora.Coinly.Application.UnitTests/GlobalUsings.cs`:
+- [x] Escribir el test que falla. Añade a `test/Aurora.Coinly.Application.UnitTests/GlobalUsings.cs`:
 
 ```csharp
 global using Aurora.Coinly.Application.UnitTests.Abstractions;
@@ -2033,8 +2033,8 @@ public sealed class CreateCategoryHandlerTests
 }
 ```
 
-- [ ] Verlo fallar: `dotnet build test/Aurora.Coinly.Application.UnitTests` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "Aurora.Coinly.Application.UnitTests.Categories.Create.CreateCategoryHandlerTests"`. Fallo esperado: `Should_ReturnNameAlreadyExistsError_When_CategoryOfSameTypeHasName` falla (devuelve éxito).
-- [ ] Implementar. En `CreateCategoryHandler.cs`, al principio de `Handle`, antes de crear el icono:
+- [x] Verlo fallar: `dotnet build test/Aurora.Coinly.Application.UnitTests` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "Aurora.Coinly.Application.UnitTests.Categories.Create.CreateCategoryHandlerTests"`. Fallo esperado: `Should_ReturnNameAlreadyExistsError_When_CategoryOfSameTypeHasName` falla (devuelve éxito).
+- [x] Implementar. En `CreateCategoryHandler.cs`, al principio de `Handle`, antes de crear el icono:
 
 ```csharp
         // Check that no category of the same type has the name
@@ -2067,8 +2067,8 @@ public sealed class CreateCategoryHandlerTests
 ```
 
   (`UpdateCategoryHandler` consulta `Categories` dos veces, y `MockDbSetHelper` devuelve el mismo enumerador en cada llamada: no se testea aquí y se verifica a mano en la tarea 13.)
-- [ ] Verlo pasar: `dotnet build test/Aurora.Coinly.Application.UnitTests` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "Aurora.Coinly.Application.UnitTests.Categories.Create.CreateCategoryHandlerTests"` (sale con 0).
-- [ ] Commit: `Reject duplicate category names per type` con `src/Aurora.Coinly.Application/Categories/Create/CreateCategoryHandler.cs`, `src/Aurora.Coinly.Application/Categories/Update/UpdateCategoryHandler.cs`, `test/Aurora.Coinly.Application.UnitTests/GlobalUsings.cs`, `test/Aurora.Coinly.Application.UnitTests/Categories/CategoryCommandData.cs`, `test/Aurora.Coinly.Application.UnitTests/Categories/Create/CreateCategoryHandlerTests.cs` y este plan.
+- [x] Verlo pasar: `dotnet build test/Aurora.Coinly.Application.UnitTests` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "Aurora.Coinly.Application.UnitTests.Categories.Create.CreateCategoryHandlerTests"` (sale con 0).
+- [x] Commit: `Reject duplicate category names per type` con `src/Aurora.Coinly.Application/Categories/Create/CreateCategoryHandler.cs`, `src/Aurora.Coinly.Application/Categories/Update/UpdateCategoryHandler.cs`, `test/Aurora.Coinly.Application.UnitTests/GlobalUsings.cs`, `test/Aurora.Coinly.Application.UnitTests/Categories/CategoryCommandData.cs`, `test/Aurora.Coinly.Application.UnitTests/Categories/Create/CreateCategoryHandlerTests.cs` y este plan.
 
 ### Tarea 7: exigir una subcategoría al registrar una transacción
 

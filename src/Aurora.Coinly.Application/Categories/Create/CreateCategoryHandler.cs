@@ -9,6 +9,18 @@ internal sealed class CreateCategoryHandler(
         CreateCategoryCommand request,
         CancellationToken cancellationToken)
     {
+        // Check that no category of the same type has the name
+        List<string> names = await dbContext
+            .Categories
+            .Where(x => x.UserId == userContext.UserId && x.Type == request.Type)
+            .Select(x => x.Name)
+            .ToListAsync(cancellationToken);
+
+        if (names.Exists(x => string.Equals(x, request.Name, StringComparison.OrdinalIgnoreCase)))
+        {
+            return Result.Fail<Guid>(CategoryErrors.NameAlreadyExists);
+        }
+
         Result<Icon> icon = Icon.Create(request.Icon);
         if (!icon.IsSuccessful)
         {

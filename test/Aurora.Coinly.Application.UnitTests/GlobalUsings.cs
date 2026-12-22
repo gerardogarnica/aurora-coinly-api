@@ -1,7 +1,11 @@
 ﻿global using Aurora.Coinly.Application.Abstractions.Authentication;
 global using Aurora.Coinly.Application.Abstractions.Data;
 global using Aurora.Coinly.Application.Abstractions.Time;
+global using Aurora.Coinly.Application.UnitTests.Abstractions;
 global using Aurora.Coinly.Domain.Abstractions;
+global using Aurora.Coinly.Domain.Categories;
+global using Aurora.Coinly.Domain.Shared;
+global using Aurora.Coinly.Domain.Transactions;
 global using Aurora.Coinly.Domain.Users;
 global using FluentAssertions;
 global using Microsoft.EntityFrameworkCore;
