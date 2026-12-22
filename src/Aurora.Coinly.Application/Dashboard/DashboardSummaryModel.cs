@@ -24,7 +24,16 @@ public sealed record MonthlyTrend(
     decimal Savings);
 
 public sealed record CategoryExpense(
-    string Category,
+    Guid? CategoryId,
+    string Name,
+    string? Icon,
+    string? Color,
+    decimal Amount,
+    IReadOnlyCollection<SubcategoryExpense> Subcategories);
+
+public sealed record SubcategoryExpense(
+    Guid SubcategoryId,
+    string Name,
     decimal Amount);
 
 public sealed record DashboardTransactionModel(

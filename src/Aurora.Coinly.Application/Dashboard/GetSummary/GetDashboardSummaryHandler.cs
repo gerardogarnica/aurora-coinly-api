@@ -9,6 +9,7 @@ internal sealed class GetDashboardSummaryHandler(
     private const int MonthsToShow = 12;
     private const int MaxNumberOfCategories = 10;
     private const int MaxNumberOfTransactions = 5;
+    private const string OthersName = "Others";
 
     public async Task<Result<DashboardSummaryModel>> Handle(
         GetDashboardSummaryQuery request,
@@ -152,20 +153,59 @@ internal sealed class GetDashboardSummaryHandler(
     {
         await using var dbContext = await dbContextFactory.CreateDbContextAsync(cancellationToken);
 
-        List<Transaction> transactions = await dbContext
+        // Sum the month's expenses per subcategory in the database
+        var subcategoryAmounts = await dbContext
             .Transactions
-            .Include(x => x.Subcategory)
-            .ThenInclude(x => x.Category)
+            .AsNoTracking()
             .Where(x =>
-                x.Subcategory.Category.Type == TransactionType.Expense &&
                 x.UserId == userContext.UserId &&
+                x.Status != TransactionStatus.Removed &&
+                x.Subcategory.Category.Type == TransactionType.Expense &&
                 x.TransactionDate.Year == year &&
                 x.TransactionDate.Month == month)
+            .GroupBy(x => x.SubcategoryId)
+            .Select(g => new
+            {
+                SubcategoryId = g.Key,
+                Amount = g.Sum(x => x.Amount.Amount)
+            })
             .ToListAsync(cancellationToken);
 
-        List<CategoryExpense> categories = [.. transactions
-            .GroupBy(x => x.Subcategory.Category.Name)
-            .Select(g => new CategoryExpense(g.Key, g.Sum(x => x.Amount.Amount)))
+        if (subcategoryAmounts.Count == 0)
+        {
+            return [];
+        }
+
+        // Read the current category of each subcategory (a moved subcategory counts under its new category)
+        List<Guid> subcategoryIds = [.. subcategoryAmounts.Select(x => x.SubcategoryId)];
+
+        List<Subcategory> subcategories = await dbContext
+            .Subcategories
+            .AsNoTracking()
+            .Include(x => x.Category)
+            .Where(x => subcategoryIds.Contains(x.Id))
+            .ToListAsync(cancellationToken);
+
+        Dictionary<Guid, decimal> amounts = subcategoryAmounts.ToDictionary(x => x.SubcategoryId, x => x.Amount);
+
+        List<CategoryExpense> categories = [.. subcategories
+            .GroupBy(x => x.CategoryId)
+            .Select(g =>
+            {
+                Category category = g.First().Category;
+
+                List<SubcategoryExpense> subcategoryExpenses = [.. g
+                    .Select(x => new SubcategoryExpense(x.Id, x.Name, amounts[x.Id]))
+                    .OrderByDescending(x => x.Amount)];
+
+                return new CategoryExpense(
+                    category.Id,
+                    category.Name,
+                    category.Icon.Value,
+                    category.Color.Value,
+                    subcategoryExpenses.Sum(x => x.Amount),
+                    subcategoryExpenses);
+            })
             .OrderByDescending(x => x.Amount)];
 
         if (categories.Count <= MaxNumberOfCategories)
@@ -175,7 +215,7 @@ internal sealed class GetDashboardSummaryHandler(
 
         List<CategoryExpense> topCategories = [.. categories.Take(MaxNumberOfCategories - 1)];
         decimal othersAmount = categories.Skip(MaxNumberOfCategories - 1).Sum(x => x.Amount);
-        topCategories.Add(new CategoryExpense("Others", othersAmount));
+        topCategories.Add(new CategoryExpense(null, OthersName, null, null, othersAmount, []));
 
         return topCategories;
     }

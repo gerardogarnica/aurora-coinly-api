@@ -2915,7 +2915,7 @@ internal static class CategoryModelExtensions
 - Modificar: `src/Aurora.Coinly.Application/Dashboard/DashboardSummaryModel.cs`, `src/Aurora.Coinly.Application/Dashboard/GetSummary/GetDashboardSummaryHandler.cs`
 - Test: `test/Aurora.Coinly.Application.UnitTests/Dashboard/GetSummary/GetDashboardSummaryHandlerTests.cs`
 
-- [ ] Escribir el test que falla, `test/Aurora.Coinly.Application.UnitTests/Dashboard/GetSummary/GetDashboardSummaryHandlerTests.cs`:
+- [x] Escribir el test que falla, `test/Aurora.Coinly.Application.UnitTests/Dashboard/GetSummary/GetDashboardSummaryHandlerTests.cs`:
 
 ```csharp
 using Aurora.Coinly.Application.Dashboard;
@@ -3094,8 +3094,8 @@ public sealed class GetDashboardSummaryHandlerTests
 }
 ```
 
-- [ ] Verlo fallar: `dotnet build test/Aurora.Coinly.Application.UnitTests`. Fallo esperado: `CS1061` (`CategoryExpense` no contiene `CategoryId`, `Name`, `Icon`, `Color` ni `Subcategories`).
-- [ ] Implementar. En `Dashboard/DashboardSummaryModel.cs`, reemplaza el record `CategoryExpense` por:
+- [x] Verlo fallar: `dotnet build test/Aurora.Coinly.Application.UnitTests`. Fallo esperado: `CS1061` (`CategoryExpense` no contiene `CategoryId`, `Name`, `Icon`, `Color` ni `Subcategories`).
+- [x] Implementar. En `Dashboard/DashboardSummaryModel.cs`, reemplaza el record `CategoryExpense` por:
 
 ```csharp
 public sealed record CategoryExpense(
@@ -3187,8 +3187,8 @@ public sealed record SubcategoryExpense(
     }
 ```
 
-- [ ] Verlo pasar: `dotnet build test/Aurora.Coinly.Application.UnitTests` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "Aurora.Coinly.Application.UnitTests.Dashboard.GetSummary.GetDashboardSummaryHandlerTests"` (sale con 0). Después, el proyecto entero: `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build` (sale con 0).
-- [ ] Commit: `Break down monthly expenses by category and subcategory` con los dos ficheros de Application, el fichero de test y este plan.
+- [x] Verlo pasar: `dotnet build test/Aurora.Coinly.Application.UnitTests` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "Aurora.Coinly.Application.UnitTests.Dashboard.GetSummary.GetDashboardSummaryHandlerTests"` (sale con 0). Después, el proyecto entero: `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build` (sale con 0).
+- [x] Commit: `Break down monthly expenses by category and subcategory` con los dos ficheros de Application, el fichero de test y este plan.
 
 ### Tarea 12: mapear subcategorías e iconos en EF Core
 
