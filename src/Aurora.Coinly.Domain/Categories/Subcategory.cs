@@ -17,20 +17,48 @@ public sealed class Subcategory
     public TransactionType Type => Category.Type;
     public bool IsAvailable => !IsArchived && !Category.IsArchived;
 
-    private Subcategory()
+    private Subcategory() { } // EF Core
+
+    private Subcategory(
+        Guid id,
+        Guid categoryId,
+        string name,
+        DateTime createdOnUtc)
     {
-        Name = string.Empty;
+        Id = id;
+        CategoryId = categoryId;
+        Name = name;
+        IsArchived = false;
+        CreatedOnUtc = createdOnUtc;
     }
 
-    internal static Subcategory Create(Category category, string name, DateTime createdOnUtc) => new()
+    internal static Result<Subcategory> Create(Category category, string name, DateTime createdOnUtc)
     {
-        Id = Guid.NewGuid(),
-        CategoryId = category.Id,
-        Name = name,
-        IsArchived = false,
-        CreatedOnUtc = createdOnUtc,
-        Category = category
-    };
+        BaseError? nameError = ValidateName(name);
+        if (nameError is not null)
+        {
+            return Result.Fail<Subcategory>(nameError);
+        }
+
+        return new Subcategory(
+            Guid.NewGuid(),
+            category.Id,
+            name.Trim(),
+            createdOnUtc)
+        {
+            Category = category
+        };
+    }
+
+    internal static BaseError? ValidateName(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return CategoryErrors.SubcategoryNameRequired;
+        }
+
+        return name.Trim().Length > MaxNameLength ? CategoryErrors.SubcategoryNameTooLong : null;
+    }
 
     internal void Rename(string name, DateTime updatedOnUtc)
     {

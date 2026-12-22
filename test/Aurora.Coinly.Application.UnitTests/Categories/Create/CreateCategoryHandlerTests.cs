@@ -67,4 +67,21 @@ public sealed class CreateCategoryHandlerTests
         // Assert
         result.IsSuccessful.Should().BeTrue();
     }
+
+[Fact]
+public async Task Should_ReturnNameAlreadyExistsError_When_NameDiffersOnlyBySpaces()
+{
+    // Arrange
+    Category existing = CategoryCommandData.GetCategory(CategoryCommandData.UserId, "Transporte");
+    _dbContext.Seed(c => c.Categories, existing);
+    var command = new CreateCategoryCommand("  transporte  ", TransactionType.Expense, "car", "#000000", null, []);
+
+    // Act
+    Result<Guid> result = await _handler.Handle(command, CancellationToken.None);
+
+    // Assert
+    result.IsSuccessful.Should().BeFalse();
+    result.Error.Should().Be(CategoryErrors.NameAlreadyExists);
+    await _dbContext.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+}
 }

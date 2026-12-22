@@ -19,11 +19,29 @@ public sealed class Category : BaseEntity
     public DateTime CreatedOnUtc { get; private set; }
     public DateTime? UpdatedOnUtc { get; private set; }
     public DateTime? ArchivedOnUtc { get; private set; }
+
     public IReadOnlyCollection<Subcategory> Subcategories => _subcategories.AsReadOnly();
 
-    private Category() : base(Guid.NewGuid())
+    private Category() : base(Guid.Empty) { } // EF Core
+
+    private Category(
+        Guid id,
+        Guid userId,
+        string name,
+        TransactionType type,
+        Icon icon,
+        Color color,
+        string? notes,
+        DateTime createdOnUtc) : base(id)
     {
-        Name = string.Empty;
+        UserId = userId;
+        Name = name;
+        Type = type;
+        Icon = icon;
+        Color = color;
+        Notes = notes;
+        IsArchived = false;
+        CreatedOnUtc = createdOnUtc;
     }
 
     public static Result<Category> Create(
@@ -36,17 +54,21 @@ public sealed class Category : BaseEntity
         IReadOnlyCollection<string> subcategoryNames,
         DateTime createdOnUtc)
     {
-        var category = new Category
+        BaseError? nameError = ValidateName(name);
+        if (nameError is not null)
         {
-            UserId = userId,
-            Name = name,
-            Type = type,
-            Icon = icon,
-            Color = color,
-            Notes = notes,
-            IsArchived = false,
-            CreatedOnUtc = createdOnUtc
-        };
+            return Result.Fail<Category>(nameError);
+        }
+
+        var category = new Category(
+            Guid.NewGuid(),
+            userId,
+            name.Trim(),
+            type,
+            icon,
+            color,
+            notes,
+            createdOnUtc);
 
         foreach (string subcategoryName in subcategoryNames)
         {
@@ -72,7 +94,13 @@ public sealed class Category : BaseEntity
             return Result.Fail<Category>(CategoryErrors.IsArchived);
         }
 
-        Name = name;
+        BaseError? nameError = ValidateName(name);
+        if (nameError is not null)
+        {
+            return Result.Fail<Category>(nameError);
+        }
+
+        Name = name.Trim();
         Icon = icon;
         Color = color;
         Notes = notes;
@@ -115,12 +143,19 @@ public sealed class Category : BaseEntity
             return Result.Fail<Category>(CategoryErrors.SubcategoryIsArchived);
         }
 
-        if (HasSubcategoryNamed(name, subcategory.Id))
+        BaseError? nameError = Subcategory.ValidateName(name);
+        if (nameError is not null)
+        {
+            return Result.Fail<Category>(nameError);
+        }
+
+        string trimmedName = name.Trim();
+        if (HasSubcategoryNamed(trimmedName, subcategory.Id))
         {
             return Result.Fail<Category>(CategoryErrors.SubcategoryNameAlreadyExists);
         }
 
-        subcategory.Rename(name, updatedOnUtc);
+        subcategory.Rename(trimmedName, updatedOnUtc);
         UpdatedOnUtc = updatedOnUtc;
 
         return this;
@@ -244,17 +279,32 @@ public sealed class Category : BaseEntity
         return this;
     }
 
+    private static BaseError? ValidateName(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return CategoryErrors.NameRequired;
+        }
+
+        return name.Trim().Length > MaxNameLength ? CategoryErrors.NameTooLong : null;
+    }
+
     private Result<Subcategory> AppendSubcategory(string name, DateTime createdOnUtc)
     {
-        if (HasSubcategoryNamed(name, null))
+        Result<Subcategory> result = Subcategory.Create(this, name, createdOnUtc);
+        if (!result.IsSuccessful)
+        {
+            return result;
+        }
+
+        if (HasSubcategoryNamed(result.Value.Name, null))
         {
             return Result.Fail<Subcategory>(CategoryErrors.SubcategoryNameAlreadyExists);
         }
 
-        var subcategory = Subcategory.Create(this, name, createdOnUtc);
-        _subcategories.Add(subcategory);
+        _subcategories.Add(result.Value);
 
-        return subcategory;
+        return result;
     }
 
     private Subcategory? FindSubcategory(Guid subcategoryId) =>

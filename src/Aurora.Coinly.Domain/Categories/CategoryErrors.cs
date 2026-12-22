@@ -18,6 +18,22 @@ public static class CategoryErrors
         "Category.SubcategoryNameAlreadyExists",
         "A subcategory with this name already exists in the category");
 
+    public static readonly BaseError NameRequired = BaseError.Validation(
+        "Category.NameRequired",
+        "The category name is required");
+
+    public static readonly BaseError NameTooLong = BaseError.Validation(
+        "Category.NameTooLong",
+        "The category name exceeds the maximum length");
+
+    public static readonly BaseError SubcategoryNameRequired = BaseError.Validation(
+        "Category.SubcategoryNameRequired",
+        "The subcategory name is required");
+
+    public static readonly BaseError SubcategoryNameTooLong = BaseError.Validation(
+        "Category.SubcategoryNameTooLong",
+        "The subcategory name exceeds the maximum length");
+
     public static readonly BaseError InvalidType = BaseError.Validation(
         "Category.InvalidType",
         "The subcategory type does not match the transaction type");

@@ -503,4 +503,286 @@ public class CategoryTests : BaseTest
         result.IsSuccessful.Should().BeFalse();
         result.Error.Should().Be(CategoryErrors.SubcategoryIsArchived);
     }
+
+[Fact]
+public void Create_Should_TrimNames()
+{
+    // Arrange
+
+    // Act
+    var result = Category.Create(
+        UserData.GetUser().Id,
+        "  Transporte  ",
+        TransactionType.Expense,
+        CategoryData.Icon,
+        CategoryData.Color,
+        CategoryData.Notes,
+        [" Combustible "],
+        CategoryData.CreatedOnUtc);
+
+    // Assert
+    result.IsSuccessful.Should().BeTrue();
+    result.Value.Name.Should().Be("Transporte");
+    result.Value.Subcategories.Should().ContainSingle(x => x.Name == "Combustible");
+}
+
+[Theory]
+[InlineData("")]
+[InlineData("   ")]
+public void Create_Should_Fail_WhenNameIsEmpty(string name)
+{
+    // Arrange
+
+    // Act
+    var result = Category.Create(
+        UserData.GetUser().Id,
+        name,
+        TransactionType.Expense,
+        CategoryData.Icon,
+        CategoryData.Color,
+        CategoryData.Notes,
+        [],
+        CategoryData.CreatedOnUtc);
+
+    // Assert
+    result.IsSuccessful.Should().BeFalse();
+    result.Error.Should().Be(CategoryErrors.NameRequired);
+}
+
+[Fact]
+public void Create_Should_Fail_WhenNameIsTooLong()
+{
+    // Arrange
+    string name = new('a', Category.MaxNameLength + 1);
+
+    // Act
+    var result = Category.Create(
+        UserData.GetUser().Id,
+        name,
+        TransactionType.Expense,
+        CategoryData.Icon,
+        CategoryData.Color,
+        CategoryData.Notes,
+        [],
+        CategoryData.CreatedOnUtc);
+
+    // Assert
+    result.IsSuccessful.Should().BeFalse();
+    result.Error.Should().Be(CategoryErrors.NameTooLong);
+}
+
+[Theory]
+[InlineData("")]
+[InlineData("   ")]
+public void Create_Should_Fail_WhenSubcategoryNameIsEmpty(string subcategoryName)
+{
+    // Arrange
+
+    // Act
+    var result = Category.Create(
+        UserData.GetUser().Id,
+        CategoryData.Name,
+        TransactionType.Expense,
+        CategoryData.Icon,
+        CategoryData.Color,
+        CategoryData.Notes,
+        [subcategoryName],
+        CategoryData.CreatedOnUtc);
+
+    // Assert
+    result.IsSuccessful.Should().BeFalse();
+    result.Error.Should().Be(CategoryErrors.SubcategoryNameRequired);
+}
+
+[Fact]
+public void Create_Should_Fail_WhenSubcategoryNamesDifferOnlyBySpaces()
+{
+    // Arrange
+
+    // Act
+    var result = Category.Create(
+        UserData.GetUser().Id,
+        CategoryData.Name,
+        TransactionType.Expense,
+        CategoryData.Icon,
+        CategoryData.Color,
+        CategoryData.Notes,
+        ["Peajes", " peajes "],
+        CategoryData.CreatedOnUtc);
+
+    // Assert
+    result.IsSuccessful.Should().BeFalse();
+    result.Error.Should().Be(CategoryErrors.SubcategoryNameAlreadyExists);
+}
+
+[Fact]
+public void Update_Should_TrimName()
+{
+    // Arrange
+    var category = CategoryData.GetCategory();
+
+    // Act
+    var result = category.Update("  Movilidad  ", CategoryData.Icon, CategoryData.Color, null, CategoryData.UpdatedOnUtc);
+
+    // Assert
+    result.IsSuccessful.Should().BeTrue();
+    category.Name.Should().Be("Movilidad");
+}
+
+[Theory]
+[InlineData("")]
+[InlineData("   ")]
+public void Update_Should_Fail_WhenNameIsEmpty(string name)
+{
+    // Arrange
+    var category = CategoryData.GetCategory();
+
+    // Act
+    var result = category.Update(name, CategoryData.Icon, CategoryData.Color, null, CategoryData.UpdatedOnUtc);
+
+    // Assert
+    result.IsSuccessful.Should().BeFalse();
+    result.Error.Should().Be(CategoryErrors.NameRequired);
+    category.Name.Should().Be(CategoryData.Name);
+}
+
+[Fact]
+public void Update_Should_Fail_WhenNameIsTooLong()
+{
+    // Arrange
+    var category = CategoryData.GetCategory();
+
+    // Act
+    var result = category.Update(new string('a', Category.MaxNameLength + 1), CategoryData.Icon, CategoryData.Color, null, CategoryData.UpdatedOnUtc);
+
+    // Assert
+    result.IsSuccessful.Should().BeFalse();
+    result.Error.Should().Be(CategoryErrors.NameTooLong);
+    category.Name.Should().Be(CategoryData.Name);
+}
+
+[Fact]
+public void AddSubcategory_Should_TrimName()
+{
+    // Arrange
+    var category = CategoryData.GetCategory();
+
+    // Act
+    var result = category.AddSubcategory("  Estacionamiento  ", CategoryData.UpdatedOnUtc);
+
+    // Assert
+    result.IsSuccessful.Should().BeTrue();
+    result.Value.Name.Should().Be("Estacionamiento");
+}
+
+[Theory]
+[InlineData("")]
+[InlineData("   ")]
+public void AddSubcategory_Should_Fail_WhenNameIsEmpty(string name)
+{
+    // Arrange
+    var category = CategoryData.GetCategory();
+
+    // Act
+    var result = category.AddSubcategory(name, CategoryData.UpdatedOnUtc);
+
+    // Assert
+    result.IsSuccessful.Should().BeFalse();
+    result.Error.Should().Be(CategoryErrors.SubcategoryNameRequired);
+    category.Subcategories.Should().HaveCount(2);
+}
+
+[Fact]
+public void AddSubcategory_Should_Fail_WhenNameIsTooLong()
+{
+    // Arrange
+    var category = CategoryData.GetCategory();
+
+    // Act
+    var result = category.AddSubcategory(new string('a', Subcategory.MaxNameLength + 1), CategoryData.UpdatedOnUtc);
+
+    // Assert
+    result.IsSuccessful.Should().BeFalse();
+    result.Error.Should().Be(CategoryErrors.SubcategoryNameTooLong);
+    category.Subcategories.Should().HaveCount(2);
+}
+
+[Fact]
+public void AddSubcategory_Should_Fail_WhenNameExistsWithSpaces()
+{
+    // Arrange
+    var category = CategoryData.GetCategory();
+
+    // Act
+    var result = category.AddSubcategory($"  {CategoryData.SubcategoryName}  ", CategoryData.UpdatedOnUtc);
+
+    // Assert
+    result.IsSuccessful.Should().BeFalse();
+    result.Error.Should().Be(CategoryErrors.SubcategoryNameAlreadyExists);
+    category.Subcategories.Should().HaveCount(2);
+}
+
+[Fact]
+public void RenameSubcategory_Should_TrimName()
+{
+    // Arrange
+    var category = CategoryData.GetCategory();
+    var subcategory = category.Subcategories.First();
+
+    // Act
+    var result = category.RenameSubcategory(subcategory.Id, "  Gasolina  ", CategoryData.UpdatedOnUtc);
+
+    // Assert
+    result.IsSuccessful.Should().BeTrue();
+    subcategory.Name.Should().Be("Gasolina");
+}
+
+[Theory]
+[InlineData("")]
+[InlineData("   ")]
+public void RenameSubcategory_Should_Fail_WhenNameIsEmpty(string name)
+{
+    // Arrange
+    var category = CategoryData.GetCategory();
+    var subcategory = category.Subcategories.First();
+
+    // Act
+    var result = category.RenameSubcategory(subcategory.Id, name, CategoryData.UpdatedOnUtc);
+
+    // Assert
+    result.IsSuccessful.Should().BeFalse();
+    result.Error.Should().Be(CategoryErrors.SubcategoryNameRequired);
+    subcategory.Name.Should().Be(CategoryData.SubcategoryName);
+}
+
+[Fact]
+public void RenameSubcategory_Should_Fail_WhenNameIsTooLong()
+{
+    // Arrange
+    var category = CategoryData.GetCategory();
+    var subcategory = category.Subcategories.First();
+
+    // Act
+    var result = category.RenameSubcategory(subcategory.Id, new string('a', Subcategory.MaxNameLength + 1), CategoryData.UpdatedOnUtc);
+
+    // Assert
+    result.IsSuccessful.Should().BeFalse();
+    result.Error.Should().Be(CategoryErrors.SubcategoryNameTooLong);
+    subcategory.Name.Should().Be(CategoryData.SubcategoryName);
+}
+
+[Fact]
+public void RenameSubcategory_Should_Fail_WhenNameExistsWithSpaces()
+{
+    // Arrange
+    var category = CategoryData.GetCategory();
+    var subcategory = category.Subcategories.First();
+
+    // Act
+    var result = category.RenameSubcategory(subcategory.Id, $" {CategoryData.SecondSubcategoryName} ", CategoryData.UpdatedOnUtc);
+
+    // Assert
+    result.IsSuccessful.Should().BeFalse();
+    result.Error.Should().Be(CategoryErrors.SubcategoryNameAlreadyExists);
+}
 }

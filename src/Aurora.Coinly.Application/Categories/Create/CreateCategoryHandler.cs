@@ -16,7 +16,9 @@ internal sealed class CreateCategoryHandler(
             .Select(x => x.Name)
             .ToListAsync(cancellationToken);
 
-        if (names.Exists(x => string.Equals(x, request.Name, StringComparison.OrdinalIgnoreCase)))
+        // Category stores the name trimmed, so compare it the same way
+        string name = request.Name.Trim();
+        if (names.Exists(x => string.Equals(x, name, StringComparison.OrdinalIgnoreCase)))
         {
             return Result.Fail<Guid>(CategoryErrors.NameAlreadyExists);
         }

@@ -6,10 +6,7 @@ internal sealed class UpdateCategoryValidator : AbstractValidator<UpdateCategory
 {
     public UpdateCategoryValidator()
     {
-        RuleFor(x => x.Name)
-            .NotEmpty()
-            .MinimumLength(3)
-            .MaximumLength(Category.MaxNameLength);
+        RuleFor(x => x.Name).MustBeValidName(Category.MaxNameLength);
 
         RuleFor(x => x.Icon).MustBeValidIcon();
 

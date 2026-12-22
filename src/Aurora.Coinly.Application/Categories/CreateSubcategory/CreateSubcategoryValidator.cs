@@ -1,3 +1,5 @@
+using Aurora.Coinly.Application.Abstractions.Validations;
+
 namespace Aurora.Coinly.Application.Categories.CreateSubcategory;
 
 internal sealed class CreateSubcategoryValidator : AbstractValidator<CreateSubcategoryCommand>
@@ -6,9 +8,6 @@ internal sealed class CreateSubcategoryValidator : AbstractValidator<CreateSubca
     {
         RuleFor(x => x.CategoryId).NotEmpty();
 
-        RuleFor(x => x.Name)
-            .NotEmpty()
-            .MinimumLength(3)
-            .MaximumLength(Subcategory.MaxNameLength);
+        RuleFor(x => x.Name).MustBeValidName(Subcategory.MaxNameLength);
     }
 }
