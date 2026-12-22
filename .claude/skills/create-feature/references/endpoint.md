@@ -157,7 +157,6 @@ public sealed class Delete{Entity} : IBaseEndpoint
 ## Get by id — GET
 
 ```csharp
-using Aurora.Coinly.Application.{Feature};
 using Aurora.Coinly.Application.{Feature}.GetById;
 
 namespace Aurora.Coinly.Api.Endpoints.{Feature};
@@ -170,19 +169,19 @@ public sealed class Get{Entity}ById : IBaseEndpoint
             "{feature}/{id}",
             async (
                 Guid id,
-                IQueryHandler<Get{Entity}ByIdQuery, {Entity}Model> handler,
+                IQueryHandler<Get{Entity}ByIdQuery, {Entity}Response> handler,
                 CancellationToken cancellationToken) =>
             {
                 var query = new Get{Entity}ByIdQuery(id);
 
-                Result<{Entity}Model> result = await handler.Handle(query, cancellationToken);
+                Result<{Entity}Response> result = await handler.Handle(query, cancellationToken);
 
                 return result.Match(Results.Ok, ApiResponses.Problem);
             })
             .RequireAuthorization()
             .WithName("Get{Entity}ById")
             .WithTags(EndpointTags.{Feature})
-            .Produces<{Entity}Model>(StatusCodes.Status200OK)
+            .Produces<{Entity}Response>(StatusCodes.Status200OK)
             .Produces<ProblemDetails>(StatusCodes.Status404NotFound)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     }
@@ -202,19 +201,19 @@ public sealed class Get{Entities} : IBaseEndpoint
             "{feature}",
             async (
                 [FromQuery(Name = "deleted")] bool showDeleted,
-                IQueryHandler<Get{Entity}ListQuery, IReadOnlyCollection<{Entity}Model>> handler,
+                IQueryHandler<Get{Entity}ListQuery, IReadOnlyCollection<{Entity}SummaryResponse>> handler,
                 CancellationToken cancellationToken) =>
             {
                 var query = new Get{Entity}ListQuery(showDeleted);
 
-                Result<IReadOnlyCollection<{Entity}Model>> result = await handler.Handle(query, cancellationToken);
+                Result<IReadOnlyCollection<{Entity}SummaryResponse>> result = await handler.Handle(query, cancellationToken);
 
                 return result.Match(Results.Ok, ApiResponses.Problem);
             })
             .RequireAuthorization()
             .WithName("Get{Entities}")
             .WithTags(EndpointTags.{Feature})
-            .Produces<IReadOnlyCollection<{Entity}Model>>(StatusCodes.Status200OK)
+            .Produces<IReadOnlyCollection<{Entity}SummaryResponse>>(StatusCodes.Status200OK)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     }
 }

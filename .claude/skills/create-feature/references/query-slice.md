@@ -1,32 +1,36 @@
 # Query slice
 
-A query is a read with no state change. Every query slice lives in its own folder; the model it returns is shared by the feature and lives one level up:
+A query is a read with no state change. Every query slice lives in its own folder, **together with the response record it returns**: each use case owns its response, and no model is shared between a feature's queries.
 
 ```
 src/Aurora.Coinly.Application/{Feature}/
-├── {Entity}Model.cs                       ← record + ToModel() extension, shared by the feature's queries
 ├── GetById/
 │   ├── Get{Entity}ByIdQuery.cs
-│   └── Get{Entity}ByIdHandler.cs
+│   ├── Get{Entity}ByIdHandler.cs
+│   └── {Entity}Response.cs              ← the detail, with its nested records
 └── GetList/
     ├── Get{Entity}ListQuery.cs
-    └── Get{Entity}ListHandler.cs
+    ├── Get{Entity}ListHandler.cs
+    └── {Entity}SummaryResponse.cs       ← one item of the list, with its nested records
 ```
+
+`Users/GetUserById` (`UserProfileResponse`) and `Categories/GetById` and `GetList` (`CategoryResponse`, `CategorySummaryResponse`) follow this shape. Wallets, Methods, Transactions, Budgets, Summary and Dashboard still return a `{Entity}Model` shared one level up, with a `ToModel()` extension: move a feature to per-use-case responses when you change its queries, not in an unrelated change. A record nested in an older model keeps the `Model` suffix of its folder (`BudgetCategoryModel`, `TransactionCategoryModel`).
 
 **Queries are validated like commands.** `ValidationBehavior.QueryHandler<,>` decorates `IQueryHandler<,>` (`Application/DependencyInjection.cs`), so a `{UseCase}Validator` runs before the handler and a failure returns a `ValidationError` (400). Write one only when the query has input rules beyond route constraints and model binding (`GetWalletHistoryValidator`: `DateTo >= DateFrom`). A handler that builds a value object still checks the factory's `Result` (`DateRange.Create`).
 
-| Shape | Returns |
-|---|---|
-| Get by Id | `Result<{Entity}Model>` |
-| Get all / filtered | `Result<IReadOnlyCollection<{Entity}Model>>` |
+| Shape | Returns | Record |
+|---|---|---|
+| Get by Id | `Result<{Entity}Response>` | `GetById/{Entity}Response.cs` |
+| Get all / filtered | `Result<IReadOnlyCollection<{Entity}SummaryResponse>>` | `GetList/{Entity}SummaryResponse.cs` |
+| Any other read | `Result<{Something}Response>` named after what it returns | in the use case folder |
 
-## The model
+## The response
 
 ```csharp
-// src/Aurora.Coinly.Application/{Feature}/{Entity}Model.cs
-namespace Aurora.Coinly.Application.{Feature};
+// src/Aurora.Coinly.Application/{Feature}/GetById/{Entity}Response.cs
+namespace Aurora.Coinly.Application.{Feature}.GetById;
 
-public sealed record {Entity}Model(
+public sealed record {Entity}Response(
     Guid {Entity}Id,
     string Name,
     string CurrencyCode,
@@ -35,23 +39,17 @@ public sealed record {Entity}Model(
     {Entity}Type Type,
     string Color,
     bool IsDeleted,
-    string? Notes);
+    string? Notes,
+    IReadOnlyCollection<{ChildEntity}Response> {ChildEntities});
 
-internal static class {Entity}ModelExtensions
-{
-    internal static {Entity}Model ToModel(this {Entity} {entity}) => new(
-        {entity}.Id,
-        {entity}.Name,
-        {entity}.Amount.Currency.Code,
-        {entity}.Amount.Amount,
-        {entity}.Type,
-        {entity}.Color.Value,
-        {entity}.IsDeleted,
-        {entity}.Notes);
-}
+public sealed record {ChildEntity}Response(
+    Guid {ChildEntity}Id,
+    decimal Amount);
 ```
 
-Models flatten value objects (`Money` → `CurrencyCode` + `Amount`, `Color` → its string `Value`) so the JSON contract doesn't depend on the domain types.
+- Responses flatten value objects (`Money` → `CurrencyCode` + `Amount`, `Color` and `Icon` → their string `Value`) so the JSON contract doesn't depend on the domain types.
+- **Every response record has a unique name across Application**, nested ones included: Swagger uses the type name as the schema id (there is no `CustomSchemaIds`), so two `SubcategoryResponse` records in different namespaces break the document. The list's nested records take the `Summary` prefix too (`SubcategorySummaryResponse` next to `SubcategoryResponse`).
+- The list and the detail may carry the same fields; they are still two records, so each can change without touching the other.
 
 ## Get by Id
 
@@ -59,7 +57,7 @@ Models flatten value objects (`Money` → `CurrencyCode` + `Amount`, `Color` →
 // src/Aurora.Coinly.Application/{Feature}/GetById/Get{Entity}ByIdQuery.cs
 namespace Aurora.Coinly.Application.{Feature}.GetById;
 
-public sealed record Get{Entity}ByIdQuery(Guid Id) : IQuery<{Entity}Model>;
+public sealed record Get{Entity}ByIdQuery(Guid Id) : IQuery<{Entity}Response>;
 ```
 
 ```csharp
@@ -68,28 +66,40 @@ namespace Aurora.Coinly.Application.{Feature}.GetById;
 
 internal sealed class Get{Entity}ByIdHandler(
     ICoinlyDbContext dbContext,
-    IUserContext userContext) : IQueryHandler<Get{Entity}ByIdQuery, {Entity}Model>
+    IUserContext userContext) : IQueryHandler<Get{Entity}ByIdQuery, {Entity}Response>
 {
-    public async Task<Result<{Entity}Model>> Handle(
+    public async Task<Result<{Entity}Response>> Handle(
         Get{Entity}ByIdQuery request,
         CancellationToken cancellationToken)
     {
         // Get {entity}
         {Entity}? {entity} = await dbContext
             .{Entities}
+            .Include(x => x.{ChildEntities})
             .AsNoTracking()
             .SingleOrDefaultAsync(x => x.Id == request.Id && x.UserId == userContext.UserId, cancellationToken);
 
         if ({entity} is null)
         {
-            return Result.Fail<{Entity}Model>({Entity}Errors.NotFound);
+            return Result.Fail<{Entity}Response>({Entity}Errors.NotFound);
         }
 
-        // Return {entity} model
-        return {entity}.ToModel();
+        // Return {entity} response
+        return new {Entity}Response(
+            {entity}.Id,
+            {entity}.Name,
+            {entity}.Amount.Currency.Code,
+            {entity}.Amount.Amount,
+            {entity}.Type,
+            {entity}.Color.Value,
+            {entity}.IsDeleted,
+            {entity}.Notes,
+            [.. {entity}.{ChildEntities}.Select(x => new {ChildEntity}Response(x.Id, x.Amount.Amount))]);
     }
 }
 ```
+
+The handler maps to its response itself: inline, or in a `private static ToResponse(...)` method of the handler when the list needs it per item. There is no shared `ToModel()` extension.
 
 ## Get all, with a filter
 
@@ -97,7 +107,7 @@ internal sealed class Get{Entity}ByIdHandler(
 // src/Aurora.Coinly.Application/{Feature}/GetList/Get{Entity}ListQuery.cs
 namespace Aurora.Coinly.Application.{Feature}.GetList;
 
-public sealed record Get{Entity}ListQuery(bool ShowDeleted) : IQuery<IReadOnlyCollection<{Entity}Model>>;
+public sealed record Get{Entity}ListQuery(bool ShowDeleted) : IQuery<IReadOnlyCollection<{Entity}SummaryResponse>>;
 ```
 
 ```csharp
@@ -106,9 +116,9 @@ namespace Aurora.Coinly.Application.{Feature}.GetList;
 
 internal sealed class Get{Entity}ListHandler(
     ICoinlyDbContext dbContext,
-    IUserContext userContext) : IQueryHandler<Get{Entity}ListQuery, IReadOnlyCollection<{Entity}Model>>
+    IUserContext userContext) : IQueryHandler<Get{Entity}ListQuery, IReadOnlyCollection<{Entity}SummaryResponse>>
 {
-    public async Task<Result<IReadOnlyCollection<{Entity}Model>>> Handle(
+    public async Task<Result<IReadOnlyCollection<{Entity}SummaryResponse>>> Handle(
         Get{Entity}ListQuery request,
         CancellationToken cancellationToken)
     {
@@ -127,23 +137,37 @@ internal sealed class Get{Entity}ListHandler(
             .OrderBy(x => x.Name)
             .ToListAsync(cancellationToken);
 
-        // Return {entity} models
-        return {entities}.Select(x => x.ToModel()).ToList();
+        // Return {entity} summaries
+        return {entities}.Select(ToResponse).ToList();
     }
+
+    private static {Entity}SummaryResponse ToResponse({Entity} {entity}) => new(
+        {entity}.Id,
+        {entity}.Name,
+        {entity}.Amount.Currency.Code,
+        {entity}.Amount.Amount,
+        {entity}.Type,
+        {entity}.Color.Value,
+        {entity}.IsDeleted,
+        {entity}.Notes);
 }
 ```
 
+## Another feature's entity inside a response
+
+When a response includes an entity of another feature (the category of a budget or a transaction), it declares its own nested record with only the fields it shows (`BudgetCategoryModel`, `TransactionCategoryModel`), never the other feature's response. Each query then loads only what its record needs: `GetBudgetByIdHandler` includes the category, not its subcategories.
+
 ## Materialize-then-map vs. projection
 
-The existing slices load entities and map them with `ToModel()`. That is fine for a user's own wallets, categories or methods (tens of rows). For anything that grows without bound (transactions, wallet history, dashboard aggregates) project in the database instead, so only the needed columns travel and counts/sums run in SQL:
+The existing slices load entities and map them to their response in memory. That is fine for a user's own wallets, categories or methods (tens of rows). For anything that grows without bound (transactions, wallet history, dashboard aggregates) project in the database instead, so only the needed columns travel and counts/sums run in SQL:
 
 ```csharp
 var expenses = await dbContext
     .Transactions
     .AsNoTracking()
     .Where(x => x.UserId == userContext.UserId && x.Status == TransactionStatus.Paid)
-    .GroupBy(x => x.CategoryId)
-    .Select(g => new { CategoryId = g.Key, Amount = g.Sum(x => x.Amount.Amount) })
+    .GroupBy(x => x.SubcategoryId)
+    .Select(g => new { SubcategoryId = g.Key, Amount = g.Sum(x => x.Amount.Amount) })
     .ToListAsync(cancellationToken);
 ```
 
@@ -152,7 +176,7 @@ See `.claude/rules/ef-core-queries.md` for query shape rules.
 ## Rules
 
 - Queries are `public sealed record`s implementing `IQuery<TResponse>`; one handler each, `internal sealed`, named `{UseCase}Handler` (`GetWalletByIdQuery` → `GetWalletByIdHandler`).
-- **Return models, never domain entities.**
+- **Return a response record of the use case, never domain entities.** The record is `public sealed` and lives in the use case folder.
 - **Always filter by `userContext.UserId`.**
 - `AsNoTracking()` — nothing in a query is meant to be saved.
 - Always thread `CancellationToken`.
@@ -164,8 +188,14 @@ See `.claude/rules/ef-core-queries.md` for query shape rules.
 // ❌ WRONG: exposing the domain model
 public sealed record Get{Entity}ByIdQuery(Guid Id) : IQuery<{Entity}>;
 
-// ✅ CORRECT: a model DTO
-public sealed record Get{Entity}ByIdQuery(Guid Id) : IQuery<{Entity}Model>;
+// ✅ CORRECT: the use case's response
+public sealed record Get{Entity}ByIdQuery(Guid Id) : IQuery<{Entity}Response>;
+
+// ❌ WRONG: a new model shared by the feature's queries, or reusing another use case's response
+public sealed record Get{Entity}ListQuery(bool ShowDeleted) : IQuery<IReadOnlyCollection<{Entity}Response>>;
+
+// ✅ CORRECT: the list owns its summary
+public sealed record Get{Entity}ListQuery(bool ShowDeleted) : IQuery<IReadOnlyCollection<{Entity}SummaryResponse>>;
 
 // ❌ WRONG: string interpolation into SQL
 string sql = $"SELECT * FROM coinly.wallets WHERE name = '{request.Name}'";

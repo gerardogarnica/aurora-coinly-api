@@ -25,7 +25,7 @@ Coinly is single-tenant per user: wallets, categories, methods, transactions, bu
 
 - **Never `Include` or project more than one collection per query.** Sibling collections become same-level `LEFT JOIN`s and the row count is their *product*, not their sum. Split them into separate queries, or use `AsSplitQuery()` when several collections genuinely must load together.
 - **Aggregate in SQL.** Totals and counts are computed inside the query (`GroupBy` + `Sum`, `Count(...)` inside a `Select`), never by loading entities and summing in memory. `Take`/`Skip` belong before `ToListAsync`, not after.
-- **Lists that grow without bound are projected, not materialized.** Loading full entities and mapping with `ToModel()` is the existing style and is fine for a user's own wallets, categories or methods. Transactions and wallet history grow with every operation: project only the columns the model needs, and filter by a date range.
+- **Lists that grow without bound are projected, not materialized.** Loading full entities and mapping them to the response in memory is the existing style and is fine for a user's own wallets, categories or methods. Transactions and wallet history grow with every operation: project only the columns the model needs, and filter by a date range.
 - **Query handlers use `AsNoTracking()`.** Some existing get-by-id handlers (`GetWalletByIdHandler`) load tracked; that's wasted work but harmless. New ones don't.
 - **Expression trees cannot contain `switch` expressions (CS8514)** or collection expressions (CS9175). Inside an `IQueryable` projection, use a ternary chain and `Array.Empty<T>()`.
 
