@@ -2078,7 +2078,7 @@ public sealed class CreateCategoryHandlerTests
 - Modificar: `src/Aurora.Coinly.Application/Transactions/CreateExpense/CreateExpenseTransactionHandler.cs`, `src/Aurora.Coinly.Application/Transactions/CreateIncome/CreateIncomeTransactionHandler.cs`
 - Test: `test/Aurora.Coinly.Application.UnitTests/Transactions/CreateExpense/CreateExpenseTransactionHandlerTests.cs`
 
-- [ ] Escribir el test que falla, `test/Aurora.Coinly.Application.UnitTests/Transactions/CreateExpense/CreateExpenseTransactionHandlerTests.cs`:
+- [x] Escribir el test que falla, `test/Aurora.Coinly.Application.UnitTests/Transactions/CreateExpense/CreateExpenseTransactionHandlerTests.cs`:
 
 ```csharp
 using Aurora.Coinly.Application.Transactions.CreateExpense;
@@ -2180,8 +2180,8 @@ public sealed class CreateExpenseTransactionHandlerTests
 }
 ```
 
-- [ ] Verlo fallar: `dotnet build test/Aurora.Coinly.Application.UnitTests` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "Aurora.Coinly.Application.UnitTests.Transactions.CreateExpense.CreateExpenseTransactionHandlerTests"`. Fallo esperado: `Should_ReturnSubcategoryRequiredError_When_IdBelongsToCategory` recibe `SubcategoryNotFound`.
-- [ ] Implementar. En `CreateExpenseTransactionHandler.cs` y en `CreateIncomeTransactionHandler.cs`, reemplaza el bloque `if (subcategory is null) { return Result.Fail<Guid>(CategoryErrors.SubcategoryNotFound); }` por:
+- [x] Verlo fallar: `dotnet build test/Aurora.Coinly.Application.UnitTests` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "Aurora.Coinly.Application.UnitTests.Transactions.CreateExpense.CreateExpenseTransactionHandlerTests"`. Fallo esperado: `Should_ReturnSubcategoryRequiredError_When_IdBelongsToCategory` recibe `SubcategoryNotFound`.
+- [x] Implementar. En `CreateExpenseTransactionHandler.cs` y en `CreateIncomeTransactionHandler.cs`, reemplaza el bloque `if (subcategory is null) { return Result.Fail<Guid>(CategoryErrors.SubcategoryNotFound); }` por:
 
 ```csharp
         if (subcategory is null)
@@ -2194,8 +2194,8 @@ public sealed class CreateExpenseTransactionHandlerTests
         }
 ```
 
-- [ ] Verlo pasar: el mismo `dotnet build` y `dotnet test ... --filter-class "Aurora.Coinly.Application.UnitTests.Transactions.CreateExpense.CreateExpenseTransactionHandlerTests"` (sale con 0).
-- [ ] Commit: `Require a subcategory when registering a transaction` con los dos handlers, el fichero de test y este plan.
+- [x] Verlo pasar: el mismo `dotnet build` y `dotnet test ... --filter-class "Aurora.Coinly.Application.UnitTests.Transactions.CreateExpense.CreateExpenseTransactionHandlerTests"` (sale con 0).
+- [x] Commit: `Require a subcategory when registering a transaction` con los dos handlers, el fichero de test y este plan.
 
 ### Tarea 8: crear, renombrar y mover subcategorías
 

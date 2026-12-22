@@ -17,7 +17,11 @@ internal sealed class CreateExpenseTransactionHandler(
 
         if (subcategory is null)
         {
-            return Result.Fail<Guid>(CategoryErrors.SubcategoryNotFound);
+            bool isCategory = await dbContext
+                .Categories
+                .AnyAsync(x => x.Id == request.SubcategoryId && x.UserId == userContext.UserId, cancellationToken);
+
+            return Result.Fail<Guid>(isCategory ? CategoryErrors.SubcategoryRequired : CategoryErrors.SubcategoryNotFound);
         }
 
         if (subcategory.Type is not TransactionType.Expense)
