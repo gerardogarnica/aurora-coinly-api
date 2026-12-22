@@ -1,6 +1,6 @@
 ---
 name: unit-testing
-description: Generates unit tests for the Domain layer with xUnit and FluentAssertions — entity invariants, state transitions, domain events, value objects and domain services. Use when the user asks to write, fix, or extend tests, wants coverage for a new entity or domain method, reports a failing test, or after adding domain logic that needs regression coverage.
+description: Generates unit tests for the Domain layer with xUnit and AwesomeAssertions — entity invariants, state transitions, domain events, value objects and domain services. Use when the user asks to write, fix, or extend tests, wants coverage for a new entity or domain method, reports a failing test, or after adding domain logic that needs regression coverage.
 argument-hint: <what to test, e.g. "Wallet.AssignToSavings" or "the Budget period rules">
 ---
 
@@ -157,9 +157,9 @@ Exercise the currency rules explicitly: `Money` operators throw `InvalidOperatio
 
 The stack is fixed — do not introduce others:
 - xUnit v3 (Microsoft.Testing.Platform)
-- FluentAssertions 8
+- AwesomeAssertions 9 (not FluentAssertions: same API, namespace `AwesomeAssertions`)
 
-`GlobalUsings.cs` imports FluentAssertions, the Domain abstractions and shared namespaces, the aggregate namespaces and `Domain.UnitTests.Abstractions`; `Xunit` comes from the `.csproj` (`<Using Include="Xunit" />`). Don't add per-file `using` directives for them. (`Aurora.Coinly.Domain.Wallets` is not in `GlobalUsings.cs`; `WalletTests` imports it explicitly.)
+`GlobalUsings.cs` imports AwesomeAssertions, the Domain abstractions and shared namespaces, the aggregate namespaces and `Domain.UnitTests.Abstractions`; `Xunit` comes from the `.csproj` (`<Using Include="Xunit" />`). Don't add per-file `using` directives for them. (`Aurora.Coinly.Domain.Wallets` is not in `GlobalUsings.cs`; `WalletTests` imports it explicitly.)
 
 ## Running
 

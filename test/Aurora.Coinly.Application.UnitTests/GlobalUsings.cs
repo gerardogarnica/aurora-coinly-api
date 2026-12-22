@@ -3,7 +3,7 @@ global using Aurora.Coinly.Application.Abstractions.Data;
 global using Aurora.Coinly.Application.Abstractions.Time;
 global using Aurora.Coinly.Domain.Abstractions;
 global using Aurora.Coinly.Domain.Users;
-global using FluentAssertions;
+global using AwesomeAssertions;
 global using Microsoft.EntityFrameworkCore;
 global using NSubstitute;
 global using Xunit;
