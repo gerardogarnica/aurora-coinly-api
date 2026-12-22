@@ -860,7 +860,7 @@ public sealed class Category : BaseEntity
 - Modificar: `src/Aurora.Coinly.Domain/Categories/Category.cs`, `src/Aurora.Coinly.Domain/Categories/Subcategory.cs`
 - Test: `test/Aurora.Coinly.Domain.UnitTests/Categories/CategoryTests.cs`
 
-- [ ] Escribir los tests que fallan. En `CategoryTests.cs`, añade al principio los usings `using Aurora.Coinly.Domain.UnitTests.Methods;` y `using Aurora.Coinly.Domain.UnitTests.Transactions;`, y al final de la clase:
+- [x] Escribir los tests que fallan. En `CategoryTests.cs`, añade al principio los usings `using Aurora.Coinly.Domain.UnitTests.Methods;` y `using Aurora.Coinly.Domain.UnitTests.Transactions;`, y al final de la clase:
 
 ```csharp
     [Fact]
@@ -967,8 +967,8 @@ public sealed class Category : BaseEntity
     }
 ```
 
-- [ ] Verlo fallar: `dotnet build test/Aurora.Coinly.Domain.UnitTests`. Fallo esperado: `CS1061` (`Category` no contiene `MoveSubcategory`).
-- [ ] Implementar. En `Subcategory.cs`, añade debajo de `Rename`:
+- [x] Verlo fallar: `dotnet build test/Aurora.Coinly.Domain.UnitTests`. Fallo esperado: `CS1061` (`Category` no contiene `MoveSubcategory`).
+- [x] Implementar. En `Subcategory.cs`, añade debajo de `Rename`:
 
 ```csharp
     internal void MoveTo(Category target, DateTime movedOnUtc)
@@ -1016,8 +1016,8 @@ public sealed class Category : BaseEntity
     }
 ```
 
-- [ ] Verlo pasar: `dotnet build test/Aurora.Coinly.Domain.UnitTests` y `dotnet test test/Aurora.Coinly.Domain.UnitTests --no-build --filter-class "Aurora.Coinly.Domain.UnitTests.Categories.CategoryTests"` (sale con 0).
-- [ ] Commit: `Allow moving a subcategory to another category` con `src/Aurora.Coinly.Domain/Categories/Category.cs`, `src/Aurora.Coinly.Domain/Categories/Subcategory.cs`, `test/Aurora.Coinly.Domain.UnitTests/Categories/CategoryTests.cs` y este plan.
+- [x] Verlo pasar: `dotnet build test/Aurora.Coinly.Domain.UnitTests` y `dotnet test test/Aurora.Coinly.Domain.UnitTests --no-build --filter-class "Aurora.Coinly.Domain.UnitTests.Categories.CategoryTests"` (sale con 0).
+- [x] Commit: `Allow moving a subcategory to another category` con `src/Aurora.Coinly.Domain/Categories/Category.cs`, `src/Aurora.Coinly.Domain/Categories/Subcategory.cs`, `test/Aurora.Coinly.Domain.UnitTests/Categories/CategoryTests.cs` y este plan.
 
 ### Tarea 4: archivar y reactivar categorías y subcategorías
 

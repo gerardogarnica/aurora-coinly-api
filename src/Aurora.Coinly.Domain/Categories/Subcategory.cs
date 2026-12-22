@@ -36,4 +36,11 @@ public sealed class Subcategory
         Name = name;
         UpdatedOnUtc = updatedOnUtc;
     }
+
+    internal void MoveTo(Category target, DateTime movedOnUtc)
+    {
+        CategoryId = target.Id;
+        Category = target;
+        UpdatedOnUtc = movedOnUtc;
+    }
 }

@@ -1,4 +1,6 @@
-﻿using Aurora.Coinly.Domain.UnitTests.Users;
+﻿using Aurora.Coinly.Domain.UnitTests.Methods;
+using Aurora.Coinly.Domain.UnitTests.Transactions;
+using Aurora.Coinly.Domain.UnitTests.Users;
 
 namespace Aurora.Coinly.Domain.UnitTests.Categories;
 
@@ -161,5 +163,108 @@ public class CategoryTests : BaseTest
         // Assert
         result.IsSuccessful.Should().BeFalse();
         result.Error.Should().Be(CategoryErrors.SubcategoryNameAlreadyExists);
+    }
+
+    [Fact]
+    public void MoveSubcategory_Should_MoveSubcategoryToTarget()
+    {
+        // Arrange
+        var source = CategoryData.GetCategory();
+        var target = CategoryData.GetCategoryWithSubcategories(TransactionType.Expense, "Mantenimiento");
+        var subcategory = source.Subcategories.Single(x => x.Name == CategoryData.SecondSubcategoryName);
+
+        // Act
+        var result = source.MoveSubcategory(subcategory.Id, target, CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        source.Subcategories.Should().NotContain(subcategory);
+        target.Subcategories.Should().Contain(subcategory);
+        subcategory.CategoryId.Should().Be(target.Id);
+        subcategory.Category.Should().BeSameAs(target);
+        subcategory.UpdatedOnUtc.Should().Be(CategoryData.UpdatedOnUtc);
+        source.UpdatedOnUtc.Should().Be(CategoryData.UpdatedOnUtc);
+        target.UpdatedOnUtc.Should().Be(CategoryData.UpdatedOnUtc);
+    }
+
+    [Fact]
+    public void MoveSubcategory_Should_KeepTransactionsInMovedSubcategory()
+    {
+        // Arrange
+        var source = CategoryData.GetCategory();
+        var target = CategoryData.GetCategoryWithSubcategories(TransactionType.Expense, "Mantenimiento");
+        var subcategory = source.Subcategories.First();
+        var transaction = TransactionData.GetTransaction(subcategory, PaymentMethodData.GetPaymentMethod());
+
+        // Act
+        source.MoveSubcategory(subcategory.Id, target, CategoryData.UpdatedOnUtc);
+
+        // Assert
+        transaction.SubcategoryId.Should().Be(subcategory.Id);
+        transaction.Subcategory.CategoryId.Should().Be(target.Id);
+    }
+
+    [Fact]
+    public void MoveSubcategory_Should_Fail_WhenTargetIsSameCategory()
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+        var subcategory = category.Subcategories.First();
+
+        // Act
+        var result = category.MoveSubcategory(subcategory.Id, category, CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(CategoryErrors.SameCategory);
+    }
+
+    [Fact]
+    public void MoveSubcategory_Should_Fail_WhenTargetHasOtherType()
+    {
+        // Arrange
+        var source = CategoryData.GetCategory();
+        var target = CategoryData.GetCategoryWithSubcategories(TransactionType.Income, "Sueldo");
+        var subcategory = source.Subcategories.First();
+
+        // Act
+        var result = source.MoveSubcategory(subcategory.Id, target, CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(CategoryErrors.TypeMismatch);
+        source.Subcategories.Should().Contain(subcategory);
+    }
+
+    [Fact]
+    public void MoveSubcategory_Should_Fail_WhenSubcategoryNotFound()
+    {
+        // Arrange
+        var source = CategoryData.GetCategory();
+        var target = CategoryData.GetCategoryWithSubcategories(TransactionType.Expense, "Mantenimiento");
+
+        // Act
+        var result = source.MoveSubcategory(Guid.NewGuid(), target, CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(CategoryErrors.SubcategoryNotFound);
+    }
+
+    [Fact]
+    public void MoveSubcategory_Should_Fail_WhenNameExistsInTarget()
+    {
+        // Arrange
+        var source = CategoryData.GetCategory();
+        var target = CategoryData.GetCategoryWithSubcategories(TransactionType.Expense, "peajes");
+        var subcategory = source.Subcategories.Single(x => x.Name == CategoryData.SecondSubcategoryName);
+
+        // Act
+        var result = source.MoveSubcategory(subcategory.Id, target, CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(CategoryErrors.SubcategoryNameAlreadyExists);
+        source.Subcategories.Should().Contain(subcategory);
     }
 }

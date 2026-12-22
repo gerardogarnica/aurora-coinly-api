@@ -106,6 +106,39 @@ public sealed class Category : BaseEntity
         return this;
     }
 
+    public Result<Category> MoveSubcategory(Guid subcategoryId, Category target, DateTime movedOnUtc)
+    {
+        if (target.Id == Id)
+        {
+            return Result.Fail<Category>(CategoryErrors.SameCategory);
+        }
+
+        if (target.Type != Type)
+        {
+            return Result.Fail<Category>(CategoryErrors.TypeMismatch);
+        }
+
+        Subcategory? subcategory = FindSubcategory(subcategoryId);
+        if (subcategory is null)
+        {
+            return Result.Fail<Category>(CategoryErrors.SubcategoryNotFound);
+        }
+
+        if (target.HasSubcategoryNamed(subcategory.Name, null))
+        {
+            return Result.Fail<Category>(CategoryErrors.SubcategoryNameAlreadyExists);
+        }
+
+        _subcategories.Remove(subcategory);
+        subcategory.MoveTo(target, movedOnUtc);
+        target._subcategories.Add(subcategory);
+
+        UpdatedOnUtc = movedOnUtc;
+        target.UpdatedOnUtc = movedOnUtc;
+
+        return this;
+    }
+
     private Result<Subcategory> AppendSubcategory(string name, DateTime createdOnUtc)
     {
         if (HasSubcategoryNamed(name, null))
