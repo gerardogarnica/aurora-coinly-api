@@ -12,7 +12,7 @@ There is no repository pattern; handlers query `ICoinlyDbContext` directly with 
 
 Coinly is single-tenant per user: wallets, categories, methods, transactions, budgets and summaries all carry `UserId`.
 
-- Every handler that reads or mutates user data filters by `x.UserId == userContext.UserId` in the same predicate that selects the row: `SingleOrDefaultAsync(x => x.Id == request.Id && x.UserId == userContext.UserId, ...)`.
+- Every handler that reads or mutates user data filters by `x.UserId == userContext.UserId` in the same predicate that selects the row: `SingleOrDefaultAsync(x => x.Id == command.Id && x.UserId == userContext.UserId, ...)`.
 - No match → `{Entity}Errors.NotFound` (404). A row that exists but belongs to someone else is indistinguishable from one that doesn't exist; never return a "forbidden" error that would confirm it.
 - An id that arrives in a command and points at *another* aggregate (`CategoryId`, `PaymentMethodId`, `WalletId` in a transaction) is loaded with the same filter before it's used, so a user can't attach another user's category.
 - Domain event handlers run in the outbox job with no `IUserContext`: the user id comes from the event payload (`WalletSavingsUpdatedEvent.UserId`), and the command they dispatch carries it explicitly (`UpdateSummarySavingsCommand.UserId`).

@@ -32,7 +32,7 @@ The domain entity must already exist — if it does not, or a business rule has 
 ## Conventions
 
 - **Folder = use case.** One folder per use case under `src/Aurora.Coinly.Application/{Feature}/` (e.g. `Wallets/Transfer/`) holding the command/query, its handler and its validator. A query's response record lives in its folder too (`Categories/GetById/CategoryResponse.cs`); no model is shared between a feature's queries.
-- **Handlers are `internal sealed`** with a primary constructor, and the method is `Handle` (not `HandleAsync`). The parameter is named `request`.
+- **Handlers are `internal sealed`** with a primary constructor, and the method is `Handle` (not `HandleAsync`). The parameter is named `command` in a command handler and `query` in a query handler, after the type it receives; a local `IQueryable` in a query handler takes another name (`categoriesQuery`). Categories, Authentication and `GetUserByIdHandler` follow this; the other handlers still name it `request` and are renamed when their handlers are touched.
 - **Handlers and validators are named after the use case** — the command or query name without its `Command`/`Query` suffix: `CreateWalletCommand` → `CreateWalletHandler` and `CreateWalletValidator`, `GetWalletByIdQuery` → `GetWalletByIdHandler`. The architecture tests compare each name with the request it handles and fail otherwise.
 - **Commands and queries are `public sealed record`s**; handlers, validators and endpoint request records are `internal`.
 - **No manual DI registration.** Scrutor discovers handlers, validators and domain event handlers; endpoints are discovered by reflection. Never touch a `DependencyInjection.cs` for a new slice.

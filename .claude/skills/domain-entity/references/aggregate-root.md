@@ -175,7 +175,7 @@ public sealed class {Entity} : BaseEntity
 ### What the entity validates
 
 - `Create` and every method that changes a validated field check the invariants the entity owns (required text, maximum lengths, positive amounts), trim text before storing it, and return `{Entity}Errors` (`NameRequired`, `NameTooLong`). They do it even when a validator checks the same input: the entity is the invariant, and the validator only reports every field error to the client at once. Rules the entity doesn't own, such as a minimum length, stay in the validator, which measures the trimmed text too: `MustBeValidName(maxLength)` (`Application/Abstractions/Validations/NameRuleExtensions.cs`) checks required, the minimum of 3 and the maximum without leading or trailing spaces.
-- A rule that needs other rows (a name unique per user and type) stays in the handler, which compares the value the entity will store (`request.Name.Trim()`), as `CreateCategoryHandler` does.
+- A rule that needs other rows (a name unique per user and type) stays in the handler, which compares the value the entity will store (`command.Name.Trim()`), as `CreateCategoryHandler` does.
 - `Create` returns `Result<{Entity}>` when it can fail, and the entity only when it can't.
 
 ### Existing entities

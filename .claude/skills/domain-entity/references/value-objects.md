@@ -26,7 +26,7 @@ A factory that validates returns `Result<T>` and never throws. `Money` and `Curr
 A handler checks the result and returns its error:
 
 ```csharp
-Result<Color> color = Color.Create(request.Color);
+Result<Color> color = Color.Create(command.Color);
 if (!color.IsSuccessful)
 {
     return Result.Fail<Guid>(color.Error);

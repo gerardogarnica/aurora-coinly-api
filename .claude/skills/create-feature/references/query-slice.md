@@ -69,7 +69,7 @@ internal sealed class Get{Entity}ByIdHandler(
     IUserContext userContext) : IQueryHandler<Get{Entity}ByIdQuery, {Entity}Response>
 {
     public async Task<Result<{Entity}Response>> Handle(
-        Get{Entity}ByIdQuery request,
+        Get{Entity}ByIdQuery query,
         CancellationToken cancellationToken)
     {
         // Get {entity}
@@ -77,7 +77,7 @@ internal sealed class Get{Entity}ByIdHandler(
             .{Entities}
             .Include(x => x.{ChildEntities})
             .AsNoTracking()
-            .SingleOrDefaultAsync(x => x.Id == request.Id && x.UserId == userContext.UserId, cancellationToken);
+            .SingleOrDefaultAsync(x => x.Id == query.Id && x.UserId == userContext.UserId, cancellationToken);
 
         if ({entity} is null)
         {
@@ -119,21 +119,21 @@ internal sealed class Get{Entity}ListHandler(
     IUserContext userContext) : IQueryHandler<Get{Entity}ListQuery, IReadOnlyCollection<{Entity}SummaryResponse>>
 {
     public async Task<Result<IReadOnlyCollection<{Entity}SummaryResponse>>> Handle(
-        Get{Entity}ListQuery request,
+        Get{Entity}ListQuery query,
         CancellationToken cancellationToken)
     {
         // Get {entities}
-        IQueryable<{Entity}> query = dbContext
+        IQueryable<{Entity}> {entities}Query = dbContext
             .{Entities}
             .Where(x => x.UserId == userContext.UserId)
             .AsNoTracking();
 
-        if (!request.ShowDeleted)
+        if (!query.ShowDeleted)
         {
-            query = query.Where(x => !x.IsDeleted);
+            {entities}Query = {entities}Query.Where(x => !x.IsDeleted);
         }
 
-        List<{Entity}> {entities} = await query
+        List<{Entity}> {entities} = await {entities}Query
             .OrderBy(x => x.Name)
             .ToListAsync(cancellationToken);
 
@@ -198,7 +198,7 @@ public sealed record Get{Entity}ListQuery(bool ShowDeleted) : IQuery<IReadOnlyCo
 public sealed record Get{Entity}ListQuery(bool ShowDeleted) : IQuery<IReadOnlyCollection<{Entity}SummaryResponse>>;
 
 // ❌ WRONG: string interpolation into SQL
-string sql = $"SELECT * FROM coinly.wallets WHERE name = '{request.Name}'";
+string sql = $"SELECT * FROM coinly.wallets WHERE name = '{query.Name}'";
 
 // ✅ CORRECT: LINQ, or parameters with raw SQL
 ```
