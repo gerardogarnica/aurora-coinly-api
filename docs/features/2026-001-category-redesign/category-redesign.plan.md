@@ -4122,7 +4122,7 @@ GROUP BY c.name, s.name;                                                        
 **Ficheros:**
 - Modificar: `.claude/rules/domain-model.md`, `.claude/rules/startup-and-migrations.md`, `CLAUDE.md`
 
-- [ ] En `.claude/rules/domain-model.md`:
+- [x] En `.claude/rules/domain-model.md`:
   - en "Enums live in their owning aggregate folder", quita `` `CategoryGroup` `` de la lista de ejemplos;
   - reemplaza el párrafo de "Soft delete" por:
 
@@ -4132,14 +4132,14 @@ Wallets and payment methods are soft-deleted (`IsDeleted`, `DeletedOnUtc`, a `De
 Categories are archived instead (`IsArchived`, `ArchivedOnUtc`, `Archive`/`Reactivate`), and so are their subcategories (`ArchiveSubcategory`/`ReactivateSubcategory`). A subcategory is unavailable when it or its category is archived (`Subcategory.IsAvailable`): archiving a category writes nothing to its subcategories, so reactivating it brings back exactly the ones not archived on their own. Transactions keep pointing to archived subcategories; only new transactions are refused.
 ```
 
-- [ ] En `.claude/rules/startup-and-migrations.md`, reemplaza la línea "Migrations so far: ..." por:
+- [x] En `.claude/rules/startup-and-migrations.md`, reemplaza la línea "Migrations so far: ..." por:
 
 ```markdown
 - Migrations so far: `InitialMigration`, `IncreaseColorMaxLength`, `IncreaseEmailMaxLength`, `ReworkUsersAggregate` and `RedesignCategories`. `ReworkUsersAggregate` deletes every row of `user_tokens` (their raw tokens can't become hashes), so everyone logs in again after it runs. `RedesignCategories` is hand-edited with SQL: it creates a "General" subcategory per existing category and points every transaction to it, so staging keeps its data. Don't edit an applied migration; add a new one.
 ```
 
-- [ ] En `CLAUDE.md`, sección "Domain model", reemplaza "Value objects are `sealed record`s that implement the marker `IValueObject`: `Money`, `Currency`, `Color`, `DateRange` in `Domain/Shared`, and `Email` and `Password` in `Domain/Users`." por "Value objects are `sealed record`s that implement the marker `IValueObject`: `Money`, `Currency`, `Color`, `DateRange` in `Domain/Shared`, `Icon` in `Domain/Categories`, and `Email` and `Password` in `Domain/Users`."
-- [ ] Commit: `Document the category redesign in rules` con los tres ficheros y este plan.
+- [x] En `CLAUDE.md`, sección "Domain model", reemplaza "Value objects are `sealed record`s that implement the marker `IValueObject`: `Money`, `Currency`, `Color`, `DateRange` in `Domain/Shared`, and `Email` and `Password` in `Domain/Users`." por "Value objects are `sealed record`s that implement the marker `IValueObject`: `Money`, `Currency`, `Color`, `DateRange` in `Domain/Shared`, `Icon` in `Domain/Categories`, and `Email` and `Password` in `Domain/Users`."
+- [x] Commit: `Document the category redesign in rules` con los tres ficheros y este plan.
 
 ## Verificación final
 
