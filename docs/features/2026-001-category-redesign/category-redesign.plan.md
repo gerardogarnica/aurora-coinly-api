@@ -86,7 +86,7 @@
 - Crear: `src/Aurora.Coinly.Domain/Categories/Icon.cs`, `src/Aurora.Coinly.Domain/Categories/IconErrors.cs`
 - Test: `test/Aurora.Coinly.Domain.UnitTests/Categories/IconTests.cs`
 
-- [ ] Escribir el test que falla, `test/Aurora.Coinly.Domain.UnitTests/Categories/IconTests.cs`:
+- [x] Escribir el test que falla, `test/Aurora.Coinly.Domain.UnitTests/Categories/IconTests.cs`:
 
 ```csharp
 namespace Aurora.Coinly.Domain.UnitTests.Categories;
@@ -199,8 +199,8 @@ public class IconTests
 }
 ```
 
-- [ ] Verlo fallar: `dotnet build test/Aurora.Coinly.Domain.UnitTests`. Fallo esperado: `CS0246` (no existen `Icon` ni `IconErrors`).
-- [ ] Implementar `src/Aurora.Coinly.Domain/Categories/IconErrors.cs`:
+- [x] Verlo fallar: `dotnet build test/Aurora.Coinly.Domain.UnitTests`. Fallo esperado: `CS0246` (no existen `Icon` ni `IconErrors`).
+- [x] Implementar `src/Aurora.Coinly.Domain/Categories/IconErrors.cs`:
 
 ```csharp
 namespace Aurora.Coinly.Domain.Categories;
@@ -268,8 +268,8 @@ public sealed partial record Icon : IValueObject
 }
 ```
 
-- [ ] Verlo pasar: `dotnet build test/Aurora.Coinly.Domain.UnitTests` y `dotnet test test/Aurora.Coinly.Domain.UnitTests --no-build --filter-class "Aurora.Coinly.Domain.UnitTests.Categories.IconTests"` (sale con 0).
-- [ ] Commit: `Add Icon value object for categories` con `src/Aurora.Coinly.Domain/Categories/Icon.cs`, `src/Aurora.Coinly.Domain/Categories/IconErrors.cs`, `test/Aurora.Coinly.Domain.UnitTests/Categories/IconTests.cs` y este plan.
+- [x] Verlo pasar: `dotnet build test/Aurora.Coinly.Domain.UnitTests` y `dotnet test test/Aurora.Coinly.Domain.UnitTests --no-build --filter-class "Aurora.Coinly.Domain.UnitTests.Categories.IconTests"` (sale con 0).
+- [x] Commit: `Add Icon value object for categories` con `src/Aurora.Coinly.Domain/Categories/Icon.cs`, `src/Aurora.Coinly.Domain/Categories/IconErrors.cs`, `test/Aurora.Coinly.Domain.UnitTests/Categories/IconTests.cs` y este plan.
 
 ### Tarea 2: categorías con subcategorías en el dominio
 
