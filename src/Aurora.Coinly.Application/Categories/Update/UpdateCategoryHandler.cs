@@ -6,13 +6,13 @@ internal sealed class UpdateCategoryHandler(
     IDateTimeService dateTimeService) : ICommandHandler<UpdateCategoryCommand>
 {
     public async Task<Result> Handle(
-        UpdateCategoryCommand request,
+        UpdateCategoryCommand command,
         CancellationToken cancellationToken)
     {
         // Get category
         Category? category = await dbContext
             .Categories
-            .SingleOrDefaultAsync(x => x.Id == request.Id && x.UserId == userContext.UserId, cancellationToken);
+            .SingleOrDefaultAsync(x => x.Id == command.Id && x.UserId == userContext.UserId, cancellationToken);
 
         if (category is null)
         {
@@ -27,19 +27,19 @@ internal sealed class UpdateCategoryHandler(
             .ToListAsync(cancellationToken);
 
         // Category stores the name trimmed, so compare it the same way
-        string name = request.Name.Trim();
+        string name = command.Name.Trim();
         if (names.Exists(x => string.Equals(x, name, StringComparison.OrdinalIgnoreCase)))
         {
             return Result.Fail(CategoryErrors.NameAlreadyExists);
         }
 
-        Result<Icon> icon = Icon.Create(request.Icon);
+        Result<Icon> icon = Icon.Create(command.Icon);
         if (!icon.IsSuccessful)
         {
             return Result.Fail(icon.Error);
         }
 
-        Result<Color> color = Color.Create(request.Color);
+        Result<Color> color = Color.Create(command.Color);
         if (!color.IsSuccessful)
         {
             return Result.Fail(color.Error);
@@ -47,10 +47,10 @@ internal sealed class UpdateCategoryHandler(
 
         // Update category
         var result = category.Update(
-            request.Name,
+            command.Name,
             icon.Value,
             color.Value,
-            request.Notes,
+            command.Notes,
             dateTimeService.UtcNow);
 
         if (!result.IsSuccessful)

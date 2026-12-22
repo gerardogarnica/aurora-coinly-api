@@ -6,30 +6,30 @@ internal sealed class CreateCategoryHandler(
     IDateTimeService dateTimeService) : ICommandHandler<CreateCategoryCommand, Guid>
 {
     public async Task<Result<Guid>> Handle(
-        CreateCategoryCommand request,
+        CreateCategoryCommand command,
         CancellationToken cancellationToken)
     {
         // Check that no category of the same type has the name
         List<string> names = await dbContext
             .Categories
-            .Where(x => x.UserId == userContext.UserId && x.Type == request.Type)
+            .Where(x => x.UserId == userContext.UserId && x.Type == command.Type)
             .Select(x => x.Name)
             .ToListAsync(cancellationToken);
 
         // Category stores the name trimmed, so compare it the same way
-        string name = request.Name.Trim();
+        string name = command.Name.Trim();
         if (names.Exists(x => string.Equals(x, name, StringComparison.OrdinalIgnoreCase)))
         {
             return Result.Fail<Guid>(CategoryErrors.NameAlreadyExists);
         }
 
-        Result<Icon> icon = Icon.Create(request.Icon);
+        Result<Icon> icon = Icon.Create(command.Icon);
         if (!icon.IsSuccessful)
         {
             return Result.Fail<Guid>(icon.Error);
         }
 
-        Result<Color> color = Color.Create(request.Color);
+        Result<Color> color = Color.Create(command.Color);
         if (!color.IsSuccessful)
         {
             return Result.Fail<Guid>(color.Error);
@@ -38,12 +38,12 @@ internal sealed class CreateCategoryHandler(
         // Create category
         Result<Category> result = Category.Create(
             userContext.UserId,
-            request.Name,
-            request.Type,
+            command.Name,
+            command.Type,
             icon.Value,
             color.Value,
-            request.Notes,
-            request.Subcategories,
+            command.Notes,
+            command.Subcategories,
             dateTimeService.UtcNow);
 
         if (!result.IsSuccessful)

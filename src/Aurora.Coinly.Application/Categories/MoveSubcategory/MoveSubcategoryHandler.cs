@@ -6,7 +6,7 @@ internal sealed class MoveSubcategoryHandler(
     IDateTimeService dateTimeService) : ICommandHandler<MoveSubcategoryCommand>
 {
     public async Task<Result> Handle(
-        MoveSubcategoryCommand request,
+        MoveSubcategoryCommand command,
         CancellationToken cancellationToken)
     {
         // Get source and target categories
@@ -15,11 +15,11 @@ internal sealed class MoveSubcategoryHandler(
             .Include(x => x.Subcategories)
             .Where(x =>
                 x.UserId == userContext.UserId &&
-                (x.Id == request.CategoryId || x.Id == request.TargetCategoryId))
+                (x.Id == command.CategoryId || x.Id == command.TargetCategoryId))
             .ToListAsync(cancellationToken);
 
-        Category? source = categories.Find(x => x.Id == request.CategoryId);
-        Category? target = categories.Find(x => x.Id == request.TargetCategoryId);
+        Category? source = categories.Find(x => x.Id == command.CategoryId);
+        Category? target = categories.Find(x => x.Id == command.TargetCategoryId);
 
         if (source is null || target is null)
         {
@@ -27,7 +27,7 @@ internal sealed class MoveSubcategoryHandler(
         }
 
         // Move subcategory
-        var result = source.MoveSubcategory(request.SubcategoryId, target, dateTimeService.UtcNow);
+        var result = source.MoveSubcategory(command.SubcategoryId, target, dateTimeService.UtcNow);
 
         if (!result.IsSuccessful)
         {

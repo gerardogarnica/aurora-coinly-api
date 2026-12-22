@@ -6,14 +6,14 @@ internal sealed class ReactivateSubcategoryHandler(
     IDateTimeService dateTimeService) : ICommandHandler<ReactivateSubcategoryCommand>
 {
     public async Task<Result> Handle(
-        ReactivateSubcategoryCommand request,
+        ReactivateSubcategoryCommand command,
         CancellationToken cancellationToken)
     {
         // Get category
         Category? category = await dbContext
             .Categories
             .Include(x => x.Subcategories)
-            .SingleOrDefaultAsync(x => x.Id == request.CategoryId && x.UserId == userContext.UserId, cancellationToken);
+            .SingleOrDefaultAsync(x => x.Id == command.CategoryId && x.UserId == userContext.UserId, cancellationToken);
 
         if (category is null)
         {
@@ -21,7 +21,7 @@ internal sealed class ReactivateSubcategoryHandler(
         }
 
         // Reactivate subcategory
-        var result = category.ReactivateSubcategory(request.SubcategoryId, dateTimeService.UtcNow);
+        var result = category.ReactivateSubcategory(command.SubcategoryId, dateTimeService.UtcNow);
 
         if (!result.IsSuccessful)
         {

@@ -6,14 +6,14 @@ internal sealed class CreateSubcategoryHandler(
     IDateTimeService dateTimeService) : ICommandHandler<CreateSubcategoryCommand, Guid>
 {
     public async Task<Result<Guid>> Handle(
-        CreateSubcategoryCommand request,
+        CreateSubcategoryCommand command,
         CancellationToken cancellationToken)
     {
         // Get category
         Category? category = await dbContext
             .Categories
             .Include(x => x.Subcategories)
-            .SingleOrDefaultAsync(x => x.Id == request.CategoryId && x.UserId == userContext.UserId, cancellationToken);
+            .SingleOrDefaultAsync(x => x.Id == command.CategoryId && x.UserId == userContext.UserId, cancellationToken);
 
         if (category is null)
         {
@@ -21,7 +21,7 @@ internal sealed class CreateSubcategoryHandler(
         }
 
         // Add subcategory
-        Result<Subcategory> result = category.AddSubcategory(request.Name, dateTimeService.UtcNow);
+        Result<Subcategory> result = category.AddSubcategory(command.Name, dateTimeService.UtcNow);
 
         if (!result.IsSuccessful)
         {

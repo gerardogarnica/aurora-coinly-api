@@ -5,7 +5,7 @@ internal sealed class GetCategoryByIdHandler(
     IUserContext userContext) : IQueryHandler<GetCategoryByIdQuery, CategoryResponse>
 {
     public async Task<Result<CategoryResponse>> Handle(
-        GetCategoryByIdQuery request,
+        GetCategoryByIdQuery query,
         CancellationToken cancellationToken)
     {
         // Get category
@@ -13,7 +13,7 @@ internal sealed class GetCategoryByIdHandler(
             .Categories
             .Include(x => x.Subcategories)
             .AsNoTracking()
-            .SingleOrDefaultAsync(x => x.Id == request.Id && x.UserId == userContext.UserId, cancellationToken);
+            .SingleOrDefaultAsync(x => x.Id == query.Id && x.UserId == userContext.UserId, cancellationToken);
 
         if (category is null)
         {

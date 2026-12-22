@@ -5,31 +5,31 @@ internal sealed class GetCategoryListHandler(
     IUserContext userContext) : IQueryHandler<GetCategoryListQuery, IReadOnlyCollection<CategorySummaryResponse>>
 {
     public async Task<Result<IReadOnlyCollection<CategorySummaryResponse>>> Handle(
-        GetCategoryListQuery request,
+        GetCategoryListQuery query,
         CancellationToken cancellationToken)
     {
         // Get categories
-        var query = dbContext
+        var categoriesQuery = dbContext
             .Categories
             .Include(x => x.Subcategories)
             .Where(x => x.UserId == userContext.UserId)
             .AsNoTracking()
             .AsQueryable();
 
-        if (!request.ShowArchived)
+        if (!query.ShowArchived)
         {
-            query = query.Where(x => !x.IsArchived);
+            categoriesQuery = categoriesQuery.Where(x => !x.IsArchived);
         }
 
-        if (request.Type is not null)
+        if (query.Type is not null)
         {
-            query = query.Where(x => x.Type == request.Type.Value);
+            categoriesQuery = categoriesQuery.Where(x => x.Type == query.Type.Value);
         }
 
-        List<Category> categories = await query.OrderBy(x => x.Name).ToListAsync(cancellationToken);
+        List<Category> categories = await categoriesQuery.OrderBy(x => x.Name).ToListAsync(cancellationToken);
 
         // Return category summaries
-        return categories.Select(x => ToResponse(x, request.ShowArchived)).ToList();
+        return categories.Select(x => ToResponse(x, query.ShowArchived)).ToList();
     }
 
     // Archived subcategories appear only when archived rows are requested. A subcategory counts

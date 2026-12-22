@@ -6,14 +6,14 @@ internal sealed class ArchiveSubcategoryHandler(
     IDateTimeService dateTimeService) : ICommandHandler<ArchiveSubcategoryCommand>
 {
     public async Task<Result> Handle(
-        ArchiveSubcategoryCommand request,
+        ArchiveSubcategoryCommand command,
         CancellationToken cancellationToken)
     {
         // Get category
         Category? category = await dbContext
             .Categories
             .Include(x => x.Subcategories)
-            .SingleOrDefaultAsync(x => x.Id == request.CategoryId && x.UserId == userContext.UserId, cancellationToken);
+            .SingleOrDefaultAsync(x => x.Id == command.CategoryId && x.UserId == userContext.UserId, cancellationToken);
 
         if (category is null)
         {
@@ -21,7 +21,7 @@ internal sealed class ArchiveSubcategoryHandler(
         }
 
         // Archive subcategory
-        var result = category.ArchiveSubcategory(request.SubcategoryId, dateTimeService.UtcNow);
+        var result = category.ArchiveSubcategory(command.SubcategoryId, dateTimeService.UtcNow);
 
         if (!result.IsSuccessful)
         {

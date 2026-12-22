@@ -6,13 +6,13 @@ internal sealed class ReactivateCategoryHandler(
     IDateTimeService dateTimeService) : ICommandHandler<ReactivateCategoryCommand>
 {
     public async Task<Result> Handle(
-        ReactivateCategoryCommand request,
+        ReactivateCategoryCommand command,
         CancellationToken cancellationToken)
     {
         // Get category
         Category? category = await dbContext
             .Categories
-            .SingleOrDefaultAsync(x => x.Id == request.Id && x.UserId == userContext.UserId, cancellationToken);
+            .SingleOrDefaultAsync(x => x.Id == command.Id && x.UserId == userContext.UserId, cancellationToken);
 
         if (category is null)
         {
