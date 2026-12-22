@@ -3200,8 +3200,8 @@ public sealed record SubcategoryExpense(
 
 Sin proyecto de tests: se verifica compilando Infrastructure (la migración, en la tarea 14, comprueba el modelo).
 
-- [ ] Ver el fallo de partida: `dotnet build src/Aurora.Coinly.Infrastructure`. Fallo esperado: `CategoryConfiguration` usa `Group`, `TransactionConfiguration` usa `Category`/`CategoryId` y `ApplicationDbContext` no implementa `ICoinlyDbContext.Subcategories`.
-- [ ] Reemplaza `CategoryConfiguration.cs`:
+- [x] Ver el fallo de partida: `dotnet build src/Aurora.Coinly.Infrastructure`. Fallo esperado: `CategoryConfiguration` usa `Group`, `TransactionConfiguration` usa `Category`/`CategoryId` y `ApplicationDbContext` no implementa `ICoinlyDbContext.Subcategories`.
+- [x] Reemplaza `CategoryConfiguration.cs`:
 
 ```csharp
 using Aurora.Coinly.Domain.Categories;
@@ -3238,7 +3238,7 @@ internal sealed class CategoryConfiguration : IEntityTypeConfiguration<Category>
 }
 ```
 
-- [ ] Crea `SubcategoryConfiguration.cs`:
+- [x] Crea `SubcategoryConfiguration.cs`:
 
 ```csharp
 using Aurora.Coinly.Domain.Categories;
@@ -3269,7 +3269,7 @@ internal sealed class SubcategoryConfiguration : IEntityTypeConfiguration<Subcat
 ```
 
   (`Restrict`: si EF llegara a tratar una subcategoría movida como huérfana, `SaveChanges` fallaría en lugar de borrarla.)
-- [ ] En `TransactionConfiguration.cs`, reemplaza la relación con `Category` por:
+- [x] En `TransactionConfiguration.cs`, reemplaza la relación con `Category` por:
 
 ```csharp
         builder
@@ -3279,9 +3279,9 @@ internal sealed class SubcategoryConfiguration : IEntityTypeConfiguration<Subcat
             .IsRequired();
 ```
 
-- [ ] En `ApplicationDbContext.cs`, añade `public DbSet<Subcategory> Subcategories { get; set; } = null!;` debajo de `public DbSet<Category> Categories { get; set; } = null!;`.
-- [ ] Verlo compilar: `dotnet build src/Aurora.Coinly.Infrastructure` (0 errores).
-- [ ] Commit: `Map subcategories and category icons in EF Core` con los cuatro ficheros y este plan.
+- [x] En `ApplicationDbContext.cs`, añade `public DbSet<Subcategory> Subcategories { get; set; } = null!;` debajo de `public DbSet<Category> Categories { get; set; } = null!;`.
+- [x] Verlo compilar: `dotnet build src/Aurora.Coinly.Infrastructure` (0 errores).
+- [x] Commit: `Map subcategories and category icons in EF Core` con los cuatro ficheros y este plan.
 
 ### Tarea 13: endpoints de categorías y subcategorías
 

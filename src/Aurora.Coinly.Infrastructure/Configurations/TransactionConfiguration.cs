@@ -32,9 +32,9 @@ internal sealed class TransactionConfiguration : IEntityTypeConfiguration<Transa
         builder.Ignore(x => x.IsRecurring);
 
         builder
-            .HasOne(x => x.Category)
+            .HasOne(x => x.Subcategory)
             .WithMany()
-            .HasForeignKey(x => x.CategoryId)
+            .HasForeignKey(x => x.SubcategoryId)
             .IsRequired();
 
         builder
