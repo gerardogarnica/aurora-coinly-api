@@ -3839,9 +3839,9 @@ Authorization: Bearer {{token}}
 - Crear: `src/Aurora.Coinly.Infrastructure/Database/Migrations/<timestamp>_RedesignCategories.cs`, `<timestamp>_RedesignCategories.Designer.cs`
 - Modificar: `src/Aurora.Coinly.Infrastructure/Database/Migrations/ApplicationDbContextModelSnapshot.cs`
 
-- [ ] Generar la migración: `dotnet ef migrations add RedesignCategories --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api --output-dir Database/Migrations`.
-- [ ] Antes de reemplazarlo, anota del `Up` generado los nombres de la PK, las FK y los índices (`pk_subcategories`, `fk_subcategories_categories_category_id`, `ix_subcategories_category_id`, `fk_transactions_subcategories_subcategory_id`, `ix_transactions_subcategory_id`, `ix_categories_user_id`). Si alguno difiere del código de abajo, usa el del scaffold: el snapshot manda.
-- [ ] Reemplaza el cuerpo de la clase `RedesignCategories` (deja el `using`, el namespace y los atributos tal como los generó EF) por:
+- [x] Generar la migración: `dotnet ef migrations add RedesignCategories --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api --output-dir Database/Migrations`.
+- [x] Antes de reemplazarlo, anota del `Up` generado los nombres de la PK, las FK y los índices (`pk_subcategories`, `fk_subcategories_categories_category_id`, `ix_subcategories_category_id`, `fk_transactions_subcategories_subcategory_id`, `ix_transactions_subcategory_id`, `ix_categories_user_id`). Si alguno difiere del código de abajo, usa el del scaffold: el snapshot manda.
+- [x] Reemplaza el cuerpo de la clase `RedesignCategories` (deja el `using`, el namespace y los atributos tal como los generó EF) por:
 
 ```csharp
     /// <inheritdoc />
@@ -4094,8 +4094,8 @@ Authorization: Bearer {{token}}
     }
 ```
 
-- [ ] Verlo coherente: `dotnet build "Aurora Coinly.slnx"` (0 errores) y `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` (sin cambios pendientes).
-- [ ] Verificación manual sobre datos existentes:
+- [x] Verlo coherente: `dotnet build "Aurora Coinly.slnx"` (0 errores) y `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` (sin cambios pendientes).
+- [x] Verificación manual sobre datos existentes:
   1. Restaura una copia de la base de staging en el PostgreSQL de `docker compose up -d` (o, si no hay copia, aplica `dotnet ef database update ReworkUsersAggregate ...` y crea a mano dos categorías con transacciones en el esquema viejo).
   2. `dotnet ef database update --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api`.
   3. Comprueba en `coinly`:
@@ -4111,7 +4111,9 @@ GROUP BY c.name, s.name;                                                        
 ```
 
   4. Baja con `dotnet ef database update ReworkUsersAggregate ...`, comprueba que `coinly.transactions.category_id` está relleno y no existe `coinly.subcategories`, y vuelve a subir.
-- [ ] Commit: `Add RedesignCategories migration` con los dos ficheros de la migración, `ApplicationDbContextModelSnapshot.cs` y este plan.
+> Desviación: la verificación manual se hizo en un PostgreSQL desechable (`docker run --rm postgres:latest`, puerto 55432, sin volumen) con datos sembrados a mano en el esquema viejo (dos categorías, una eliminada, y tres transacciones), no sobre una copia de staging. `Up`: 0 transacciones sin subcategoría, una "General" por categoría, la eliminada quedó archivada con su fecha, `icon` = `tag` sin default. `Down`: `subcategories` desaparece, todas las transacciones recuperan su `category_id` y vuelve la FK `fk_transactions_categories_category_id`. Volver a subir funciona. Antes de desplegar, conviene repetirla sobre una copia de staging.
+
+- [x] Commit: `Add RedesignCategories migration` con los dos ficheros de la migración, `ApplicationDbContextModelSnapshot.cs` y este plan.
 
 ### Tarea 15: documentar el rediseño en las rules
 

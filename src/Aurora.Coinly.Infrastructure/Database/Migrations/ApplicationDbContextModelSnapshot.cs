@@ -26,7 +26,6 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
             modelBuilder.Entity("Aurora.Coinly.Domain.Budgets.Budget", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -68,7 +67,6 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
             modelBuilder.Entity("Aurora.Coinly.Domain.Budgets.BudgetPeriod", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -96,7 +94,6 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
             modelBuilder.Entity("Aurora.Coinly.Domain.Budgets.BudgetTransaction", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -130,31 +127,20 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
             modelBuilder.Entity("Aurora.Coinly.Domain.Categories.Category", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<DateTime?>("ArchivedOnUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("archived_on_utc");
 
                     b.Property<DateTime>("CreatedOnUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_on_utc");
 
-                    b.Property<DateTime?>("DeletedOnUtc")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("deleted_on_utc");
-
-                    b.Property<string>("Group")
-                        .IsRequired()
-                        .HasMaxLength(40)
-                        .HasColumnType("character varying(40)")
-                        .HasColumnName("group");
-
-                    b.Property<bool>("IsDeleted")
+                    b.Property<bool>("IsArchived")
                         .HasColumnType("boolean")
-                        .HasColumnName("is_deleted");
-
-                    b.Property<int>("MaxDaysToReverse")
-                        .HasColumnType("integer")
-                        .HasColumnName("max_days_to_reverse");
+                        .HasColumnName("is_archived");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -184,13 +170,56 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                     b.HasKey("Id")
                         .HasName("pk_categories");
 
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_categories_user_id");
+
                     b.ToTable("categories", "coinly");
+                });
+
+            modelBuilder.Entity("Aurora.Coinly.Domain.Categories.Subcategory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("ArchivedOnUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("archived_on_utc");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("category_id");
+
+                    b.Property<DateTime>("CreatedOnUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_on_utc");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_archived");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTime?>("UpdatedOnUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_on_utc");
+
+                    b.HasKey("Id")
+                        .HasName("pk_subcategories");
+
+                    b.HasIndex("CategoryId")
+                        .HasDatabaseName("ix_subcategories_category_id");
+
+                    b.ToTable("subcategories", "coinly");
                 });
 
             modelBuilder.Entity("Aurora.Coinly.Domain.Methods.PaymentMethod", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -265,7 +294,6 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
             modelBuilder.Entity("Aurora.Coinly.Domain.Summary.MonthlySummary", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -308,13 +336,8 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
             modelBuilder.Entity("Aurora.Coinly.Domain.Transactions.Transaction", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
-
-                    b.Property<Guid>("CategoryId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("category_id");
 
                     b.Property<DateTime>("CreatedOnUtc")
                         .HasColumnType("timestamp with time zone")
@@ -361,6 +384,10 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                         .HasColumnType("character varying(40)")
                         .HasColumnName("status");
 
+                    b.Property<Guid>("SubcategoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("subcategory_id");
+
                     b.Property<DateOnly>("TransactionDate")
                         .HasColumnType("date")
                         .HasColumnName("transaction_date");
@@ -376,11 +403,11 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                     b.HasKey("Id")
                         .HasName("pk_transactions");
 
-                    b.HasIndex("CategoryId")
-                        .HasDatabaseName("ix_transactions_category_id");
-
                     b.HasIndex("PaymentMethodId")
                         .HasDatabaseName("ix_transactions_payment_method_id");
+
+                    b.HasIndex("SubcategoryId")
+                        .HasDatabaseName("ix_transactions_subcategory_id");
 
                     b.HasIndex("WalletId")
                         .HasDatabaseName("ix_transactions_wallet_id");
@@ -391,7 +418,6 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
             modelBuilder.Entity("Aurora.Coinly.Domain.Users.User", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -434,7 +460,6 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
             modelBuilder.Entity("Aurora.Coinly.Domain.Users.UserToken", b =>
                 {
                     b.Property<Guid>("UserTokenId")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("user_token_id");
 
@@ -496,7 +521,6 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
             modelBuilder.Entity("Aurora.Coinly.Domain.Wallets.Wallet", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -558,7 +582,6 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
             modelBuilder.Entity("Aurora.Coinly.Domain.Wallets.WalletHistory", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -602,7 +625,6 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
             modelBuilder.Entity("Aurora.Coinly.Infrastructure.Outbox.OutboxMessage", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("outbox_id");
 
@@ -778,8 +800,44 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                                 .HasConstraintName("fk_categories_categories_id");
                         });
 
+                    b.OwnsOne("Aurora.Coinly.Domain.Categories.Icon", "Icon", b1 =>
+                        {
+                            b1.Property<Guid>("CategoryId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasMaxLength(50)
+                                .HasColumnType("character varying(50)")
+                                .HasColumnName("icon");
+
+                            b1.HasKey("CategoryId");
+
+                            b1.ToTable("categories", "coinly");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CategoryId")
+                                .HasConstraintName("fk_categories_categories_id");
+                        });
+
                     b.Navigation("Color")
                         .IsRequired();
+
+                    b.Navigation("Icon")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Aurora.Coinly.Domain.Categories.Subcategory", b =>
+                {
+                    b.HasOne("Aurora.Coinly.Domain.Categories.Category", "Category")
+                        .WithMany("Subcategories")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_subcategories_categories_category_id");
+
+                    b.Navigation("Category");
                 });
 
             modelBuilder.Entity("Aurora.Coinly.Domain.Methods.PaymentMethod", b =>
@@ -796,17 +854,17 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
 
             modelBuilder.Entity("Aurora.Coinly.Domain.Transactions.Transaction", b =>
                 {
-                    b.HasOne("Aurora.Coinly.Domain.Categories.Category", "Category")
-                        .WithMany()
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_transactions_categories_category_id");
-
                     b.HasOne("Aurora.Coinly.Domain.Methods.PaymentMethod", "PaymentMethod")
                         .WithMany()
                         .HasForeignKey("PaymentMethodId")
                         .HasConstraintName("fk_transactions_payment_methods_payment_method_id");
+
+                    b.HasOne("Aurora.Coinly.Domain.Categories.Subcategory", "Subcategory")
+                        .WithMany()
+                        .HasForeignKey("SubcategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_transactions_subcategories_subcategory_id");
 
                     b.HasOne("Aurora.Coinly.Domain.Wallets.Wallet", "Wallet")
                         .WithMany()
@@ -841,9 +899,9 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                     b.Navigation("Amount")
                         .IsRequired();
 
-                    b.Navigation("Category");
-
                     b.Navigation("PaymentMethod");
+
+                    b.Navigation("Subcategory");
 
                     b.Navigation("Wallet");
                 });
@@ -1123,6 +1181,11 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
             modelBuilder.Entity("Aurora.Coinly.Domain.Budgets.BudgetPeriod", b =>
                 {
                     b.Navigation("Transactions");
+                });
+
+            modelBuilder.Entity("Aurora.Coinly.Domain.Categories.Category", b =>
+                {
+                    b.Navigation("Subcategories");
                 });
 
             modelBuilder.Entity("Aurora.Coinly.Domain.Users.User", b =>
