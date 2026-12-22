@@ -11,13 +11,14 @@ internal sealed class GetCategoryListHandler(
         // Get categories
         var query = dbContext
             .Categories
+            .Include(x => x.Subcategories)
             .Where(x => x.UserId == userContext.UserId)
             .AsNoTracking()
             .AsQueryable();
 
-        if (!request.ShowDeleted)
+        if (!request.ShowArchived)
         {
-            query = query.Where(x => !x.IsDeleted);
+            query = query.Where(x => !x.IsArchived);
         }
 
         List<Category> categories = await query.OrderBy(x => x.Name).ToListAsync(cancellationToken);

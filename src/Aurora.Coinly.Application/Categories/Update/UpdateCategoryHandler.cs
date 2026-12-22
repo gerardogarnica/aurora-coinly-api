@@ -1,4 +1,4 @@
-﻿namespace Aurora.Coinly.Application.Categories.Update;
+namespace Aurora.Coinly.Application.Categories.Update;
 
 internal sealed class UpdateCategoryHandler(
     ICoinlyDbContext dbContext,
@@ -19,6 +19,12 @@ internal sealed class UpdateCategoryHandler(
             return Result.Fail(CategoryErrors.NotFound);
         }
 
+        Result<Icon> icon = Icon.Create(request.Icon);
+        if (!icon.IsSuccessful)
+        {
+            return Result.Fail(icon.Error);
+        }
+
         Result<Color> color = Color.Create(request.Color);
         if (!color.IsSuccessful)
         {
@@ -28,9 +34,8 @@ internal sealed class UpdateCategoryHandler(
         // Update category
         var result = category.Update(
             request.Name,
-            request.MaxDaysToReverse,
+            icon.Value,
             color.Value,
-            request.Group,
             request.Notes,
             dateTimeService.UtcNow);
 

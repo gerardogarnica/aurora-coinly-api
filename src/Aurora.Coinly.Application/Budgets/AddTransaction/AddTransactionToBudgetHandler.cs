@@ -10,6 +10,7 @@ internal sealed class AddTransactionToBudgetHandler(
         // Get transaction
         Transaction? transaction = await dbContext
             .Transactions
+            .Include(x => x.Subcategory)
             .SingleOrDefaultAsync(x => x.Id == request.TransactionId, cancellationToken);
 
         if (transaction is null)
@@ -29,7 +30,7 @@ internal sealed class AddTransactionToBudgetHandler(
             .Include(x => x.Periods)
             .ThenInclude(x => x.Transactions)
             .AsSplitQuery()
-            .SingleOrDefaultAsync(x => x.UserId == transaction.UserId && x.CategoryId == transaction.CategoryId && x.Year == transaction.PaymentDate!.Value.Year, cancellationToken);
+            .SingleOrDefaultAsync(x => x.UserId == transaction.UserId && x.CategoryId == transaction.Subcategory.CategoryId && x.Year == transaction.PaymentDate!.Value.Year, cancellationToken);
 
         if (budget is null)
         {

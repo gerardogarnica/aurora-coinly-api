@@ -9,17 +9,18 @@ internal sealed class CreateExpenseTransactionHandler(
         CreateExpenseTransactionCommand request,
         CancellationToken cancellationToken)
     {
-        // Get category
-        Category? category = await dbContext
-            .Categories
-            .SingleOrDefaultAsync(x => x.Id == request.CategoryId && x.UserId == userContext.UserId, cancellationToken);
+        // Get subcategory
+        Subcategory? subcategory = await dbContext
+            .Subcategories
+            .Include(x => x.Category)
+            .SingleOrDefaultAsync(x => x.Id == request.SubcategoryId && x.Category.UserId == userContext.UserId, cancellationToken);
 
-        if (category is null)
+        if (subcategory is null)
         {
-            return Result.Fail<Guid>(CategoryErrors.NotFound);
+            return Result.Fail<Guid>(CategoryErrors.SubcategoryNotFound);
         }
 
-        if (category.Type is not TransactionType.Expense)
+        if (subcategory.Type is not TransactionType.Expense)
         {
             return Result.Fail<Guid>(CategoryErrors.InvalidType);
         }
@@ -43,7 +44,7 @@ internal sealed class CreateExpenseTransactionHandler(
         var result = Transaction.Create(
             userContext.UserId,
             request.Description,
-            category,
+            subcategory,
             request.TransactionDate,
             GetMaxPaymentDate(method, request.TransactionDate),
             new Money(request.Amount, Currency.FromCode(request.CurrencyCode)),

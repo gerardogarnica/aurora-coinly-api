@@ -4,7 +4,7 @@ internal sealed class CreateIncomeTransactionValidator : AbstractValidator<Creat
 {
     public CreateIncomeTransactionValidator(IDateTimeService dateTimeService)
     {
-        RuleFor(x => x.CategoryId).NotEmpty();
+        RuleFor(x => x.SubcategoryId).NotEmpty();
 
         RuleFor(x => x.Description)
             .NotEmpty()

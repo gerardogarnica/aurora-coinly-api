@@ -1,4 +1,4 @@
-﻿using Aurora.Coinly.Application.Abstractions.Validations;
+using Aurora.Coinly.Application.Abstractions.Validations;
 
 namespace Aurora.Coinly.Application.Categories.Update;
 
@@ -11,9 +11,7 @@ internal sealed class UpdateCategoryValidator : AbstractValidator<UpdateCategory
             .MinimumLength(3)
             .MaximumLength(Category.MaxNameLength);
 
-        RuleFor(x => x.MaxDaysToReverse)
-            .NotEmpty()
-            .InclusiveBetween(0, 15);
+        RuleFor(x => x.Icon).MustBeValidIcon();
 
         RuleFor(x => x.Color).MustBeValidColor();
 

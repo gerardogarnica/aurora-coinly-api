@@ -12,7 +12,8 @@ internal sealed class UndoTransactionPaymentHandler(
         // Get transaction
         Transaction? transaction = await dbContext
             .Transactions
-            .Include(x => x.Category)
+            .Include(x => x.Subcategory)
+            .ThenInclude(x => x.Category)
             .Include(x => x.PaymentMethod)
             .Include(x => x.Wallet)
             .AsSplitQuery()

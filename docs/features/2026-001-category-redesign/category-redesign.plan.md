@@ -1472,9 +1472,9 @@ Cambio mecánico para que Application compile con el modelo nuevo. Sin comportam
 - Borrar: `src/Aurora.Coinly.Application/Categories/Delete/DeleteCategoryCommand.cs`, `src/Aurora.Coinly.Application/Categories/Delete/DeleteCategoryHandler.cs`
 - Test: los existentes de `test/Aurora.Coinly.Application.UnitTests`
 
-- [ ] Ver el fallo de partida: `dotnet build test/Aurora.Coinly.Application.UnitTests`. Fallo esperado: errores de compilación en Application por `CategoryGroup`, `MaxDaysToReverse`, `IsDeleted`, `Delete`, `Transaction.CategoryId`/`Category` y la firma de `Category.Create`/`Transaction.Remove`.
-- [ ] `ICoinlyDbContext.cs`: añade `DbSet<Subcategory> Subcategories { get; }` debajo de `DbSet<Category> Categories { get; }`.
-- [ ] Crea `Abstractions/Validations/IconRuleExtensions.cs`:
+- [x] Ver el fallo de partida: `dotnet build test/Aurora.Coinly.Application.UnitTests`. Fallo esperado: errores de compilación en Application por `CategoryGroup`, `MaxDaysToReverse`, `IsDeleted`, `Delete`, `Transaction.CategoryId`/`Category` y la firma de `Category.Create`/`Transaction.Remove`.
+- [x] `ICoinlyDbContext.cs`: añade `DbSet<Subcategory> Subcategories { get; }` debajo de `DbSet<Category> Categories { get; }`.
+- [x] Crea `Abstractions/Validations/IconRuleExtensions.cs`:
 
 ```csharp
 namespace Aurora.Coinly.Application.Abstractions.Validations;
@@ -1489,7 +1489,7 @@ internal static class IconRuleExtensions
 }
 ```
 
-- [ ] Reemplaza `Categories/CategoryModel.cs`:
+- [x] Reemplaza `Categories/CategoryModel.cs`:
 
 ```csharp
 namespace Aurora.Coinly.Application.Categories;
@@ -1526,7 +1526,7 @@ internal static class CategoryModelExtensions
 }
 ```
 
-- [ ] Reemplaza `Categories/Create/CreateCategoryCommand.cs`:
+- [x] Reemplaza `Categories/Create/CreateCategoryCommand.cs`:
 
 ```csharp
 namespace Aurora.Coinly.Application.Categories.Create;
@@ -1628,7 +1628,7 @@ internal sealed class CreateCategoryValidator : AbstractValidator<CreateCategory
 }
 ```
 
-- [ ] Reemplaza `Categories/Update/UpdateCategoryCommand.cs`:
+- [x] Reemplaza `Categories/Update/UpdateCategoryCommand.cs`:
 
 ```csharp
 namespace Aurora.Coinly.Application.Categories.Update;
@@ -1720,8 +1720,8 @@ internal sealed class UpdateCategoryValidator : AbstractValidator<UpdateCategory
 }
 ```
 
-- [ ] Borra `Categories/Delete/DeleteCategoryCommand.cs` y `Categories/Delete/DeleteCategoryHandler.cs`.
-- [ ] Reemplaza `Categories/GetList/GetCategoryListQuery.cs`:
+- [x] Borra `Categories/Delete/DeleteCategoryCommand.cs` y `Categories/Delete/DeleteCategoryHandler.cs`.
+- [x] Reemplaza `Categories/GetList/GetCategoryListQuery.cs`:
 
 ```csharp
 namespace Aurora.Coinly.Application.Categories.GetList;
@@ -1746,8 +1746,8 @@ public sealed record GetCategoryListQuery(bool ShowArchived) : IQuery<IReadOnlyC
         }
 ```
 
-- [ ] En `Categories/GetById/GetCategoryByIdHandler.cs`, reemplaza `.Categories` por `.Categories` seguido de `.Include(x => x.Subcategories)` (la consulta queda `dbContext.Categories.Include(x => x.Subcategories).SingleOrDefaultAsync(...)`).
-- [ ] Transacciones, alta de gastos. En `Transactions/CreateExpense/CreateExpenseTransactionCommand.cs`, reemplaza `Guid CategoryId,` por `Guid SubcategoryId,`. En `CreateExpenseTransactionValidator.cs`, reemplaza `RuleFor(x => x.CategoryId).NotEmpty();` por `RuleFor(x => x.SubcategoryId).NotEmpty();`. En `CreateExpenseTransactionHandler.cs`, reemplaza el bloque `// Get category` (desde `Category? category = ...` hasta el `if (category.Type is not TransactionType.Expense) { ... }` incluido) por:
+- [x] En `Categories/GetById/GetCategoryByIdHandler.cs`, reemplaza `.Categories` por `.Categories` seguido de `.Include(x => x.Subcategories)` (la consulta queda `dbContext.Categories.Include(x => x.Subcategories).SingleOrDefaultAsync(...)`).
+- [x] Transacciones, alta de gastos. En `Transactions/CreateExpense/CreateExpenseTransactionCommand.cs`, reemplaza `Guid CategoryId,` por `Guid SubcategoryId,`. En `CreateExpenseTransactionValidator.cs`, reemplaza `RuleFor(x => x.CategoryId).NotEmpty();` por `RuleFor(x => x.SubcategoryId).NotEmpty();`. En `CreateExpenseTransactionHandler.cs`, reemplaza el bloque `// Get category` (desde `Category? category = ...` hasta el `if (category.Type is not TransactionType.Expense) { ... }` incluido) por:
 
 ```csharp
         // Get subcategory
@@ -1768,7 +1768,7 @@ public sealed record GetCategoryListQuery(bool ShowArchived) : IQuery<IReadOnlyC
 ```
 
   y en la llamada a `Transaction.Create`, reemplaza el argumento `category,` por `subcategory,`.
-- [ ] Transacciones, alta de ingresos: los mismos cambios en `Transactions/CreateIncome/CreateIncomeTransactionCommand.cs`, `CreateIncomeTransactionValidator.cs` y `CreateIncomeTransactionHandler.cs`, con `TransactionType.Income` en la comprobación de tipo:
+- [x] Transacciones, alta de ingresos: los mismos cambios en `Transactions/CreateIncome/CreateIncomeTransactionCommand.cs`, `CreateIncomeTransactionValidator.cs` y `CreateIncomeTransactionHandler.cs`, con `TransactionType.Income` en la comprobación de tipo:
 
 ```csharp
         // Get subcategory
@@ -1788,7 +1788,7 @@ public sealed record GetCategoryListQuery(bool ShowArchived) : IQuery<IReadOnlyC
         }
 ```
 
-- [ ] En `Transactions/TransactionModel.cs`, reemplaza el record `TransactionCategoryModel` por:
+- [x] En `Transactions/TransactionModel.cs`, reemplaza el record `TransactionCategoryModel` por:
 
 ```csharp
 public sealed record TransactionCategoryModel(
@@ -1802,7 +1802,7 @@ public sealed record TransactionCategoryModel(
     string Color);
 ```
 
-- [ ] En `Transactions/GetById/GetTransactionByIdHandler.cs` y en `Transactions/GetList/GetTransactionListHandler.cs`:
+- [x] En `Transactions/GetById/GetTransactionByIdHandler.cs` y en `Transactions/GetList/GetTransactionListHandler.cs`:
   - borra la línea `.Include(x => x.Category)` (la proyección no la necesita);
   - en el `new TransactionModel(...)`, reemplaza el argumento `x.Type,` por `x.Subcategory.Category.Type,`;
   - reemplaza el `new TransactionCategoryModel(...)` por:
@@ -1818,7 +1818,7 @@ public sealed record TransactionCategoryModel(
                     x.Subcategory.Category.Color.Value),
 ```
 
-- [ ] Reemplaza `Transactions/GetList/GetTransactionListQuery.cs`:
+- [x] Reemplaza `Transactions/GetList/GetTransactionListQuery.cs`:
 
 ```csharp
 namespace Aurora.Coinly.Application.Transactions.GetList;
@@ -1847,32 +1847,32 @@ public sealed record GetTransactionListQuery(
         }
 ```
 
-- [ ] En `Transactions/Process/ProcessTransactionPaymentHandler.cs` y `Transactions/UndoPayment/UndoTransactionPaymentHandler.cs`, reemplaza `.Include(x => x.Category)` por:
+- [x] En `Transactions/Process/ProcessTransactionPaymentHandler.cs` y `Transactions/UndoPayment/UndoTransactionPaymentHandler.cs`, reemplaza `.Include(x => x.Category)` por:
 
 ```csharp
                 .Include(x => x.Subcategory)
                 .ThenInclude(x => x.Category)
 ```
 
-- [ ] En `Transactions/Remove/RemoveTransactionHandler.cs`, borra la línea `.Include(x => x.Category)` y reemplaza `transaction.Remove(dateTimeService.UtcNow, dateTimeService.Today)` por `transaction.Remove(dateTimeService.UtcNow)`.
-- [ ] En `Budgets/AddTransaction/AddTransactionToBudgetHandler.cs` y `Budgets/RemoveTransaction/RemoveTransactionFromBudgetHandler.cs`:
+- [x] En `Transactions/Remove/RemoveTransactionHandler.cs`, borra la línea `.Include(x => x.Category)` y reemplaza `transaction.Remove(dateTimeService.UtcNow, dateTimeService.Today)` por `transaction.Remove(dateTimeService.UtcNow)`.
+- [x] En `Budgets/AddTransaction/AddTransactionToBudgetHandler.cs` y `Budgets/RemoveTransaction/RemoveTransactionFromBudgetHandler.cs`:
   - en la carga de la transacción, añade `.Include(x => x.Subcategory)` entre `.Transactions` y `.SingleOrDefaultAsync(...)`;
   - en la búsqueda del presupuesto, reemplaza `x.CategoryId == transaction.CategoryId` por `x.CategoryId == transaction.Subcategory.CategoryId`.
-- [ ] En `Budgets/GetById/GetBudgetByIdHandler.cs` y `Budgets/GetList/GetBudgetListHandler.cs`, reemplaza `.Include(x => x.Category)` por:
+- [x] En `Budgets/GetById/GetBudgetByIdHandler.cs` y `Budgets/GetList/GetBudgetListHandler.cs`, reemplaza `.Include(x => x.Category)` por:
 
 ```csharp
             .Include(x => x.Category)
             .ThenInclude(x => x.Subcategories)
 ```
 
-- [ ] En `Summary/AddTransaction/AddSummaryTransactionHandler.cs`, reemplaza `.Include(x => x.Category)` por:
+- [x] En `Summary/AddTransaction/AddSummaryTransactionHandler.cs`, reemplaza `.Include(x => x.Category)` por:
 
 ```csharp
             .Include(x => x.Subcategory)
             .ThenInclude(x => x.Category)
 ```
 
-- [ ] En `Dashboard/DashboardSummaryModel.cs`:
+- [x] En `Dashboard/DashboardSummaryModel.cs`:
   - borra el parámetro `List<CategoryGroupExpense> ExpensesByGroup,` de `DashboardSummaryModel` y el record `CategoryGroupExpense` entero;
   - reemplaza el record `DashboardTransactionCategoryModel` por:
 
@@ -1888,7 +1888,7 @@ public sealed record DashboardTransactionCategoryModel(
     string Color);
 ```
 
-- [ ] En `Dashboard/GetSummary/GetDashboardSummaryHandler.cs`:
+- [x] En `Dashboard/GetSummary/GetDashboardSummaryHandler.cs`:
   - borra las líneas `// Get expenses by group for the current month` y `var groupExpensesTask = GetExpensesByGroup(...);`, la línea `groupExpensesTask,` de `Task.WhenAll` y la línea `await groupExpensesTask,` del constructor de `DashboardSummaryModel`;
   - borra el método `GetExpensesByGroup` entero;
   - en `GetExpensesByCategory`, reemplaza `.Include(x => x.Category)` por `.Include(x => x.Subcategory).ThenInclude(x => x.Category)`, `x.Category.Type == TransactionType.Expense` por `x.Subcategory.Category.Type == TransactionType.Expense` y `.GroupBy(x => x.Category.Name)` por `.GroupBy(x => x.Subcategory.Category.Name)`;
@@ -1905,8 +1905,10 @@ public sealed record DashboardTransactionCategoryModel(
                     x.Subcategory.Category.Color.Value)))
 ```
 
-- [ ] Verlo compilar y pasar: `dotnet build test/Aurora.Coinly.Application.UnitTests` (0 errores) y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build` (sale con 0). Comprueba que no queda nada del modelo viejo: `grep -rnE "CategoryGroup|MaxDaysToReverse|IsUnavailableToReverse|x\.Category\.Type|transaction\.CategoryId" src/Aurora.Coinly.Application` no devuelve nada.
-- [ ] Commit: `Adapt Application to the category and subcategory model` con cada fichero modificado y creado de la lista, `git rm` de los dos ficheros de `Categories/Delete/` y este plan.
+> Desviación: `CreateCategoryValidator` y `UpdateCategoryValidator` conservan `using Aurora.Coinly.Application.Abstractions.Validations;`, que el código del plan omitía y que hace falta para `MustBeValidIcon`/`MustBeValidColor`.
+
+- [x] Verlo compilar y pasar: `dotnet build test/Aurora.Coinly.Application.UnitTests` (0 errores) y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build` (sale con 0). Comprueba que no queda nada del modelo viejo: `grep -rnE "CategoryGroup|MaxDaysToReverse|IsUnavailableToReverse|x\.Category\.Type|transaction\.CategoryId" src/Aurora.Coinly.Application` no devuelve nada.
+- [x] Commit: `Adapt Application to the category and subcategory model` con cada fichero modificado y creado de la lista, `git rm` de los dos ficheros de `Categories/Delete/` y este plan.
 
 ### Tarea 6: nombres de categoría únicos por tipo
 

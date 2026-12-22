@@ -25,12 +25,13 @@ public sealed record TransactionModel(
 
 public sealed record TransactionCategoryModel(
     Guid CategoryId,
-    string Name,
+    string CategoryName,
+    Guid SubcategoryId,
+    string SubcategoryName,
     [property: JsonConverter(typeof(JsonStringEnumConverter))]
     TransactionType Type,
-    string Color,
-    [property: JsonConverter(typeof(JsonStringEnumConverter))]
-    CategoryGroup Group);
+    string Icon,
+    string Color);
 
 public sealed record TransactionPaymentMethodModel(
     Guid PaymentMethodId,

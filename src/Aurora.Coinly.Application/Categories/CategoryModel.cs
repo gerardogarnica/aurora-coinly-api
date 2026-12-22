@@ -1,16 +1,20 @@
-﻿namespace Aurora.Coinly.Application.Categories;
+namespace Aurora.Coinly.Application.Categories;
 
 public sealed record CategoryModel(
     Guid CategoryId,
     string Name,
     [property: JsonConverter(typeof(JsonStringEnumConverter))]
     TransactionType Type,
-    int MaxDaysToReverse,
+    string Icon,
     string Color,
-    [property: JsonConverter(typeof(JsonStringEnumConverter))]
-    CategoryGroup Group,
-    bool IsDeleted,
-    string? Notes);
+    string? Notes,
+    bool IsArchived,
+    IReadOnlyCollection<SubcategoryModel> Subcategories);
+
+public sealed record SubcategoryModel(
+    Guid SubcategoryId,
+    string Name,
+    bool IsArchived);
 
 internal static class CategoryModelExtensions
 {
@@ -18,9 +22,11 @@ internal static class CategoryModelExtensions
         category.Id,
         category.Name,
         category.Type,
-        category.MaxDaysToReverse,
+        category.Icon,
         category.Color,
-        category.Group,
-        category.IsDeleted,
-        category.Notes);
+        category.Notes,
+        category.IsArchived,
+        [.. category.Subcategories
+            .OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(x => new SubcategoryModel(x.Id, x.Name, x.IsArchived || category.IsArchived))]);
 }

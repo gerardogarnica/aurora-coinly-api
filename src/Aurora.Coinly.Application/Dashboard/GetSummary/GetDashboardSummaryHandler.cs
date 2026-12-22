@@ -31,9 +31,6 @@ internal sealed class GetDashboardSummaryHandler(
         // Get expenses by category for the current month
         var categoryExpensesTask = GetExpensesByCategory(currentDate.Year, currentDate.Month, cancellationToken);
 
-        // Get expenses by group for the current month
-        var groupExpensesTask = GetExpensesByGroup(currentDate.Year, currentDate.Month, cancellationToken);
-
         // Get recent transactions
         var recentTransactionsTask = GetRecentTransactions(cancellationToken);
 
@@ -50,7 +47,6 @@ internal sealed class GetDashboardSummaryHandler(
             totalBalanceTask,
             monthlyTrendsTask,
             categoryExpensesTask,
-            groupExpensesTask,
             recentTransactionsTask,
             upcomingPaymentsTask,
             walletsTask);
@@ -68,7 +64,6 @@ internal sealed class GetDashboardSummaryHandler(
             GetSummaryCard(currentPeriod.Savings, previousPeriod.Savings),
             await monthlyTrendsTask,
             await categoryExpensesTask,
-            await groupExpensesTask,
             await recentTransactionsTask,
             await upcomingPaymentsTask,
             await walletsTask);
@@ -159,16 +154,17 @@ internal sealed class GetDashboardSummaryHandler(
 
         List<Transaction> transactions = await dbContext
             .Transactions
-            .Include(x => x.Category)
+            .Include(x => x.Subcategory)
+            .ThenInclude(x => x.Category)
             .Where(x =>
-                x.Category.Type == TransactionType.Expense &&
+                x.Subcategory.Category.Type == TransactionType.Expense &&
                 x.UserId == userContext.UserId &&
                 x.TransactionDate.Year == year &&
                 x.TransactionDate.Month == month)
             .ToListAsync(cancellationToken);
 
         List<CategoryExpense> categories = [.. transactions
-            .GroupBy(x => x.Category.Name)
+            .GroupBy(x => x.Subcategory.Category.Name)
             .Select(g => new CategoryExpense(g.Key, g.Sum(x => x.Amount.Amount)))
             .OrderByDescending(x => x.Amount)];
 
@@ -184,44 +180,12 @@ internal sealed class GetDashboardSummaryHandler(
         return topCategories;
     }
 
-    private async Task<List<CategoryGroupExpense>> GetExpensesByGroup(int year, int month, CancellationToken cancellationToken)
-    {
-        await using var dbContext = await dbContextFactory.CreateDbContextAsync(cancellationToken);
-
-        List<Transaction> transactions = await dbContext
-            .Transactions
-            .Include(x => x.Category)
-            .Where(x =>
-                x.Category.Type == TransactionType.Expense &&
-                x.UserId == userContext.UserId &&
-                x.TransactionDate.Year == year &&
-                x.TransactionDate.Month == month)
-            .ToListAsync(cancellationToken);
-
-        List<CategoryGroupExpense> groups = [.. transactions
-            .GroupBy(x => x.Category.Group)
-            .Select(g => new CategoryGroupExpense(g.Key.ToString(), g.Sum(x => x.Amount.Amount)))
-            .OrderByDescending(x => x.Amount)];
-
-        if (groups.Count <= MaxNumberOfCategories)
-        {
-            return groups;
-        }
-
-        List<CategoryGroupExpense> topGroups = [.. groups.Take(MaxNumberOfCategories - 1)];
-        decimal othersAmount = groups.Skip(MaxNumberOfCategories - 1).Sum(x => x.Amount);
-        topGroups.Add(new CategoryGroupExpense("Others", othersAmount));
-
-        return topGroups;
-    }
-
     private async Task<List<DashboardTransactionModel>> GetRecentTransactions(CancellationToken cancellationToken)
     {
         await using var dbContext = await dbContextFactory.CreateDbContextAsync(cancellationToken);
 
         return await dbContext
             .Transactions
-            .Include(x => x.Category)
             .AsNoTracking()
             .Where(x => x.UserId == userContext.UserId)
             .OrderByDescending(x => x.TransactionDate)
@@ -235,14 +199,16 @@ internal sealed class GetDashboardSummaryHandler(
                 x.PaymentMethod == null ? string.Empty : x.PaymentMethod.Name,
                 x.Amount.Currency.Code,
                 x.Amount.Amount,
-                x.Type,
+                x.Subcategory.Category.Type,
                 x.Status,
                 new DashboardTransactionCategoryModel(
-                    x.Category.Id,
-                    x.Category.Name,
-                    x.Category.Type,
-                    x.Category.Color.Value,
-                    x.Category.Group)))
+                    x.Subcategory.Category.Id,
+                    x.Subcategory.Category.Name,
+                    x.Subcategory.Id,
+                    x.Subcategory.Name,
+                    x.Subcategory.Category.Type,
+                    x.Subcategory.Category.Icon.Value,
+                    x.Subcategory.Category.Color.Value)))
             .ToListAsync(cancellationToken);
     }
 
@@ -252,7 +218,6 @@ internal sealed class GetDashboardSummaryHandler(
 
         return await dbContext
             .Transactions
-            .Include(x => x.Category)
             .AsNoTracking()
             .Where(x => x.UserId == userContext.UserId && x.Status == TransactionStatus.Pending)
             .OrderBy(x => x.MaxPaymentDate)
@@ -266,14 +231,16 @@ internal sealed class GetDashboardSummaryHandler(
                 x.PaymentMethod == null ? string.Empty : x.PaymentMethod.Name,
                 x.Amount.Currency.Code,
                 x.Amount.Amount,
-                x.Type,
+                x.Subcategory.Category.Type,
                 x.Status,
                 new DashboardTransactionCategoryModel(
-                    x.Category.Id,
-                    x.Category.Name,
-                    x.Category.Type,
-                    x.Category.Color.Value,
-                    x.Category.Group)))
+                    x.Subcategory.Category.Id,
+                    x.Subcategory.Category.Name,
+                    x.Subcategory.Id,
+                    x.Subcategory.Name,
+                    x.Subcategory.Category.Type,
+                    x.Subcategory.Category.Icon.Value,
+                    x.Subcategory.Category.Color.Value)))
             .ToListAsync(cancellationToken);
     }
 

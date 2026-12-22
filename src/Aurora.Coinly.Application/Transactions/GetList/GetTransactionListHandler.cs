@@ -34,7 +34,12 @@ internal sealed class GetTransactionListHandler(
 
         if (request.CategoryId is not null)
         {
-            query = query.Where(x => x.CategoryId == request.CategoryId.Value);
+            query = query.Where(x => x.Subcategory.CategoryId == request.CategoryId.Value);
+        }
+
+        if (request.SubcategoryId is not null)
+        {
+            query = query.Where(x => x.SubcategoryId == request.SubcategoryId.Value);
         }
 
         if (request.PaymentMethodId is not null)
@@ -44,7 +49,6 @@ internal sealed class GetTransactionListHandler(
 
         // Project to transaction models
         List<TransactionModel> transactions = await query
-            .Include(x => x.Category)
             .OrderBy(x => x.TransactionDate)
             .ThenBy(x => x.CreatedOnUtc)
             .Select(x => new TransactionModel(
@@ -57,15 +61,17 @@ internal sealed class GetTransactionListHandler(
                 request.DisplayDateType,
                 x.Amount.Currency.Code,
                 x.Amount.Amount,
-                x.Type,
+                x.Subcategory.Category.Type,
                 x.Status,
                 x.IsPaid,
                 new TransactionCategoryModel(
-                    x.Category.Id,
-                    x.Category.Name,
-                    x.Category.Type,
-                    x.Category.Color.Value,
-                    x.Category.Group),
+                    x.Subcategory.Category.Id,
+                    x.Subcategory.Category.Name,
+                    x.Subcategory.Id,
+                    x.Subcategory.Name,
+                    x.Subcategory.Category.Type,
+                    x.Subcategory.Category.Icon.Value,
+                    x.Subcategory.Category.Color.Value),
                 x.PaymentMethod == null
                     ? null
                     : new TransactionPaymentMethodModel(

@@ -1,7 +1,7 @@
 ﻿namespace Aurora.Coinly.Application.Transactions.CreateExpense;
 
 public sealed record CreateExpenseTransactionCommand(
-    Guid CategoryId,
+    Guid SubcategoryId,
     Guid PaymentMethodId,
     string Description,
     DateOnly TransactionDate,

@@ -1,4 +1,4 @@
-﻿namespace Aurora.Coinly.Application.Categories.Create;
+namespace Aurora.Coinly.Application.Categories.Create;
 
 internal sealed class CreateCategoryHandler(
     ICoinlyDbContext dbContext,
@@ -9,6 +9,12 @@ internal sealed class CreateCategoryHandler(
         CreateCategoryCommand request,
         CancellationToken cancellationToken)
     {
+        Result<Icon> icon = Icon.Create(request.Icon);
+        if (!icon.IsSuccessful)
+        {
+            return Result.Fail<Guid>(icon.Error);
+        }
+
         Result<Color> color = Color.Create(request.Color);
         if (!color.IsSuccessful)
         {
@@ -16,20 +22,25 @@ internal sealed class CreateCategoryHandler(
         }
 
         // Create category
-        var category = Category.Create(
+        Result<Category> result = Category.Create(
             userContext.UserId,
             request.Name,
-            request.Group,
             request.Type,
-            request.MaxDaysToReverse,
+            icon.Value,
             color.Value,
             request.Notes,
+            request.Subcategories,
             dateTimeService.UtcNow);
 
-        dbContext.Categories.Add(category);
+        if (!result.IsSuccessful)
+        {
+            return Result.Fail<Guid>(result.Error);
+        }
+
+        dbContext.Categories.Add(result.Value);
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return category.Id;
+        return result.Value.Id;
     }
 }

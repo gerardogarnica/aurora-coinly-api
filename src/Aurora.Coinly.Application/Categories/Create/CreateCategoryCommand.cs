@@ -1,9 +1,9 @@
-﻿namespace Aurora.Coinly.Application.Categories.Create;
+namespace Aurora.Coinly.Application.Categories.Create;
 
 public sealed record CreateCategoryCommand(
     string Name,
-    CategoryGroup Group,
     TransactionType Type,
-    int MaxDaysToReverse,
+    string Icon,
     string Color,
-    string? Notes) : ICommand<Guid>;
+    string? Notes,
+    IReadOnlyCollection<string> Subcategories) : ICommand<Guid>;

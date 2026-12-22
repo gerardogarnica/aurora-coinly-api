@@ -1,9 +1,8 @@
-﻿namespace Aurora.Coinly.Application.Categories.Update;
+namespace Aurora.Coinly.Application.Categories.Update;
 
 public sealed record UpdateCategoryCommand(
     Guid Id,
     string Name,
-    int MaxDaysToReverse,
+    string Icon,
     string Color,
-    CategoryGroup Group,
     string? Notes) : ICommand;

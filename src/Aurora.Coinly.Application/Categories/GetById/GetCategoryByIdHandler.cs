@@ -11,6 +11,7 @@ internal sealed class GetCategoryByIdHandler(
         // Get category
         Category? category = await dbContext
             .Categories
+            .Include(x => x.Subcategories)
             .SingleOrDefaultAsync(x => x.Id == request.Id && x.UserId == userContext.UserId, cancellationToken);
 
         if (category is null)
