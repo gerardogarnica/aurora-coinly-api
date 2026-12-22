@@ -7,7 +7,7 @@ global using Aurora.Coinly.Domain.Categories;
 global using Aurora.Coinly.Domain.Shared;
 global using Aurora.Coinly.Domain.Transactions;
 global using Aurora.Coinly.Domain.Users;
-global using FluentAssertions;
+global using AwesomeAssertions;
 global using Microsoft.EntityFrameworkCore;
 global using NSubstitute;
 global using Xunit;

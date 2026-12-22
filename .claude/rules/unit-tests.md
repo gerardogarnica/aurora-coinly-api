@@ -6,7 +6,7 @@ paths:
 
 # Unit test conventions
 
-Two unit test projects, both xUnit **v3** + FluentAssertions 8:
+Two unit test projects, both xUnit **v3** + AwesomeAssertions 9 (the community fork of FluentAssertions under Apache 2.0; FluentAssertions 8 needs a paid license for commercial use):
 
 - **`Aurora.Coinly.Domain.UnitTests`** asserts entity behavior, value objects and domain events. Pattern: `{Entity}Data.cs` builders + `{Entity}Tests.cs` facts, one folder per aggregate. Test classes inherit `BaseTest` for `AssertDomainEventWasPublished<T>`. No mocking library.
 - **`Aurora.Coinly.Application.UnitTests`** asserts handlers, validators and Application helpers against a substituted `ICoinlyDbContext`. Adds NSubstitute. The folders mirror Application (`Abstractions/Authentication/CurrentUserExtensionsTests.cs` tests `Abstractions/Authentication/CurrentUserExtensions.cs`). Handlers and validators are `internal`; Application exposes them through `InternalsVisibleTo`.
