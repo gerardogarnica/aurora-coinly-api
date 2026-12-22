@@ -15,6 +15,7 @@ public sealed class Subcategory
     public DateTime? ArchivedOnUtc { get; private set; }
     public Category Category { get; private set; } = null!;
     public TransactionType Type => Category.Type;
+    public bool IsAvailable => !IsArchived && !Category.IsArchived;
 
     private Subcategory()
     {
@@ -42,5 +43,18 @@ public sealed class Subcategory
         CategoryId = target.Id;
         Category = target;
         UpdatedOnUtc = movedOnUtc;
+    }
+
+    internal void Archive(DateTime archivedOnUtc)
+    {
+        IsArchived = true;
+        ArchivedOnUtc = archivedOnUtc;
+    }
+
+    internal void Reactivate(DateTime updatedOnUtc)
+    {
+        IsArchived = false;
+        ArchivedOnUtc = null;
+        UpdatedOnUtc = updatedOnUtc;
     }
 }

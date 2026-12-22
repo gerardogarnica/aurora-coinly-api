@@ -67,6 +67,11 @@ public sealed class Category : BaseEntity
         string? notes,
         DateTime updatedOnUtc)
     {
+        if (IsArchived)
+        {
+            return Result.Fail<Category>(CategoryErrors.IsArchived);
+        }
+
         Name = name;
         Icon = icon;
         Color = color;
@@ -78,6 +83,11 @@ public sealed class Category : BaseEntity
 
     public Result<Subcategory> AddSubcategory(string name, DateTime createdOnUtc)
     {
+        if (IsArchived)
+        {
+            return Result.Fail<Subcategory>(CategoryErrors.IsArchived);
+        }
+
         Result<Subcategory> result = AppendSubcategory(name, createdOnUtc);
         if (result.IsSuccessful)
         {
@@ -89,10 +99,20 @@ public sealed class Category : BaseEntity
 
     public Result<Category> RenameSubcategory(Guid subcategoryId, string name, DateTime updatedOnUtc)
     {
+        if (IsArchived)
+        {
+            return Result.Fail<Category>(CategoryErrors.IsArchived);
+        }
+
         Subcategory? subcategory = FindSubcategory(subcategoryId);
         if (subcategory is null)
         {
             return Result.Fail<Category>(CategoryErrors.SubcategoryNotFound);
+        }
+
+        if (subcategory.IsArchived)
+        {
+            return Result.Fail<Category>(CategoryErrors.SubcategoryIsArchived);
         }
 
         if (HasSubcategoryNamed(name, subcategory.Id))
@@ -118,10 +138,20 @@ public sealed class Category : BaseEntity
             return Result.Fail<Category>(CategoryErrors.TypeMismatch);
         }
 
+        if (IsArchived || target.IsArchived)
+        {
+            return Result.Fail<Category>(CategoryErrors.IsArchived);
+        }
+
         Subcategory? subcategory = FindSubcategory(subcategoryId);
         if (subcategory is null)
         {
             return Result.Fail<Category>(CategoryErrors.SubcategoryNotFound);
+        }
+
+        if (subcategory.IsArchived)
+        {
+            return Result.Fail<Category>(CategoryErrors.SubcategoryIsArchived);
         }
 
         if (target.HasSubcategoryNamed(subcategory.Name, null))
@@ -135,6 +165,81 @@ public sealed class Category : BaseEntity
 
         UpdatedOnUtc = movedOnUtc;
         target.UpdatedOnUtc = movedOnUtc;
+
+        return this;
+    }
+
+    public Result<Category> Archive(DateTime archivedOnUtc)
+    {
+        if (IsArchived)
+        {
+            return Result.Fail<Category>(CategoryErrors.IsArchived);
+        }
+
+        IsArchived = true;
+        ArchivedOnUtc = archivedOnUtc;
+
+        return this;
+    }
+
+    public Result<Category> Reactivate(DateTime updatedOnUtc)
+    {
+        if (!IsArchived)
+        {
+            return Result.Fail<Category>(CategoryErrors.IsNotArchived);
+        }
+
+        IsArchived = false;
+        ArchivedOnUtc = null;
+        UpdatedOnUtc = updatedOnUtc;
+
+        return this;
+    }
+
+    public Result<Category> ArchiveSubcategory(Guid subcategoryId, DateTime archivedOnUtc)
+    {
+        if (IsArchived)
+        {
+            return Result.Fail<Category>(CategoryErrors.IsArchived);
+        }
+
+        Subcategory? subcategory = FindSubcategory(subcategoryId);
+        if (subcategory is null)
+        {
+            return Result.Fail<Category>(CategoryErrors.SubcategoryNotFound);
+        }
+
+        if (subcategory.IsArchived)
+        {
+            return Result.Fail<Category>(CategoryErrors.SubcategoryIsArchived);
+        }
+
+        subcategory.Archive(archivedOnUtc);
+        UpdatedOnUtc = archivedOnUtc;
+
+        return this;
+    }
+
+    public Result<Category> ReactivateSubcategory(Guid subcategoryId, DateTime updatedOnUtc)
+    {
+        if (IsArchived)
+        {
+            return Result.Fail<Category>(CategoryErrors.IsArchived);
+        }
+
+        Subcategory? subcategory = FindSubcategory(subcategoryId);
+        if (subcategory is null)
+        {
+            return Result.Fail<Category>(CategoryErrors.SubcategoryNotFound);
+        }
+
+        if (!subcategory.IsArchived)
+        {
+            return Result.Fail<Category>(CategoryErrors.SubcategoryIsNotArchived);
+        }
+
+        subcategory.Reactivate(updatedOnUtc);
+        UpdatedOnUtc = updatedOnUtc;
 
         return this;
     }

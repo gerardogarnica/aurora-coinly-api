@@ -44,6 +44,11 @@ public sealed class Transaction : BaseEntity
         string? notes,
         DateTime createdOnUtc)
     {
+        if (!subcategory.IsAvailable)
+        {
+            return Result.Fail<Transaction>(CategoryErrors.SubcategoryIsArchived);
+        }
+
         var transaction = new Transaction
         {
             UserId = userId,

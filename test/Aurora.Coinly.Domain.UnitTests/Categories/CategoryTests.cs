@@ -267,4 +267,240 @@ public class CategoryTests : BaseTest
         result.Error.Should().Be(CategoryErrors.SubcategoryNameAlreadyExists);
         source.Subcategories.Should().Contain(subcategory);
     }
+
+    [Fact]
+    public void Archive_Should_MakeSubcategoriesUnavailable()
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+
+        // Act
+        var result = category.Archive(CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        category.IsArchived.Should().BeTrue();
+        category.ArchivedOnUtc.Should().Be(CategoryData.UpdatedOnUtc);
+        category.Subcategories.Should().AllSatisfy(x =>
+        {
+            x.IsArchived.Should().BeFalse();
+            x.IsAvailable.Should().BeFalse();
+        });
+    }
+
+    [Fact]
+    public void Archive_Should_Fail_WhenIsArchived()
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+        category.Archive(CategoryData.UpdatedOnUtc);
+
+        // Act
+        var result = category.Archive(CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(CategoryErrors.IsArchived);
+    }
+
+    [Fact]
+    public void Reactivate_Should_RestoreOnlySubcategoriesArchivedWithCategory()
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+        var fuel = category.Subcategories.Single(x => x.Name == CategoryData.SubcategoryName);
+        var tolls = category.Subcategories.Single(x => x.Name == CategoryData.SecondSubcategoryName);
+        category.ArchiveSubcategory(tolls.Id, CategoryData.UpdatedOnUtc);
+        category.Archive(CategoryData.UpdatedOnUtc);
+
+        // Act
+        var result = category.Reactivate(CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        category.IsArchived.Should().BeFalse();
+        category.ArchivedOnUtc.Should().BeNull();
+        fuel.IsAvailable.Should().BeTrue();
+        tolls.IsArchived.Should().BeTrue();
+        tolls.IsAvailable.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Reactivate_Should_Fail_WhenIsNotArchived()
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+
+        // Act
+        var result = category.Reactivate(CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(CategoryErrors.IsNotArchived);
+    }
+
+    [Fact]
+    public void ArchiveSubcategory_Should_ArchiveOnlySubcategory()
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+        var fuel = category.Subcategories.Single(x => x.Name == CategoryData.SubcategoryName);
+        var tolls = category.Subcategories.Single(x => x.Name == CategoryData.SecondSubcategoryName);
+
+        // Act
+        var result = category.ArchiveSubcategory(tolls.Id, CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        tolls.IsArchived.Should().BeTrue();
+        tolls.ArchivedOnUtc.Should().Be(CategoryData.UpdatedOnUtc);
+        category.IsArchived.Should().BeFalse();
+        fuel.IsAvailable.Should().BeTrue();
+    }
+
+    [Fact]
+    public void ArchiveSubcategory_Should_Fail_WhenSubcategoryIsArchived()
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+        var subcategory = category.Subcategories.First();
+        category.ArchiveSubcategory(subcategory.Id, CategoryData.UpdatedOnUtc);
+
+        // Act
+        var result = category.ArchiveSubcategory(subcategory.Id, CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(CategoryErrors.SubcategoryIsArchived);
+    }
+
+    [Fact]
+    public void ReactivateSubcategory_Should_MakeSubcategoryAvailable()
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+        var subcategory = category.Subcategories.First();
+        category.ArchiveSubcategory(subcategory.Id, CategoryData.UpdatedOnUtc);
+
+        // Act
+        var result = category.ReactivateSubcategory(subcategory.Id, CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        subcategory.IsArchived.Should().BeFalse();
+        subcategory.ArchivedOnUtc.Should().BeNull();
+        subcategory.IsAvailable.Should().BeTrue();
+    }
+
+    [Fact]
+    public void ReactivateSubcategory_Should_Fail_WhenCategoryIsArchived()
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+        var subcategory = category.Subcategories.First();
+        category.ArchiveSubcategory(subcategory.Id, CategoryData.UpdatedOnUtc);
+        category.Archive(CategoryData.UpdatedOnUtc);
+
+        // Act
+        var result = category.ReactivateSubcategory(subcategory.Id, CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(CategoryErrors.IsArchived);
+    }
+
+    [Fact]
+    public void ReactivateSubcategory_Should_Fail_WhenSubcategoryIsNotArchived()
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+        var subcategory = category.Subcategories.First();
+
+        // Act
+        var result = category.ReactivateSubcategory(subcategory.Id, CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(CategoryErrors.SubcategoryIsNotArchived);
+    }
+
+    [Fact]
+    public void Update_Should_Fail_WhenIsArchived()
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+        category.Archive(CategoryData.UpdatedOnUtc);
+
+        // Act
+        var result = category.Update("Movilidad", CategoryData.Icon, CategoryData.Color, null, CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(CategoryErrors.IsArchived);
+    }
+
+    [Fact]
+    public void AddSubcategory_Should_Fail_WhenCategoryIsArchived()
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+        category.Archive(CategoryData.UpdatedOnUtc);
+
+        // Act
+        var result = category.AddSubcategory("Parqueo", CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(CategoryErrors.IsArchived);
+    }
+
+    [Fact]
+    public void RenameSubcategory_Should_Fail_WhenSubcategoryIsArchived()
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+        var subcategory = category.Subcategories.First();
+        category.ArchiveSubcategory(subcategory.Id, CategoryData.UpdatedOnUtc);
+
+        // Act
+        var result = category.RenameSubcategory(subcategory.Id, "Gasolina", CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(CategoryErrors.SubcategoryIsArchived);
+    }
+
+    [Fact]
+    public void MoveSubcategory_Should_Fail_WhenTargetIsArchived()
+    {
+        // Arrange
+        var source = CategoryData.GetCategory();
+        var target = CategoryData.GetCategoryWithSubcategories(TransactionType.Expense, "Mantenimiento");
+        target.Archive(CategoryData.UpdatedOnUtc);
+        var subcategory = source.Subcategories.First();
+
+        // Act
+        var result = source.MoveSubcategory(subcategory.Id, target, CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(CategoryErrors.IsArchived);
+    }
+
+    [Fact]
+    public void MoveSubcategory_Should_Fail_WhenSubcategoryIsArchived()
+    {
+        // Arrange
+        var source = CategoryData.GetCategory();
+        var target = CategoryData.GetCategoryWithSubcategories(TransactionType.Expense, "Mantenimiento");
+        var subcategory = source.Subcategories.First();
+        source.ArchiveSubcategory(subcategory.Id, CategoryData.UpdatedOnUtc);
+
+        // Act
+        var result = source.MoveSubcategory(subcategory.Id, target, CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(CategoryErrors.SubcategoryIsArchived);
+    }
 }

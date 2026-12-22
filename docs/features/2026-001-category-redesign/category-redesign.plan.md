@@ -1027,7 +1027,7 @@ public sealed class Category : BaseEntity
 - Modificar: `src/Aurora.Coinly.Domain/Categories/Category.cs`, `src/Aurora.Coinly.Domain/Categories/Subcategory.cs`, `src/Aurora.Coinly.Domain/Transactions/Transaction.cs`
 - Test: `test/Aurora.Coinly.Domain.UnitTests/Categories/CategoryTests.cs`, `test/Aurora.Coinly.Domain.UnitTests/Transactions/TransactionTests.cs`
 
-- [ ] Escribir los tests que fallan. Al final de `CategoryTests`:
+- [x] Escribir los tests que fallan. Al final de `CategoryTests`:
 
 ```csharp
     [Fact]
@@ -1308,8 +1308,8 @@ public sealed class Category : BaseEntity
     }
 ```
 
-- [ ] Verlo fallar: `dotnet build test/Aurora.Coinly.Domain.UnitTests`. Fallo esperado: `CS1061` (`Archive`, `Reactivate`, `ArchiveSubcategory`, `ReactivateSubcategory`, `IsAvailable` no existen).
-- [ ] Implementar. En `Subcategory.cs`, añade debajo de `public TransactionType Type => Category.Type;`:
+- [x] Verlo fallar: `dotnet build test/Aurora.Coinly.Domain.UnitTests`. Fallo esperado: `CS1061` (`Archive`, `Reactivate`, `ArchiveSubcategory`, `ReactivateSubcategory`, `IsAvailable` no existen).
+- [x] Implementar. En `Subcategory.cs`, añade debajo de `public TransactionType Type => Category.Type;`:
 
 ```csharp
     public bool IsAvailable => !IsArchived && !Category.IsArchived;
@@ -1457,8 +1457,8 @@ public sealed class Category : BaseEntity
         }
 ```
 
-- [ ] Verlo pasar: `dotnet build test/Aurora.Coinly.Domain.UnitTests` y `dotnet test test/Aurora.Coinly.Domain.UnitTests --no-build` (sale con 0).
-- [ ] Commit: `Archive and reactivate categories and subcategories` con `src/Aurora.Coinly.Domain/Categories/Category.cs`, `src/Aurora.Coinly.Domain/Categories/Subcategory.cs`, `src/Aurora.Coinly.Domain/Transactions/Transaction.cs`, `test/Aurora.Coinly.Domain.UnitTests/Categories/CategoryTests.cs`, `test/Aurora.Coinly.Domain.UnitTests/Transactions/TransactionTests.cs` y este plan.
+- [x] Verlo pasar: `dotnet build test/Aurora.Coinly.Domain.UnitTests` y `dotnet test test/Aurora.Coinly.Domain.UnitTests --no-build` (sale con 0).
+- [x] Commit: `Archive and reactivate categories and subcategories` con `src/Aurora.Coinly.Domain/Categories/Category.cs`, `src/Aurora.Coinly.Domain/Categories/Subcategory.cs`, `src/Aurora.Coinly.Domain/Transactions/Transaction.cs`, `test/Aurora.Coinly.Domain.UnitTests/Categories/CategoryTests.cs`, `test/Aurora.Coinly.Domain.UnitTests/Transactions/TransactionTests.cs` y este plan.
 
 ### Tarea 5: adaptar Application al modelo nuevo
 

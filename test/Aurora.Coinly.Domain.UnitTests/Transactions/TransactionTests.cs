@@ -238,4 +238,41 @@ public class TransactionTests : BaseTest
         result.IsSuccessful.Should().BeTrue();
         transaction.Status.Should().Be(TransactionStatus.Removed);
     }
+
+    [Fact]
+    public void Create_Should_Fail_WhenSubcategoryIsArchived()
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+        var subcategory = category.Subcategories.First();
+        category.ArchiveSubcategory(subcategory.Id, DateTime.UtcNow);
+
+        // Act
+        var result = TransactionData.CreateTransaction(
+            subcategory,
+            PaymentMethodData.GetPaymentMethod(),
+            DateOnly.FromDateTime(DateTime.UtcNow));
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(CategoryErrors.SubcategoryIsArchived);
+    }
+
+    [Fact]
+    public void Create_Should_Fail_WhenCategoryIsArchived()
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+        category.Archive(DateTime.UtcNow);
+
+        // Act
+        var result = TransactionData.CreateTransaction(
+            category.Subcategories.First(),
+            PaymentMethodData.GetPaymentMethod(),
+            DateOnly.FromDateTime(DateTime.UtcNow));
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(CategoryErrors.SubcategoryIsArchived);
+    }
 }
