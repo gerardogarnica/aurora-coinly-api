@@ -2205,7 +2205,7 @@ public sealed class CreateExpenseTransactionHandlerTests
 - Crear: `src/Aurora.Coinly.Application/Categories/CreateSubcategory/CreateSubcategoryCommand.cs`, `CreateSubcategoryHandler.cs`, `CreateSubcategoryValidator.cs`; `src/Aurora.Coinly.Application/Categories/UpdateSubcategory/UpdateSubcategoryCommand.cs`, `UpdateSubcategoryHandler.cs`, `UpdateSubcategoryValidator.cs`; `src/Aurora.Coinly.Application/Categories/MoveSubcategory/MoveSubcategoryCommand.cs`, `MoveSubcategoryHandler.cs`, `MoveSubcategoryValidator.cs`
 - Test: `test/Aurora.Coinly.Application.UnitTests/Categories/MoveSubcategory/MoveSubcategoryHandlerTests.cs`
 
-- [ ] Escribir el test que falla, `test/Aurora.Coinly.Application.UnitTests/Categories/MoveSubcategory/MoveSubcategoryHandlerTests.cs`:
+- [x] Escribir el test que falla, `test/Aurora.Coinly.Application.UnitTests/Categories/MoveSubcategory/MoveSubcategoryHandlerTests.cs`:
 
 ```csharp
 using Aurora.Coinly.Application.Categories.MoveSubcategory;
@@ -2266,8 +2266,8 @@ public sealed class MoveSubcategoryHandlerTests
 }
 ```
 
-- [ ] Verlo fallar: `dotnet build test/Aurora.Coinly.Application.UnitTests`. Fallo esperado: `CS0246` (no existen `MoveSubcategoryCommand` ni `MoveSubcategoryHandler`).
-- [ ] Implementar. `Categories/CreateSubcategory/CreateSubcategoryCommand.cs`:
+- [x] Verlo fallar: `dotnet build test/Aurora.Coinly.Application.UnitTests`. Fallo esperado: `CS0246` (no existen `MoveSubcategoryCommand` ni `MoveSubcategoryHandler`).
+- [x] Implementar. `Categories/CreateSubcategory/CreateSubcategoryCommand.cs`:
 
 ```csharp
 namespace Aurora.Coinly.Application.Categories.CreateSubcategory;
@@ -2485,8 +2485,8 @@ internal sealed class MoveSubcategoryValidator : AbstractValidator<MoveSubcatego
 }
 ```
 
-- [ ] Verlo pasar: `dotnet build test/Aurora.Coinly.Application.UnitTests` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "Aurora.Coinly.Application.UnitTests.Categories.MoveSubcategory.MoveSubcategoryHandlerTests"` (sale con 0).
-- [ ] Commit: `Add use cases to create, rename and move subcategories` con los nueve ficheros de Application, el fichero de test y este plan.
+- [x] Verlo pasar: `dotnet build test/Aurora.Coinly.Application.UnitTests` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "Aurora.Coinly.Application.UnitTests.Categories.MoveSubcategory.MoveSubcategoryHandlerTests"` (sale con 0).
+- [x] Commit: `Add use cases to create, rename and move subcategories` con los nueve ficheros de Application, el fichero de test y este plan.
 
 ### Tarea 9: archivar y reactivar categorías y subcategorías
 
