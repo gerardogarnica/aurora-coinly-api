@@ -18,7 +18,7 @@ public sealed record SubcategoryModel(
 
 internal static class CategoryModelExtensions
 {
-    internal static CategoryModel ToModel(this Category category) => new(
+    internal static CategoryModel ToModel(this Category category, bool includeArchived = true) => new(
         category.Id,
         category.Name,
         category.Type,
@@ -27,6 +27,7 @@ internal static class CategoryModelExtensions
         category.Notes,
         category.IsArchived,
         [.. category.Subcategories
+            .Where(x => includeArchived || !x.IsArchived)
             .OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase)
             .Select(x => new SubcategoryModel(x.Id, x.Name, x.IsArchived || category.IsArchived))]);
 }

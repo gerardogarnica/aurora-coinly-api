@@ -21,9 +21,14 @@ internal sealed class GetCategoryListHandler(
             query = query.Where(x => !x.IsArchived);
         }
 
+        if (request.Type is not null)
+        {
+            query = query.Where(x => x.Type == request.Type.Value);
+        }
+
         List<Category> categories = await query.OrderBy(x => x.Name).ToListAsync(cancellationToken);
 
         // Return category models
-        return categories.Select(x => x.ToModel()).ToList();
+        return categories.Select(x => x.ToModel(request.ShowArchived)).ToList();
     }
 }

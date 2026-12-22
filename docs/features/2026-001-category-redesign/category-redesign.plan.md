@@ -2758,7 +2758,7 @@ internal sealed class ReactivateSubcategoryHandler(
 - Modificar: `src/Aurora.Coinly.Application/Categories/GetList/GetCategoryListQuery.cs`, `src/Aurora.Coinly.Application/Categories/GetList/GetCategoryListHandler.cs`, `src/Aurora.Coinly.Application/Categories/CategoryModel.cs`
 - Test: `test/Aurora.Coinly.Application.UnitTests/Categories/GetList/GetCategoryListHandlerTests.cs`
 
-- [ ] Escribir el test que falla, `test/Aurora.Coinly.Application.UnitTests/Categories/GetList/GetCategoryListHandlerTests.cs`:
+- [x] Escribir el test que falla, `test/Aurora.Coinly.Application.UnitTests/Categories/GetList/GetCategoryListHandlerTests.cs`:
 
 ```csharp
 using Aurora.Coinly.Application.Categories;
@@ -2862,8 +2862,8 @@ public sealed class GetCategoryListHandlerTests
 }
 ```
 
-- [ ] Verlo fallar: `dotnet build test/Aurora.Coinly.Application.UnitTests`. Fallo esperado: `CS1729` (`GetCategoryListQuery` no tiene constructor de dos argumentos).
-- [ ] Implementar. Reemplaza `Categories/GetList/GetCategoryListQuery.cs`:
+- [x] Verlo fallar: `dotnet build test/Aurora.Coinly.Application.UnitTests`. Fallo esperado: `CS1729` (`GetCategoryListQuery` no tiene constructor de dos argumentos).
+- [x] Implementar. Reemplaza `Categories/GetList/GetCategoryListQuery.cs`:
 
 ```csharp
 namespace Aurora.Coinly.Application.Categories.GetList;
@@ -2904,8 +2904,8 @@ internal static class CategoryModelExtensions
 }
 ```
 
-- [ ] Verlo pasar: `dotnet build test/Aurora.Coinly.Application.UnitTests` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "Aurora.Coinly.Application.UnitTests.Categories.GetList.GetCategoryListHandlerTests"` (sale con 0).
-- [ ] Commit: `Filter categories by type and archived state` con los tres ficheros de Application, el fichero de test y este plan.
+- [x] Verlo pasar: `dotnet build test/Aurora.Coinly.Application.UnitTests` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "Aurora.Coinly.Application.UnitTests.Categories.GetList.GetCategoryListHandlerTests"` (sale con 0).
+- [x] Commit: `Filter categories by type and archived state` con los tres ficheros de Application, el fichero de test y este plan.
 
 ### Tarea 11: desglose del gasto del mes por categoría y subcategoría
 

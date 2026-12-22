@@ -1,3 +1,5 @@
 namespace Aurora.Coinly.Application.Categories.GetList;
 
-public sealed record GetCategoryListQuery(bool ShowArchived) : IQuery<IReadOnlyCollection<CategoryModel>>;
+public sealed record GetCategoryListQuery(
+    TransactionType? Type,
+    bool ShowArchived) : IQuery<IReadOnlyCollection<CategoryModel>>;
