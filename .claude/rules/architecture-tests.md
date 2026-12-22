@@ -6,7 +6,7 @@ paths:
 
 # Architecture test conventions
 
-Stack: xUnit **v3** + NetArchTest.Rules 1.3.2 + Shouldly (**not** FluentAssertions — that stays in the unit test project). One file per layer: `DomainLayerTests`, `ApplicationLayerTests`, `ApiLayerTests`, plus `LayerDependencyTests` for the inter-assembly rules. The project references only `Aurora.Coinly.Api`; `BaseTest` exposes the four assemblies.
+Stack: xUnit **v3** + NetArchTest.Rules 1.3.2 + Shouldly (**not** AwesomeAssertions — that stays in the unit test projects). One file per layer: `DomainLayerTests`, `ApplicationLayerTests`, `ApiLayerTests`, plus `LayerDependencyTests` for the inter-assembly rules. The project references only `Aurora.Coinly.Api`; `BaseTest` exposes the four assemblies.
 
 What they enforce is listed in `CLAUDE.md` ("Conventions enforced by architecture tests"). When a convention changes, change the test in the same commit.
 

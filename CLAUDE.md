@@ -96,8 +96,8 @@ Key sections: `ConnectionStrings:AuroraCoinlyConnection`, `Jwt` (`JwtAuthOptions
 
 ## Tests
 
-- `Aurora.Coinly.Domain.UnitTests` — xUnit + FluentAssertions, organized per aggregate.
-- `Aurora.Coinly.Application.UnitTests` — xUnit + FluentAssertions + NSubstitute, handlers and helpers against a substituted `ICoinlyDbContext`.
+- `Aurora.Coinly.Domain.UnitTests` — xUnit + AwesomeAssertions, organized per aggregate.
+- `Aurora.Coinly.Application.UnitTests` — xUnit + AwesomeAssertions + NSubstitute, handlers and helpers against a substituted `ICoinlyDbContext`.
 - `Aurora.Coinly.ArchitectureTests` — xUnit + NetArchTest + Shouldly.
 - There are no integration tests yet, though `Program` is exposed as `public partial class` for future `WebApplicationFactory` use.
 - The test projects are xUnit v3 on Microsoft.Testing.Platform (MTP). `global.json` sets `"test": { "runner": "Microsoft.Testing.Platform" }`, which the .NET 10 SDK needs for `dotnet test` to run them; every test project must use MTP, or `dotnet test` refuses to start. Narrow a run with `--filter-class` / `--filter-method`.
