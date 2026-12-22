@@ -2496,7 +2496,7 @@ internal sealed class MoveSubcategoryValidator : AbstractValidator<MoveSubcatego
 - Crear: `src/Aurora.Coinly.Application/Categories/Archive/ArchiveCategoryCommand.cs`, `ArchiveCategoryHandler.cs`; `src/Aurora.Coinly.Application/Categories/Reactivate/ReactivateCategoryCommand.cs`, `ReactivateCategoryHandler.cs`; `src/Aurora.Coinly.Application/Categories/ArchiveSubcategory/ArchiveSubcategoryCommand.cs`, `ArchiveSubcategoryHandler.cs`; `src/Aurora.Coinly.Application/Categories/ReactivateSubcategory/ReactivateSubcategoryCommand.cs`, `ReactivateSubcategoryHandler.cs`
 - Test: `test/Aurora.Coinly.Application.UnitTests/Categories/Archive/ArchiveCategoryHandlerTests.cs`
 
-- [ ] Escribir el test que falla, `test/Aurora.Coinly.Application.UnitTests/Categories/Archive/ArchiveCategoryHandlerTests.cs`:
+- [x] Escribir el test que falla, `test/Aurora.Coinly.Application.UnitTests/Categories/Archive/ArchiveCategoryHandlerTests.cs`:
 
 ```csharp
 using Aurora.Coinly.Application.Categories.Archive;
@@ -2552,8 +2552,8 @@ public sealed class ArchiveCategoryHandlerTests
 }
 ```
 
-- [ ] Verlo fallar: `dotnet build test/Aurora.Coinly.Application.UnitTests`. Fallo esperado: `CS0246` (no existen `ArchiveCategoryCommand` ni `ArchiveCategoryHandler`).
-- [ ] Implementar. `Categories/Archive/ArchiveCategoryCommand.cs`:
+- [x] Verlo fallar: `dotnet build test/Aurora.Coinly.Application.UnitTests`. Fallo esperado: `CS0246` (no existen `ArchiveCategoryCommand` ni `ArchiveCategoryHandler`).
+- [x] Implementar. `Categories/Archive/ArchiveCategoryCommand.cs`:
 
 ```csharp
 namespace Aurora.Coinly.Application.Categories.Archive;
@@ -2747,8 +2747,8 @@ internal sealed class ReactivateSubcategoryHandler(
 }
 ```
 
-- [ ] Verlo pasar: `dotnet build test/Aurora.Coinly.Application.UnitTests` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "Aurora.Coinly.Application.UnitTests.Categories.Archive.ArchiveCategoryHandlerTests"` (sale con 0).
-- [ ] Commit: `Add use cases to archive and reactivate categories and subcategories` con los ocho ficheros de Application, el fichero de test y este plan.
+- [x] Verlo pasar: `dotnet build test/Aurora.Coinly.Application.UnitTests` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "Aurora.Coinly.Application.UnitTests.Categories.Archive.ArchiveCategoryHandlerTests"` (sale con 0).
+- [x] Commit: `Add use cases to archive and reactivate categories and subcategories` con los ocho ficheros de Application, el fichero de test y este plan.
 
 ### Tarea 10: filtrar categorías por tipo y por archivado
 
