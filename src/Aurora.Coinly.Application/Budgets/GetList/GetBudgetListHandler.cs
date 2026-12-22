@@ -12,7 +12,6 @@ internal sealed class GetBudgetListHandler(
         List<Budget> budgets = await dbContext
             .Budgets
             .Include(x => x.Category)
-            .ThenInclude(x => x.Subcategories)
             .Include(x => x.Periods)
             .AsSplitQuery()
             .Where(x => x.UserId == userContext.UserId && x.Year == request.Year)

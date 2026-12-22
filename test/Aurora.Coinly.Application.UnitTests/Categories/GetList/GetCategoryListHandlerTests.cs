@@ -1,4 +1,3 @@
-using Aurora.Coinly.Application.Categories;
 using Aurora.Coinly.Application.Categories.GetList;
 
 namespace Aurora.Coinly.Application.UnitTests.Categories.GetList;
@@ -22,11 +21,11 @@ public sealed class GetCategoryListHandlerTests
         SeedTransportAndLeisure();
 
         // Act
-        Result<IReadOnlyCollection<CategoryModel>> result = await _handler.Handle(new GetCategoryListQuery(null, false), CancellationToken.None);
+        Result<IReadOnlyCollection<CategorySummaryResponse>> result = await _handler.Handle(new GetCategoryListQuery(null, false), CancellationToken.None);
 
         // Assert
         result.IsSuccessful.Should().BeTrue();
-        CategoryModel transport = result.Value.Should().ContainSingle().Subject;
+        CategorySummaryResponse transport = result.Value.Should().ContainSingle().Subject;
         transport.Name.Should().Be("Transporte");
         transport.Subcategories.Select(x => x.Name).Should().Equal("Combustible");
     }
@@ -38,17 +37,17 @@ public sealed class GetCategoryListHandlerTests
         SeedTransportAndLeisure();
 
         // Act
-        Result<IReadOnlyCollection<CategoryModel>> result = await _handler.Handle(new GetCategoryListQuery(null, true), CancellationToken.None);
+        Result<IReadOnlyCollection<CategorySummaryResponse>> result = await _handler.Handle(new GetCategoryListQuery(null, true), CancellationToken.None);
 
         // Assert
         result.IsSuccessful.Should().BeTrue();
         result.Value.Should().HaveCount(2);
 
-        CategoryModel leisure = result.Value.Single(x => x.Name == "Ocio");
+        CategorySummaryResponse leisure = result.Value.Single(x => x.Name == "Ocio");
         leisure.IsArchived.Should().BeTrue();
         leisure.Subcategories.Should().ContainSingle(x => x.Name == "Cine" && x.IsArchived);
 
-        CategoryModel transport = result.Value.Single(x => x.Name == "Transporte");
+        CategorySummaryResponse transport = result.Value.Single(x => x.Name == "Transporte");
         transport.IsArchived.Should().BeFalse();
         transport.Subcategories.Single(x => x.Name == "Combustible").IsArchived.Should().BeFalse();
         transport.Subcategories.Single(x => x.Name == "Peajes").IsArchived.Should().BeTrue();
@@ -63,7 +62,7 @@ public sealed class GetCategoryListHandlerTests
         _dbContext.Seed(c => c.Categories, transport, salary);
 
         // Act
-        Result<IReadOnlyCollection<CategoryModel>> result = await _handler.Handle(new GetCategoryListQuery(TransactionType.Income, false), CancellationToken.None);
+        Result<IReadOnlyCollection<CategorySummaryResponse>> result = await _handler.Handle(new GetCategoryListQuery(TransactionType.Income, false), CancellationToken.None);
 
         // Assert
         result.IsSuccessful.Should().BeTrue();
@@ -79,7 +78,7 @@ public sealed class GetCategoryListHandlerTests
         _dbContext.Seed(c => c.Categories, own, other);
 
         // Act
-        Result<IReadOnlyCollection<CategoryModel>> result = await _handler.Handle(new GetCategoryListQuery(null, true), CancellationToken.None);
+        Result<IReadOnlyCollection<CategorySummaryResponse>> result = await _handler.Handle(new GetCategoryListQuery(null, true), CancellationToken.None);
 
         // Assert
         result.IsSuccessful.Should().BeTrue();

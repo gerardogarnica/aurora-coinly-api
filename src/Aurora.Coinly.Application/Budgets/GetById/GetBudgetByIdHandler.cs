@@ -12,7 +12,6 @@ internal sealed class GetBudgetByIdHandler(
         Budget? budget = await dbContext
             .Budgets
             .Include(x => x.Category)
-            .ThenInclude(x => x.Subcategories)
             .Include(x => x.Periods)
             .ThenInclude(x => x.Transactions)
             .AsSplitQuery()
