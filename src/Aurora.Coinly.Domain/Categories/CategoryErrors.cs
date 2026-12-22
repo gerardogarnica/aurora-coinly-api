@@ -1,20 +1,52 @@
-﻿namespace Aurora.Coinly.Domain.Categories;
+namespace Aurora.Coinly.Domain.Categories;
 
 public static class CategoryErrors
 {
     public static readonly BaseError NotFound = BaseError.NotFound(
-        "Category.Found",
+        "Category.NotFound",
         "The category with the specified identifier was not found");
+
+    public static readonly BaseError SubcategoryNotFound = BaseError.NotFound(
+        "Category.SubcategoryNotFound",
+        "The subcategory with the specified identifier was not found");
+
+    public static readonly BaseError NameAlreadyExists = BaseError.Conflict(
+        "Category.NameAlreadyExists",
+        "A category of the same type with this name already exists");
+
+    public static readonly BaseError SubcategoryNameAlreadyExists = BaseError.Conflict(
+        "Category.SubcategoryNameAlreadyExists",
+        "A subcategory with this name already exists in the category");
 
     public static readonly BaseError InvalidType = BaseError.Validation(
         "Category.InvalidType",
-        "The category type is not valid");
+        "The subcategory type does not match the transaction type");
 
-    public static readonly BaseError IsDeleted = BaseError.Validation(
-        "Category.IsDeleted",
-        "The category is already deleted");
+    public static readonly BaseError IsArchived = BaseError.Validation(
+        "Category.IsArchived",
+        "The category is archived");
 
-    public static readonly BaseError IsUnavailableToReverse = BaseError.Validation(
-        "Category.IsUnavailableToReverse",
-        "The category is unavailable to reverse the transaction");
+    public static readonly BaseError IsNotArchived = BaseError.Validation(
+        "Category.IsNotArchived",
+        "The category is not archived");
+
+    public static readonly BaseError SubcategoryIsArchived = BaseError.Validation(
+        "Category.SubcategoryIsArchived",
+        "The subcategory is archived");
+
+    public static readonly BaseError SubcategoryIsNotArchived = BaseError.Validation(
+        "Category.SubcategoryIsNotArchived",
+        "The subcategory is not archived");
+
+    public static readonly BaseError SubcategoryRequired = BaseError.Validation(
+        "Category.SubcategoryRequired",
+        "Transactions are registered in a subcategory, not in a category");
+
+    public static readonly BaseError TypeMismatch = BaseError.Validation(
+        "Category.TypeMismatch",
+        "A subcategory can only be moved to a category of the same type");
+
+    public static readonly BaseError SameCategory = BaseError.Validation(
+        "Category.SameCategory",
+        "The subcategory already belongs to the target category");
 }

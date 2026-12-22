@@ -236,4 +236,22 @@ public class BudgetTests : BaseTest
         result.IsSuccessful.Should().BeFalse();
         result.Error.Should().Be(BudgetErrors.TransactionAlreadyIsPaid);
     }
+
+    [Fact]
+    public void AssignTransaction_Should_SetProperties_WhenTransactionIsInAnySubcategoryOfCategory()
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+        var budget = BudgetData.GetBudget(category);
+        var subcategory = category.Subcategories.Single(x => x.Name == CategoryData.SecondSubcategoryName);
+        var transaction = TransactionData.GetTransaction(subcategory, PaymentMethodData.GetPaymentMethod());
+        transaction.Pay(WalletData.GetWallet(), DateOnly.FromDateTime(DateTime.UtcNow), DateTime.UtcNow);
+
+        // Act
+        var result = budget.AssignTransaction(transaction);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        result.Value.TransactionId.Should().Be(transaction.Id);
+    }
 }

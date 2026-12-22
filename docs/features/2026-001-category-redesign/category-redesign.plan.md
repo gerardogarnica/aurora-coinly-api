@@ -285,7 +285,7 @@ Reescribe `Category`, crea `Subcategory`, quita `CategoryGroup`, `MaxDaysToRever
 - Borrar: `src/Aurora.Coinly.Domain/Categories/CategoryGroup.cs`
 - Test: `test/Aurora.Coinly.Domain.UnitTests/Categories/CategoryData.cs`, `test/Aurora.Coinly.Domain.UnitTests/Categories/CategoryTests.cs`, `test/Aurora.Coinly.Domain.UnitTests/Transactions/TransactionData.cs`, `test/Aurora.Coinly.Domain.UnitTests/Transactions/TransactionTests.cs`, `test/Aurora.Coinly.Domain.UnitTests/Budgets/BudgetTests.cs`
 
-- [ ] Escribir los tests que fallan. Reemplaza `test/Aurora.Coinly.Domain.UnitTests/Categories/CategoryData.cs`:
+- [x] Escribir los tests que fallan. Reemplaza `test/Aurora.Coinly.Domain.UnitTests/Categories/CategoryData.cs`:
 
 ```csharp
 using Aurora.Coinly.Domain.UnitTests.Users;
@@ -577,8 +577,8 @@ internal static class TransactionData
     }
 ```
 
-- [ ] Verlo fallar: `dotnet build test/Aurora.Coinly.Domain.UnitTests`. Fallo esperado: errores de compilación sobre los miembros nuevos (`Icon`, `Subcategories`, `AddSubcategory`, `RenameSubcategory`, `SubcategoryId`, `CategoryErrors.SubcategoryNameAlreadyExists`, la firma de `Category.Create` y de `Transaction.Remove`).
-- [ ] Implementar. Reemplaza `src/Aurora.Coinly.Domain/Categories/CategoryErrors.cs`:
+- [x] Verlo fallar: `dotnet build test/Aurora.Coinly.Domain.UnitTests`. Fallo esperado: errores de compilación sobre los miembros nuevos (`Icon`, `Subcategories`, `AddSubcategory`, `RenameSubcategory`, `SubcategoryId`, `CategoryErrors.SubcategoryNameAlreadyExists`, la firma de `Category.Create` y de `Transaction.Remove`).
+- [x] Implementar. Reemplaza `src/Aurora.Coinly.Domain/Categories/CategoryErrors.cs`:
 
 ```csharp
 namespace Aurora.Coinly.Domain.Categories;
@@ -847,8 +847,10 @@ public sealed class Category : BaseEntity
 
   En `src/Aurora.Coinly.Domain/Budgets/Budget.cs`, en `AssignTransaction`, reemplaza `if (transaction.CategoryId != CategoryId)` por `if (transaction.Subcategory.CategoryId != CategoryId)`.
 
-- [ ] Verlo pasar: `dotnet build test/Aurora.Coinly.Domain.UnitTests` y `dotnet test test/Aurora.Coinly.Domain.UnitTests --no-build` (todo el proyecto: `WalletTests` y `BudgetTests` usan los builders nuevos; sale con 0).
-- [ ] Commit: `Model categories with subcategories in the domain` con `src/Aurora.Coinly.Domain/Categories/Category.cs`, `src/Aurora.Coinly.Domain/Categories/Subcategory.cs`, `src/Aurora.Coinly.Domain/Categories/CategoryErrors.cs`, `git rm src/Aurora.Coinly.Domain/Categories/CategoryGroup.cs`, `src/Aurora.Coinly.Domain/Transactions/Transaction.cs`, `src/Aurora.Coinly.Domain/Budgets/Budget.cs`, los cinco ficheros de test y este plan.
+> Desviación: al quitar de `UndoPayment` el bloque que usaba `PaymentDate!.Value`, la línea `var paymentDate = PaymentDate.Value;` pasa a ser `PaymentDate!.Value` para no introducir un aviso de nulabilidad (CS8629).
+
+- [x] Verlo pasar: `dotnet build test/Aurora.Coinly.Domain.UnitTests` y `dotnet test test/Aurora.Coinly.Domain.UnitTests --no-build` (todo el proyecto: `WalletTests` y `BudgetTests` usan los builders nuevos; sale con 0).
+- [x] Commit: `Model categories with subcategories in the domain` con `src/Aurora.Coinly.Domain/Categories/Category.cs`, `src/Aurora.Coinly.Domain/Categories/Subcategory.cs`, `src/Aurora.Coinly.Domain/Categories/CategoryErrors.cs`, `git rm src/Aurora.Coinly.Domain/Categories/CategoryGroup.cs`, `src/Aurora.Coinly.Domain/Transactions/Transaction.cs`, `src/Aurora.Coinly.Domain/Budgets/Budget.cs`, los cinco ficheros de test y este plan.
 
 ### Tarea 3: mover una subcategoría a otra categoría
 

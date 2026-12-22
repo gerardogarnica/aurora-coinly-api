@@ -1,4 +1,4 @@
-﻿using Aurora.Coinly.Domain.Transactions;
+using Aurora.Coinly.Domain.Transactions;
 
 namespace Aurora.Coinly.Domain.Categories;
 
@@ -7,87 +7,123 @@ public sealed class Category : BaseEntity
     public const int MaxNameLength = 100;
     public const int MaxNotesLength = 1000;
 
+    private readonly List<Subcategory> _subcategories = [];
+
     public Guid UserId { get; private set; }
     public string Name { get; private set; }
-    public CategoryGroup Group { get; private set; } = CategoryGroup.Other;
     public TransactionType Type { get; private set; }
-    public int MaxDaysToReverse { get; private set; }
+    public Icon Icon { get; private set; }
     public Color Color { get; private set; }
     public string? Notes { get; private set; }
-    public bool IsDeleted { get; private set; }
+    public bool IsArchived { get; private set; }
     public DateTime CreatedOnUtc { get; private set; }
     public DateTime? UpdatedOnUtc { get; private set; }
-    public DateTime? DeletedOnUtc { get; private set; }
+    public DateTime? ArchivedOnUtc { get; private set; }
+    public IReadOnlyCollection<Subcategory> Subcategories => _subcategories.AsReadOnly();
 
     private Category() : base(Guid.NewGuid())
     {
         Name = string.Empty;
     }
 
-    public static Category Create(
+    public static Result<Category> Create(
         Guid userId,
         string name,
-        CategoryGroup group,
         TransactionType type,
-        int maxDaysToReverse,
+        Icon icon,
         Color color,
         string? notes,
+        IReadOnlyCollection<string> subcategoryNames,
         DateTime createdOnUtc)
     {
         var category = new Category
         {
             UserId = userId,
             Name = name,
-            Group = group,
             Type = type,
-            MaxDaysToReverse = maxDaysToReverse,
+            Icon = icon,
             Color = color,
             Notes = notes,
-            IsDeleted = false,
+            IsArchived = false,
             CreatedOnUtc = createdOnUtc
         };
+
+        foreach (string subcategoryName in subcategoryNames)
+        {
+            Result<Subcategory> result = category.AppendSubcategory(subcategoryName, createdOnUtc);
+            if (!result.IsSuccessful)
+            {
+                return Result.Fail<Category>(result.Error);
+            }
+        }
 
         return category;
     }
 
     public Result<Category> Update(
         string name,
-        int maxDaysToReverse,
+        Icon icon,
         Color color,
-        CategoryGroup group,
         string? notes,
         DateTime updatedOnUtc)
     {
-        if (IsDeleted)
-        {
-            return Result.Fail<Category>(CategoryErrors.IsDeleted);
-        }
-
         Name = name;
-        MaxDaysToReverse = maxDaysToReverse;
+        Icon = icon;
         Color = color;
-        Group = group;
         Notes = notes;
         UpdatedOnUtc = updatedOnUtc;
 
         return this;
     }
 
-    public Result<Category> Delete(DateTime deletedOnUtc)
+    public Result<Subcategory> AddSubcategory(string name, DateTime createdOnUtc)
     {
-        if (IsDeleted)
+        Result<Subcategory> result = AppendSubcategory(name, createdOnUtc);
+        if (result.IsSuccessful)
         {
-            return Result.Fail<Category>(CategoryErrors.IsDeleted);
+            UpdatedOnUtc = createdOnUtc;
         }
 
-        IsDeleted = true;
-        DeletedOnUtc = deletedOnUtc;
+        return result;
+    }
+
+    public Result<Category> RenameSubcategory(Guid subcategoryId, string name, DateTime updatedOnUtc)
+    {
+        Subcategory? subcategory = FindSubcategory(subcategoryId);
+        if (subcategory is null)
+        {
+            return Result.Fail<Category>(CategoryErrors.SubcategoryNotFound);
+        }
+
+        if (HasSubcategoryNamed(name, subcategory.Id))
+        {
+            return Result.Fail<Category>(CategoryErrors.SubcategoryNameAlreadyExists);
+        }
+
+        subcategory.Rename(name, updatedOnUtc);
+        UpdatedOnUtc = updatedOnUtc;
 
         return this;
     }
 
-    internal bool IsAvailableToReverse(DateOnly dateToCompare, DateOnly currentDate)
+    private Result<Subcategory> AppendSubcategory(string name, DateTime createdOnUtc)
     {
-        return dateToCompare.AddDays(MaxDaysToReverse) >= currentDate;
+        if (HasSubcategoryNamed(name, null))
+        {
+            return Result.Fail<Subcategory>(CategoryErrors.SubcategoryNameAlreadyExists);
+        }
+
+        var subcategory = Subcategory.Create(this, name, createdOnUtc);
+        _subcategories.Add(subcategory);
+
+        return subcategory;
     }
+
+    private Subcategory? FindSubcategory(Guid subcategoryId) =>
+        _subcategories.Find(x => x.Id == subcategoryId);
+
+    private bool HasSubcategoryNamed(string name, Guid? excludedSubcategoryId) =>
+        _subcategories.Exists(x =>
+            x.Id != excludedSubcategoryId &&
+            string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
 }

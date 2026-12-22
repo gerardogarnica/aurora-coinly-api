@@ -8,24 +8,59 @@ public class CategoryTests : BaseTest
     public void Create_Should_SetProperties()
     {
         // Arrange
+        var userId = UserData.GetUser().Id;
 
         // Act
-        var category = Category.Create(
-            UserData.GetUser().Id,
+        var result = Category.Create(
+            userId,
             CategoryData.Name,
-            CategoryData.Group,
             TransactionType.Expense,
-            CategoryData.MaxDaysToReverse,
+            CategoryData.Icon,
             CategoryData.Color,
             CategoryData.Notes,
-            DateTime.UtcNow);
+            [CategoryData.SubcategoryName, CategoryData.SecondSubcategoryName],
+            CategoryData.CreatedOnUtc);
 
         // Assert
+        result.IsSuccessful.Should().BeTrue();
+        var category = result.Value;
+        category.UserId.Should().Be(userId);
         category.Name.Should().Be(CategoryData.Name);
         category.Type.Should().Be(TransactionType.Expense);
-        category.Group.Should().Be(CategoryData.Group);
+        category.Icon.Should().Be(CategoryData.Icon);
+        category.Color.Should().Be(CategoryData.Color);
         category.Notes.Should().Be(CategoryData.Notes);
-        category.IsDeleted.Should().Be(false);
+        category.IsArchived.Should().BeFalse();
+        category.CreatedOnUtc.Should().Be(CategoryData.CreatedOnUtc);
+        category.UpdatedOnUtc.Should().BeNull();
+        category.Subcategories.Select(x => x.Name).Should().Equal(CategoryData.SubcategoryName, CategoryData.SecondSubcategoryName);
+        category.Subcategories.Should().AllSatisfy(x =>
+        {
+            x.CategoryId.Should().Be(category.Id);
+            x.Type.Should().Be(TransactionType.Expense);
+            x.IsArchived.Should().BeFalse();
+        });
+    }
+
+    [Fact]
+    public void Create_Should_Fail_WhenSubcategoryNamesAreRepeated()
+    {
+        // Arrange
+
+        // Act
+        var result = Category.Create(
+            UserData.GetUser().Id,
+            CategoryData.Name,
+            TransactionType.Expense,
+            CategoryData.Icon,
+            CategoryData.Color,
+            CategoryData.Notes,
+            ["Peajes", "peajes"],
+            CategoryData.CreatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(CategoryErrors.SubcategoryNameAlreadyExists);
     }
 
     [Fact]
@@ -33,82 +68,98 @@ public class CategoryTests : BaseTest
     {
         // Arrange
         var category = CategoryData.GetCategory();
-        var updatedName = "Updated Name";
-        var updatedMaxDaysToReverse = 15;
-        var updatedColor = Color.Create("#FF0000").Value;
-        var updatedGroup = CategoryGroup.Entertainment;
-        var updatedNotes = "Updated Notes";
+        var icon = Icon.Create("bus").Value;
+        var color = Color.Create("#FF0000").Value;
 
         // Act
-        var result = category.Update(
-            updatedName,
-            updatedMaxDaysToReverse,
-            updatedColor,
-            updatedGroup,
-            updatedNotes,
-            DateTime.UtcNow);
+        var result = category.Update("Movilidad", icon, color, "Updated notes", CategoryData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeTrue();
-        category.Name.Should().Be(updatedName);
-        category.Notes.Should().Be(updatedNotes);
-        category.UpdatedOnUtc.Should().NotBeNull();
+        category.Name.Should().Be("Movilidad");
+        category.Icon.Should().Be(icon);
+        category.Color.Should().Be(color);
+        category.Notes.Should().Be("Updated notes");
+        category.Type.Should().Be(TransactionType.Expense);
+        category.UpdatedOnUtc.Should().Be(CategoryData.UpdatedOnUtc);
     }
 
     [Fact]
-    public void Update_Should_Fail_WhenIsDeleted()
+    public void AddSubcategory_Should_InheritCategoryType()
     {
         // Arrange
-        var category = CategoryData.GetCategory();
-        var updatedName = "Updated Name";
-        var updatedMaxDaysToReverse = 15;
-        var updatedColor = Color.Create("#FF0000").Value;
-        var updatedGroup = CategoryGroup.Entertainment;
-        var updatedNotes = "Updated Notes";
-
-        category.Delete(DateTime.UtcNow);
+        var category = CategoryData.GetCategory(TransactionType.Income);
 
         // Act
-        var result = category.Update(
-            updatedName,
-            updatedMaxDaysToReverse,
-            updatedColor,
-            updatedGroup,
-            updatedNotes,
-            DateTime.UtcNow);
-
-        // Assert
-        result.IsSuccessful.Should().BeFalse();
-        result.Error.Should().Be(CategoryErrors.IsDeleted);
-    }
-
-    [Fact]
-    public void Delete_Should_SetProperties()
-    {
-        // Arrange
-        var category = CategoryData.GetCategory();
-
-        // Act
-        var result = category.Delete(DateTime.UtcNow);
+        var result = category.AddSubcategory("Bonos", CategoryData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeTrue();
-        category.IsDeleted.Should().BeTrue();
-        category.DeletedOnUtc.Should().NotBeNull();
+        result.Value.Name.Should().Be("Bonos");
+        result.Value.Type.Should().Be(TransactionType.Income);
+        result.Value.CategoryId.Should().Be(category.Id);
+        category.Subcategories.Should().Contain(result.Value);
+        category.UpdatedOnUtc.Should().Be(CategoryData.UpdatedOnUtc);
     }
 
     [Fact]
-    public void Delete_Should_Fail_WhenIsDeleted()
+    public void AddSubcategory_Should_Fail_WhenNameExists()
     {
         // Arrange
         var category = CategoryData.GetCategory();
-        category.Delete(DateTime.UtcNow);
 
         // Act
-        var result = category.Delete(DateTime.UtcNow);
+        var result = category.AddSubcategory(CategoryData.SubcategoryName.ToUpperInvariant(), CategoryData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeFalse();
-        result.Error.Should().Be(CategoryErrors.IsDeleted);
+        result.Error.Should().Be(CategoryErrors.SubcategoryNameAlreadyExists);
+        category.Subcategories.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public void RenameSubcategory_Should_SetName()
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+        var subcategory = category.Subcategories.First();
+
+        // Act
+        var result = category.RenameSubcategory(subcategory.Id, "Gasolina", CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        subcategory.Name.Should().Be("Gasolina");
+        subcategory.UpdatedOnUtc.Should().Be(CategoryData.UpdatedOnUtc);
+        category.UpdatedOnUtc.Should().Be(CategoryData.UpdatedOnUtc);
+    }
+
+    [Fact]
+    public void RenameSubcategory_Should_Fail_WhenSubcategoryNotFound()
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+
+        // Act
+        var result = category.RenameSubcategory(Guid.NewGuid(), "Gasolina", CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(CategoryErrors.SubcategoryNotFound);
+    }
+
+    [Fact]
+    public void RenameSubcategory_Should_Fail_WhenNameExists()
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+        var subcategory = category.Subcategories.First();
+
+        // Act
+        var result = category.RenameSubcategory(subcategory.Id, CategoryData.SecondSubcategoryName, CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(CategoryErrors.SubcategoryNameAlreadyExists);
     }
 }
