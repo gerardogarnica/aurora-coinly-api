@@ -3727,7 +3727,7 @@ Esperado: 85 tests en verde.
 
 `BillingCycle` es opcional: EF Core lo lee como `null` cuando sus dos columnas son `null`. Las dos propiedades se mapean de forma explícita para conservar los nombres de columna actuales. No hay tests de Infrastructure: lo comprueban la migración (tarea 11) y la verificación final.
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Infrastructure/Configurations/PaymentMethodConfiguration.cs` (cambios):
 
@@ -3766,7 +3766,7 @@ Esperado: 85 tests en verde.
 +}
 ```
 
-- [ ] Verlo pasar
+- [x] Verlo pasar
 
 ```bash
 dotnet build src/Aurora.Coinly.Infrastructure
@@ -3774,7 +3774,7 @@ dotnet build src/Aurora.Coinly.Infrastructure
 
 Esperado: 0 errores y 0 avisos.
 
-- [ ] Commit: `Map payment method type and billing cycle` con los ficheros de esta tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Map payment method type and billing cycle` con los ficheros de esta tarea y este plan (autorizado por la aprobación del plan)
 
 ### Tarea 10: endpoints de métodos de pago y de gastos
 
