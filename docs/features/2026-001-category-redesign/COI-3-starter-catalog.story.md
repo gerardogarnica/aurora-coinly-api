@@ -4,7 +4,7 @@
 **Estado:** Aprobado
 **Tickets:** COI-3
 **Feature:** `docs/features/2026-001-category-redesign/feature.md`
-**Spec:** —
+**Spec:** `docs/features/2026-001-category-redesign/starter-catalog.design.md`
 
 ## Historia
 
