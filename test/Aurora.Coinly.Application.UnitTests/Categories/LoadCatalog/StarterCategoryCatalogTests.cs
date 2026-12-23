@@ -1,0 +1,73 @@
+using Aurora.Coinly.Application.Categories.LoadCatalog;
+
+namespace Aurora.Coinly.Application.UnitTests.Categories.LoadCatalog;
+
+public sealed class StarterCategoryCatalogTests
+{
+    [Fact]
+    public void Should_BuildEveryEntry_When_CreatedThroughTheDomain()
+    {
+        foreach (StarterCategoryCatalog.CatalogCategory entry in StarterCategoryCatalog.Categories)
+        {
+            // Arrange
+            Result<Icon> icon = Icon.Create(entry.Icon);
+            Result<Color> color = Color.Create(entry.Color);
+
+            // Act
+            Result<Category> category = Category.Create(
+                CategoryCommandData.UserId,
+                entry.Name,
+                entry.Type,
+                icon.Value,
+                color.Value,
+                null,
+                entry.Subcategories,
+                CategoryCommandData.UtcNow);
+
+            // Assert
+            icon.IsSuccessful.Should().BeTrue(entry.Icon);
+            color.IsSuccessful.Should().BeTrue(entry.Color);
+            category.IsSuccessful.Should().BeTrue(entry.Name);
+            category.Value.Subcategories.Should().HaveCount(entry.Subcategories.Count);
+        }
+    }
+
+    [Theory]
+    [InlineData(TransactionType.Expense, 14, 72)]
+    [InlineData(TransactionType.Income, 3, 10)]
+    public void Should_HaveExpectedCounts_When_GroupedByType(
+        TransactionType type,
+        int categoryCount,
+        int subcategoryCount)
+    {
+        // Act
+        var entries = StarterCategoryCatalog.Categories.Where(x => x.Type == type).ToList();
+
+        // Assert
+        entries.Should().HaveCount(categoryCount);
+        entries.Sum(x => x.Subcategories.Count).Should().Be(subcategoryCount);
+    }
+
+    [Fact]
+    public void Should_HaveUniqueCategoryNames_When_ComparedWithinType()
+    {
+        // Act
+        var groups = StarterCategoryCatalog.Categories
+            .GroupBy(x => (x.Type, Name: x.Name.ToUpperInvariant()))
+            .ToList();
+
+        // Assert
+        groups.Should().OnlyContain(x => x.Count() == 1);
+    }
+
+    [Fact]
+    public void Should_GiveEachCategoryADistinctColor_When_ComparingAllEntries()
+    {
+        // Act
+        var colors = StarterCategoryCatalog.Categories.Select(x => x.Color.ToUpperInvariant()).ToList();
+
+        // Assert
+        colors.Should().HaveCount(17);
+        colors.Should().OnlyHaveUniqueItems();
+    }
+}

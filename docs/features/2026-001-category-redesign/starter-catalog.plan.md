@@ -50,7 +50,7 @@
 - Crear: `src/Aurora.Coinly.Application/Categories/LoadCatalog/StarterCategoryCatalog.cs`
 - Test: `test/Aurora.Coinly.Application.UnitTests/Categories/LoadCatalog/StarterCategoryCatalogTests.cs`
 
-- [ ] Escribir el test que falla, en `test/Aurora.Coinly.Application.UnitTests/Categories/LoadCatalog/StarterCategoryCatalogTests.cs`:
+- [x] Escribir el test que falla, en `test/Aurora.Coinly.Application.UnitTests/Categories/LoadCatalog/StarterCategoryCatalogTests.cs`:
 
   ```csharp
   using Aurora.Coinly.Application.Categories.LoadCatalog;
@@ -128,7 +128,7 @@
   }
   ```
 
-- [ ] Para que compile, crear el stub en `src/Aurora.Coinly.Application/Categories/LoadCatalog/StarterCategoryCatalog.cs`:
+- [x] Para que compile, crear el stub en `src/Aurora.Coinly.Application/Categories/LoadCatalog/StarterCategoryCatalog.cs`:
 
   ```csharp
   namespace Aurora.Coinly.Application.Categories.LoadCatalog;
@@ -146,9 +146,9 @@
   }
   ```
 
-- [ ] Verlo fallar: `dotnet build "Aurora Coinly.slnx"` y después `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "Aurora.Coinly.Application.UnitTests.Categories.LoadCatalog.StarterCategoryCatalogTests"`. Fallo esperado: los dos casos de `Should_HaveExpectedCounts_When_GroupedByType` (0 entradas en lugar de 14 y 3) y `Should_GiveEachCategoryADistinctColor_When_ComparingAllEntries` (0 colores en lugar de 17). Los otros dos pasan sin entradas.
+- [x] Verlo fallar: `dotnet build "Aurora Coinly.slnx"` y después `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "Aurora.Coinly.Application.UnitTests.Categories.LoadCatalog.StarterCategoryCatalogTests"`. Fallo esperado: los dos casos de `Should_HaveExpectedCounts_When_GroupedByType` (0 entradas en lugar de 14 y 3) y `Should_GiveEachCategoryADistinctColor_When_ComparingAllEntries` (0 colores en lugar de 17). Los otros dos pasan sin entradas.
 
-- [ ] Implementar el catálogo completo en `src/Aurora.Coinly.Application/Categories/LoadCatalog/StarterCategoryCatalog.cs` (guardar en UTF-8; los nombres llevan tildes):
+- [x] Implementar el catálogo completo en `src/Aurora.Coinly.Application/Categories/LoadCatalog/StarterCategoryCatalog.cs` (guardar en UTF-8; los nombres llevan tildes):
 
   ```csharp
   namespace Aurora.Coinly.Application.Categories.LoadCatalog;
@@ -272,9 +272,9 @@
   }
   ```
 
-- [ ] Verlo pasar: `dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "Aurora.Coinly.Application.UnitTests.Categories.LoadCatalog.StarterCategoryCatalogTests"` → 5 tests pasan, exit 0.
-- [ ] `dotnet test test/Aurora.Coinly.ArchitectureTests --no-build` → exit 0.
-- [ ] Commit: `Add the starter category catalog` con `src/Aurora.Coinly.Application/Categories/LoadCatalog/StarterCategoryCatalog.cs`, `test/Aurora.Coinly.Application.UnitTests/Categories/LoadCatalog/StarterCategoryCatalogTests.cs` y este plan.
+- [x] Verlo pasar: `dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "Aurora.Coinly.Application.UnitTests.Categories.LoadCatalog.StarterCategoryCatalogTests"` → 5 tests pasan, exit 0.
+- [x] `dotnet test test/Aurora.Coinly.ArchitectureTests --no-build` → exit 0.
+- [x] Commit: `Add the starter category catalog` con `src/Aurora.Coinly.Application/Categories/LoadCatalog/StarterCategoryCatalog.cs`, `test/Aurora.Coinly.Application.UnitTests/Categories/LoadCatalog/StarterCategoryCatalogTests.cs` y este plan.
 
 ### Tarea 2: Comando y handler que cargan el catálogo
 
