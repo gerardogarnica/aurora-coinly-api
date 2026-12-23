@@ -3794,7 +3794,7 @@ Esperado: 0 errores y 0 avisos.
 
 Desde aquí la solución completa vuelve a compilar. `DELETE methods/{id}` desaparece y el cuerpo de `reactivate` es opcional.
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http` (cambios):
 
@@ -4208,7 +4208,7 @@ public sealed class ReactivatePaymentMethod : IBaseEndpoint
  }
 ```
 
-- [ ] Verlo pasar
+- [x] Verlo pasar
 
 ```bash
 dotnet test "Aurora Coinly.slnx"
@@ -4216,7 +4216,7 @@ dotnet test "Aurora Coinly.slnx"
 
 Esperado: 397 tests en verde, incluidos los de arquitectura, que comprueban por primera vez los tipos nuevos de las tareas 4 a 8.
 
-- [ ] Commit: `Expose payment method types and archiving in the API` con los ficheros de esta tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Expose payment method types and archiving in the API` con los ficheros de esta tarea y este plan (autorizado por la aprobación del plan)
 
 ### Tarea 11: migración `RedesignPaymentMethods`
 

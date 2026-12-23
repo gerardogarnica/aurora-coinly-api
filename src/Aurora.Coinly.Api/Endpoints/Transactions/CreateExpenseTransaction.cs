@@ -20,9 +20,7 @@ public sealed class CreateExpenseTransaction : IBaseEndpoint
                     request.TransactionDate,
                     request.CurrencyCode,
                     request.Amount,
-                    request.Notes,
-                    request.MakePayment,
-                    request.WalletId);
+                    request.Notes);
 
                 Result<Guid> result = await handler.Handle(command, cancellationToken);
 
@@ -46,7 +44,5 @@ public sealed class CreateExpenseTransaction : IBaseEndpoint
         DateOnly TransactionDate,
         string CurrencyCode,
         decimal Amount,
-        string? Notes,
-        bool MakePayment,
-        Guid? WalletId);
+        string? Notes);
 }

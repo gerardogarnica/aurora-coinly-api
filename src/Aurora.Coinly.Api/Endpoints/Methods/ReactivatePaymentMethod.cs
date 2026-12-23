@@ -1,19 +1,20 @@
-﻿using Aurora.Coinly.Application.Methods.Delete;
+using Aurora.Coinly.Application.Methods.Reactivate;
 
 namespace Aurora.Coinly.Api.Endpoints.Methods;
 
-public sealed class DeletePaymentMethod : IBaseEndpoint
+public sealed class ReactivatePaymentMethod : IBaseEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapDelete(
-            "methods/{id}",
+        app.MapPut(
+            "methods/{id}/reactivate",
             async (
                 Guid id,
-                ICommandHandler<DeletePaymentMethodCommand> handler,
+                [FromBody] ReactivatePaymentMethodRequest? request,
+                ICommandHandler<ReactivatePaymentMethodCommand> handler,
                 CancellationToken cancellationToken) =>
             {
-                var command = new DeletePaymentMethodCommand(id);
+                var command = new ReactivatePaymentMethodCommand(id, request?.WalletId);
 
                 Result result = await handler.Handle(command, cancellationToken);
 
@@ -22,10 +23,14 @@ public sealed class DeletePaymentMethod : IBaseEndpoint
                     ApiResponses.Problem);
             })
             .RequireAuthorization()
-            .WithName("DeletePaymentMethod")
+            .WithName("ReactivatePaymentMethod")
             .WithTags(EndpointTags.PaymentMethods)
             .Produces(StatusCodes.Status202Accepted)
             .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
+            .Produces<ProblemDetails>(StatusCodes.Status404NotFound)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     }
+
+    // The body is optional: it is only needed to give the method another wallet
+    internal sealed record ReactivatePaymentMethodRequest(Guid? WalletId);
 }

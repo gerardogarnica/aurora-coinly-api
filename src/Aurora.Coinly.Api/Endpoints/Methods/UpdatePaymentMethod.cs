@@ -17,12 +17,9 @@ public sealed class UpdatePaymentMethod : IBaseEndpoint
                 var command = new UpdatePaymentMethodCommand(
                     id,
                     request.Name,
-                    request.AllowRecurring,
-                    request.AutoMarkAsPaid,
-                    request.RelatedWalletId,
-                    request.MaxDaysToReverse,
-                    request.SuggestedPaymentDay,
+                    request.WalletId,
                     request.StatementCutoffDay,
+                    request.SuggestedPaymentDay,
                     request.Notes);
 
                 Result result = await handler.Handle(command, cancellationToken);
@@ -36,16 +33,14 @@ public sealed class UpdatePaymentMethod : IBaseEndpoint
             .WithTags(EndpointTags.PaymentMethods)
             .Produces(StatusCodes.Status202Accepted)
             .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
+            .Produces<ProblemDetails>(StatusCodes.Status404NotFound)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     }
 
     internal sealed record UpdatePaymentMethodRequest(
         string Name,
-        bool AllowRecurring,
-        bool AutoMarkAsPaid,
-        Guid RelatedWalletId,
-        int MaxDaysToReverse,
-        int? SuggestedPaymentDay,
+        Guid? WalletId,
         int? StatementCutoffDay,
+        int? SuggestedPaymentDay,
         string? Notes);
 }

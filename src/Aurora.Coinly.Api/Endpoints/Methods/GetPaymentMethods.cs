@@ -1,5 +1,4 @@
-﻿using Aurora.Coinly.Application.Methods;
-using Aurora.Coinly.Application.Methods.GetList;
+﻿using Aurora.Coinly.Application.Methods.GetList;
 
 namespace Aurora.Coinly.Api.Endpoints.Methods;
 
@@ -10,20 +9,20 @@ public sealed class GetPaymentMethods : IBaseEndpoint
         app.MapGet(
             "methods",
             async (
-                [FromQuery(Name = "deleted")] bool showDeleted,
-                IQueryHandler<GetPaymentMethodListQuery, IReadOnlyCollection<PaymentMethodModel>> handler,
-                CancellationToken cancellationToken) =>
+                IQueryHandler<GetPaymentMethodListQuery, IReadOnlyCollection<PaymentMethodSummaryResponse>> handler,
+                CancellationToken cancellationToken,
+                [FromQuery(Name = "archived")] bool showArchived = false) =>
             {
-                var query = new GetPaymentMethodListQuery(showDeleted);
+                var query = new GetPaymentMethodListQuery(showArchived);
 
-                Result<IReadOnlyCollection<PaymentMethodModel>> result = await handler.Handle(query, cancellationToken);
+                Result<IReadOnlyCollection<PaymentMethodSummaryResponse>> result = await handler.Handle(query, cancellationToken);
 
                 return result.Match(Results.Ok, ApiResponses.Problem);
             })
             .RequireAuthorization()
             .WithName("GetPaymentMethods")
             .WithTags(EndpointTags.PaymentMethods)
-            .Produces<IReadOnlyCollection<PaymentMethodModel>>(StatusCodes.Status200OK)
+            .Produces<IReadOnlyCollection<PaymentMethodSummaryResponse>>(StatusCodes.Status200OK)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     }
 }
