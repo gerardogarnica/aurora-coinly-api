@@ -4441,7 +4441,7 @@ Esperado: 397 tests en verde y `No changes have been made to the model since the
 
 Solo documentación.
 
-- [ ] Actualizar los documentos
+- [x] Actualizar los documentos
 
 `.claude/rules/domain-model.md` (cambios):
 
@@ -4550,7 +4550,7 @@ Solo documentación.
  
 ```
 
-- [ ] Comprobar que todo sigue en verde
+- [x] Comprobar que todo sigue en verde
 
 ```bash
 dotnet test "Aurora Coinly.slnx"
@@ -4558,7 +4558,7 @@ dotnet test "Aurora Coinly.slnx"
 
 Esperado: 397 tests en verde.
 
-- [ ] Commit: `Document payment method types and archiving` con los ficheros de esta tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Document payment method types and archiving` con los ficheros de esta tarea y este plan (autorizado por la aprobación del plan)
 
 ## Verificación final
 

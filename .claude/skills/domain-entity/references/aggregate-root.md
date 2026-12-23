@@ -180,7 +180,7 @@ public sealed class {Entity} : BaseEntity
 
 ### Existing entities
 
-`User`, `UserToken`, `Category` and `Subcategory` follow this shape. `Wallet`, `Budget`, `Transaction`, `PaymentMethod`, `MonthlySummary` and their children still build through the parameterless constructor with an object initializer. Move one to this shape when you change its factory, not in an unrelated change.
+`User`, `UserToken`, `Category`, `Subcategory` and `PaymentMethod` follow this shape. `Wallet`, `Budget`, `Transaction`, `MonthlySummary` and their children still build through the parameterless constructor with an object initializer. Move one to this shape when you change its factory, not in an unrelated change.
 
 ## Child entity
 

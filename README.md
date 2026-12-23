@@ -68,10 +68,10 @@ The current version is **1.0.0**.
 ### Transactions
 
 - **Income** (`POST /aurora/coinly/transactions/income`): Record income with a category and a wallet. It is paid into the wallet when created.
-- **Expense** (`POST /aurora/coinly/transactions/expense`): Record expenses with a category and a payment method, which determines the max payment date. It can be paid from a wallet when created.
+- **Expense** (`POST /aurora/coinly/transactions/expense`): Record expenses with a category and a payment method, whose type decides the rest: an immediate method pays it at once from its wallet, and a credit method leaves it pending with its max payment date.
 - **Statuses**: Pending, Paid, Removed.
 - **Pay transactions** (`PUT /aurora/coinly/transactions/pay`): Pay one or more transactions from a wallet.
-- **Undo payment** (`PUT /aurora/coinly/transactions/{id}/undopayment`): Return a paid transaction to Pending.
+- **Undo payment** (`PUT /aurora/coinly/transactions/{id}/undopayment`): Return a paid transaction to Pending. Not available for expenses paid with an immediate method.
 - **Remove** (`DELETE /aurora/coinly/transactions/{id}`): Mark a pending transaction as Removed.
 - **Filtered listing**: By date range, status, category, payment method, and date type (transaction or payment).
 - **Automatic monthly summary**: Paid income and expenses automatically update monthly totals (MonthlySummary).
@@ -92,9 +92,10 @@ The current version is **1.0.0**.
 
 ### Payment Methods
 
-- **Payment method CRUD**: Create, list, get by ID, update, and delete.
+- **Payment method management**: Create, list, get by ID, update, archive, and reactivate.
+- **Payment method type**: Immediate (linked to a wallet, the expense is paid when recorded) or Credit (no wallet, with a statement cutoff day and a payment day).
 - **Default method**: Endpoint to set a method as default (`PUT /aurora/coinly/methods/{id}/default`).
-- Used in expenses, and linked to a wallet.
+- Archived methods are kept in past expenses but can't be used in new ones.
 
 ### Dashboard and Insights
 
