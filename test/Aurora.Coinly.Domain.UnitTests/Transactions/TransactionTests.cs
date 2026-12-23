@@ -172,7 +172,7 @@ public class TransactionTests : BaseTest
             DateTime.UtcNow);
 
         // Act
-        var result = transaction.UndoPayment(DateTime.UtcNow, DateOnly.FromDateTime(DateTime.UtcNow));
+        var result = transaction.UndoPayment(DateTime.UtcNow);
         transaction = result.Value;
 
         // Assert
@@ -196,7 +196,7 @@ public class TransactionTests : BaseTest
             DateTime.UtcNow);
 
         // Act
-        var result = transaction.UndoPayment(DateTime.UtcNow, DateOnly.FromDateTime(DateTime.UtcNow));
+        var result = transaction.UndoPayment(DateTime.UtcNow);
         transaction = result.Value;
 
         // Assert
@@ -214,7 +214,7 @@ public class TransactionTests : BaseTest
         var transaction = TransactionData.GetTransaction(category, paymentMethod);
 
         // Act
-        var result = transaction.UndoPayment(DateTime.UtcNow, DateOnly.FromDateTime(DateTime.UtcNow));
+        var result = transaction.UndoPayment(DateTime.UtcNow);
 
         // Assert
         result.IsSuccessful.Should().BeFalse();

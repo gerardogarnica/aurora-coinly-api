@@ -323,7 +323,7 @@ Esperado: 16 tests en verde.
 
 `PaymentMethod` pasa a la forma de la skill (segundo constructor privado, `Result` en `Create`). `Transaction` y `Wallet` solo cambian lo necesario para compilar: `UndoPayment` pierde `today` y `Wallet.Delete` mira `IsArchived`. Desde aquí hasta la tarea 10 la solución completa no compila.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Domain.UnitTests/Budgets/BudgetTests.cs` (cambios):
 
@@ -995,7 +995,7 @@ public class PaymentMethodTests : BaseTest
  
 ```
 
-- [ ] Verlos fallar
+- [x] Verlos fallar
 
 ```bash
 dotnet test test/Aurora.Coinly.Domain.UnitTests
@@ -1003,7 +1003,7 @@ dotnet test test/Aurora.Coinly.Domain.UnitTests
 
 No compila: `CS0246` sobre `PaymentMethodType`.
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Domain/Methods/PaymentMethod.cs` (contenido completo, reemplaza al actual):
 
@@ -1338,7 +1338,7 @@ public enum PaymentMethodType
          }
 ```
 
-- [ ] Verlo pasar
+- [x] Verlo pasar
 
 ```bash
 dotnet test test/Aurora.Coinly.Domain.UnitTests
@@ -1346,7 +1346,7 @@ dotnet test test/Aurora.Coinly.Domain.UnitTests
 
 Esperado: 259 tests en verde.
 
-- [ ] Commit: `Give payment methods a type and archive them instead of deleting` con los ficheros de esta tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Give payment methods a type and archive them instead of deleting` con los ficheros de esta tarea y este plan (autorizado por la aprobación del plan)
 
 ### Tarea 3: reglas del tipo, la moneda y el archivado en transacciones y wallets
 

@@ -135,7 +135,7 @@ public sealed class Transaction : BaseEntity
         return this;
     }
 
-    public Result<Transaction> UndoPayment(DateTime unpaidOnUtc, DateOnly today)
+    public Result<Transaction> UndoPayment(DateTime unpaidOnUtc)
     {
         if (Status != TransactionStatus.Paid)
         {
@@ -145,11 +145,6 @@ public sealed class Transaction : BaseEntity
         if (!WalletIsAvailableForUndoPayment())
         {
             return Result.Fail<Transaction>(WalletErrors.InsufficientFunds);
-        }
-
-        if (!PaymentMethodIsAvailableToReverse(today))
-        {
-            return Result.Fail<Transaction>(PaymentMethodErrors.IsUnavailableToReverse);
         }
 
         var paymentDate = PaymentDate!.Value;
@@ -183,16 +178,5 @@ public sealed class Transaction : BaseEntity
             TransactionType.Expense => true,
             _ => false
         };
-    }
-
-    private bool PaymentMethodIsAvailableToReverse(DateOnly today)
-    {
-        // Income transactions do not have a payment method to reverse
-        if (Type is TransactionType.Income)
-        {
-            return true;
-        }
-
-        return PaymentMethod?.IsAvailableToReverse(PaymentDate!.Value, today) ?? false;
     }
 }

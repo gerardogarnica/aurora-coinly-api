@@ -563,7 +563,7 @@ public class WalletTests : BaseTest
         var paymentDate = DateOnly.FromDateTime(DateTime.UtcNow);
         transaction.Pay(wallet, paymentDate, DateTime.UtcNow);
         
-        transaction.UndoPayment(DateTime.UtcNow, DateOnly.FromDateTime(DateTime.UtcNow));
+        transaction.UndoPayment(DateTime.UtcNow);
 
         // Act
         var result = wallet.RemoveTransaction(transaction);
@@ -585,7 +585,7 @@ public class WalletTests : BaseTest
         wallet.Withdraw(transaction, DateTime.UtcNow);
         wallet.ClearDomainEvents();
 
-        transaction.UndoPayment(DateTime.UtcNow, DateOnly.FromDateTime(DateTime.UtcNow));
+        transaction.UndoPayment(DateTime.UtcNow);
 
         // Act
         var result = wallet.RemoveTransaction(transaction);
@@ -609,7 +609,7 @@ public class WalletTests : BaseTest
         transaction.Pay(wallet, paymentDate, DateTime.UtcNow);
         wallet.Withdraw(transaction, DateTime.UtcNow);
 
-        transaction.UndoPayment(DateTime.UtcNow, DateOnly.FromDateTime(DateTime.UtcNow));
+        transaction.UndoPayment(DateTime.UtcNow);
 
         wallet.Delete(DateTime.UtcNow);
 

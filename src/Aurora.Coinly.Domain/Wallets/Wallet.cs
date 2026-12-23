@@ -252,7 +252,7 @@ public sealed class Wallet : BaseEntity
             return Result.Fail<Wallet>(WalletErrors.IsDeleted);
         }
 
-        if (_methods.Any(x => !x.IsDeleted))
+        if (_methods.Any(x => !x.IsArchived))
         {
             return Result.Fail<Wallet>(WalletErrors.HasActivePaymentMethods);
         }
