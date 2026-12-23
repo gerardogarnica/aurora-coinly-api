@@ -6,20 +6,20 @@ internal sealed class CreateExpenseTransactionHandler(
     IDateTimeService dateTimeService) : ICommandHandler<CreateExpenseTransactionCommand, Guid>
 {
     public async Task<Result<Guid>> Handle(
-        CreateExpenseTransactionCommand request,
+        CreateExpenseTransactionCommand command,
         CancellationToken cancellationToken)
     {
         // Get subcategory
         Subcategory? subcategory = await dbContext
             .Subcategories
             .Include(x => x.Category)
-            .SingleOrDefaultAsync(x => x.Id == request.SubcategoryId && x.Category.UserId == userContext.UserId, cancellationToken);
+            .SingleOrDefaultAsync(x => x.Id == command.SubcategoryId && x.Category.UserId == userContext.UserId, cancellationToken);
 
         if (subcategory is null)
         {
             bool isCategory = await dbContext
                 .Categories
-                .AnyAsync(x => x.Id == request.SubcategoryId && x.UserId == userContext.UserId, cancellationToken);
+                .AnyAsync(x => x.Id == command.SubcategoryId && x.UserId == userContext.UserId, cancellationToken);
 
             return Result.Fail<Guid>(isCategory ? CategoryErrors.SubcategoryRequired : CategoryErrors.SubcategoryNotFound);
         }
@@ -32,7 +32,8 @@ internal sealed class CreateExpenseTransactionHandler(
         // Get payment method
         PaymentMethod? method = await dbContext
             .PaymentMethods
-            .SingleOrDefaultAsync(x => x.Id == request.PaymentMethodId && x.UserId == userContext.UserId, cancellationToken);
+            .Include(x => x.Wallet)
+            .SingleOrDefaultAsync(x => x.Id == command.PaymentMethodId && x.UserId == userContext.UserId, cancellationToken);
 
         if (method is null)
         {
@@ -40,15 +41,15 @@ internal sealed class CreateExpenseTransactionHandler(
         }
 
         // Create transaction
-        var result = Transaction.Create(
+        Result<Transaction> result = Transaction.Create(
             userContext.UserId,
-            request.Description,
+            command.Description,
             subcategory,
-            request.TransactionDate,
-            method.GetMaxPaymentDate(request.TransactionDate),
-            new Money(request.Amount, Currency.FromCode(request.CurrencyCode)),
+            command.TransactionDate,
+            method.GetMaxPaymentDate(command.TransactionDate),
+            new Money(command.Amount, Currency.FromCode(command.CurrencyCode)),
             method,
-            request.Notes,
+            command.Notes,
             dateTimeService.UtcNow);
 
         if (!result.IsSuccessful)
@@ -56,27 +57,17 @@ internal sealed class CreateExpenseTransactionHandler(
             return Result.Fail<Guid>(result.Error);
         }
 
-        var transaction = result.Value;
+        Transaction transaction = result.Value;
 
-        // Pay transaction when requested from the command
-        if (request.MakePayment)
+        // An immediate method pays the expense from its wallet; a credit one leaves it pending
+        if (method.Type is PaymentMethodType.Immediate)
         {
-            if (request.WalletId is null)
+            if (method.Wallet is null)
             {
-                return Result.Fail<Guid>(WalletErrors.NotFound);
+                return Result.Fail<Guid>(PaymentMethodErrors.WalletRequired);
             }
 
-            Wallet? wallet = await dbContext
-                .Wallets
-                .Include(x => x.Methods)
-                .SingleOrDefaultAsync(x => x.Id == request.WalletId.Value && x.UserId == userContext.UserId, cancellationToken);
-
-            if (wallet is null)
-            {
-                return Result.Fail<Guid>(WalletErrors.NotFound);
-            }
-
-            result = transaction.Pay(wallet, request.TransactionDate, dateTimeService.UtcNow);
+            result = transaction.Pay(method.Wallet, command.TransactionDate, dateTimeService.UtcNow);
             if (!result.IsSuccessful)
             {
                 return Result.Fail<Guid>(result.Error);

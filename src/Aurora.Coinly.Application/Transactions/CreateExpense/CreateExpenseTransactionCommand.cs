@@ -7,6 +7,4 @@ public sealed record CreateExpenseTransactionCommand(
     DateOnly TransactionDate,
     string CurrencyCode,
     decimal Amount,
-    string? Notes,
-    bool MakePayment,
-    Guid? WalletId) : ICommand<Guid>;
+    string? Notes) : ICommand<Guid>;

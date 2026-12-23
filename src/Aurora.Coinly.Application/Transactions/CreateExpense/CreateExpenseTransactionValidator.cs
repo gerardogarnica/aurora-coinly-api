@@ -25,9 +25,5 @@ internal sealed class CreateExpenseTransactionValidator : AbstractValidator<Crea
             .MustBePositiveAmount();
 
         RuleFor(x => x.Notes).MaximumLength(Transaction.MaxNotesLength);
-
-        RuleFor(x => x.WalletId)
-            .NotNull()
-            .When(x => x.MakePayment);
     }
 }

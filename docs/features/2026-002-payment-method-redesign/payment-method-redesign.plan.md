@@ -2865,7 +2865,7 @@ Esperado: 71 tests en verde.
 
 El comando pierde `MakePayment` y `WalletId`. El gasto se añade al contexto solo después de pagarlo, así que un pago fallido no guarda nada.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Transactions/CreateExpense/CreateExpenseTransactionHandlerTests.cs` (cambios):
 
@@ -2990,7 +2990,7 @@ El comando pierde `MakePayment` y `WalletId`. El gasto se añade al contexto sol
          _dbContext.Seed(c => c.Categories, categories);
 ```
 
-- [ ] Verlos fallar
+- [x] Verlos fallar
 
 ```bash
 dotnet test test/Aurora.Coinly.Application.UnitTests
@@ -2998,7 +2998,7 @@ dotnet test test/Aurora.Coinly.Application.UnitTests
 
 No compila: `CS7036`, porque el comando aún exige `MakePayment` y `WalletId`.
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Transactions/CreateExpense/CreateExpenseTransactionCommand.cs` (cambios):
 
@@ -3135,7 +3135,7 @@ No compila: `CS7036`, porque el comando aún exige `MakePayment` y `WalletId`.
  }
 ```
 
-- [ ] Verlo pasar
+- [x] Verlo pasar
 
 ```bash
 dotnet test test/Aurora.Coinly.Application.UnitTests
@@ -3143,7 +3143,7 @@ dotnet test test/Aurora.Coinly.Application.UnitTests
 
 Esperado: 76 tests en verde.
 
-- [ ] Commit: `Pay expenses according to the payment method type` con los ficheros de esta tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Pay expenses according to the payment method type` con los ficheros de esta tarea y este plan (autorizado por la aprobación del plan)
 
 ### Tarea 7: respuestas propias de cada consulta
 
