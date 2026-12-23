@@ -2651,7 +2651,7 @@ Esperado: 67 tests en verde.
 
 El handler carga el wallet actual con `Include`: sin él, un método de contado cuyo wallet sigue activo no se podría reactivar.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Methods/Reactivate/ReactivatePaymentMethodHandlerTests.cs` (nuevo):
 
@@ -2755,7 +2755,7 @@ public sealed class ReactivatePaymentMethodHandlerTests
 }
 ```
 
-- [ ] Verlos fallar
+- [x] Verlos fallar
 
 ```bash
 dotnet test test/Aurora.Coinly.Application.UnitTests
@@ -2763,7 +2763,7 @@ dotnet test test/Aurora.Coinly.Application.UnitTests
 
 No compila: `CS0234` y `CS0246` sobre `Aurora.Coinly.Application.Methods.Reactivate` y sus tipos.
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Methods/Reactivate/ReactivatePaymentMethodCommand.cs` (nuevo):
 
@@ -2843,7 +2843,7 @@ internal sealed class ReactivatePaymentMethodValidator : AbstractValidator<React
 }
 ```
 
-- [ ] Verlo pasar
+- [x] Verlo pasar
 
 ```bash
 dotnet test test/Aurora.Coinly.Application.UnitTests
@@ -2851,7 +2851,7 @@ dotnet test test/Aurora.Coinly.Application.UnitTests
 
 Esperado: 71 tests en verde.
 
-- [ ] Commit: `Reactivate archived payment methods` con los ficheros de esta tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Reactivate archived payment methods` con los ficheros de esta tarea y este plan (autorizado por la aprobación del plan)
 
 ### Tarea 6: registrar un gasto según el tipo de su método
 
