@@ -1,9 +1,9 @@
 # Categorías en dos niveles, archivado y desglose en el dashboard — Diseño
 
 **Fecha:** 2026-12-21
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-1, COI-2, COI-4
-**Rama:** `feature/category-redesign` · **PR:** —
+**Rama:** `feature/category-redesign` · **PR:** #12
 **Plan:** `docs/features/2026-001-category-redesign/category-redesign.plan.md`
 
 ## 1. Contexto y problema

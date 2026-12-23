@@ -1,9 +1,9 @@
 # Categorías en dos niveles, archivado y desglose en el dashboard — Plan de implementación
 
 **Fecha:** 2026-12-22
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-1, COI-2, COI-4
-**Rama:** `feature/category-redesign` · **PR:** —
+**Rama:** `feature/category-redesign` · **PR:** #12
 **Spec:** `docs/features/2026-001-category-redesign/category-redesign.design.md`
 
 **Objetivo:** reemplazar las categorías planas por categorías con subcategorías, archivables y reactivables, con las transacciones siempre en una subcategoría y el dashboard desglosado por categoría y subcategoría.

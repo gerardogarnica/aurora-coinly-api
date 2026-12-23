@@ -1,9 +1,9 @@
 # Catálogo sugerido de categorías — Plan de implementación
 
 **Fecha:** 2026-12-22
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-3
-**Rama:** `feature/category-redesign` · **PR:** —
+**Rama:** `feature/category-redesign` · **PR:** #12
 **Spec:** `docs/features/2026-001-category-redesign/starter-catalog.design.md`
 
 **Objetivo:** que una persona sin categorías pueda cargar con una sola petición el catálogo sugerido de 17 categorías (14 de gasto con 72 subcategorías y 3 de ingreso con 10) y usarlo como si lo hubiera creado ella.

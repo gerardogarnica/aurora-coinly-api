@@ -1,9 +1,9 @@
 # Catálogo sugerido de categorías — Diseño
 
 **Fecha:** 2026-12-22
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-3
-**Rama:** `feature/category-redesign` · **PR:** —
+**Rama:** `feature/category-redesign` · **PR:** #12
 **Plan:** `docs/features/2026-001-category-redesign/starter-catalog.plan.md`
 
 ## 1. Contexto y problema

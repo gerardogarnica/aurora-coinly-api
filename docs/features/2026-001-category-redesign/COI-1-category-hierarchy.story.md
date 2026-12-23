@@ -1,7 +1,7 @@
 # Organizar categorías en categoría y subcategoría — Historia
 
 **Fecha:** 2026-12-21
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-1
 **Feature:** `docs/features/2026-001-category-redesign/feature.md`
 **Spec:** `docs/features/2026-001-category-redesign/category-redesign.design.md`

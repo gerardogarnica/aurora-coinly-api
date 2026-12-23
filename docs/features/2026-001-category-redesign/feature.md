@@ -1,7 +1,7 @@
 # Reingeniería de categorías (Coinly 2.0) — Feature
 
 **Fecha:** 2026-12-21
-**Estado:** Aprobado
+**Estado:** Implementado
 **Milestone:** Reingeniería de Categorías
 **Historias:** `docs/features/2026-001-category-redesign/COI-1-category-hierarchy.story.md`, `docs/features/2026-001-category-redesign/COI-2-category-archiving.story.md`, `docs/features/2026-001-category-redesign/COI-3-starter-catalog.story.md`, `docs/features/2026-001-category-redesign/COI-4-dashboard-category-breakdown.story.md`
 
