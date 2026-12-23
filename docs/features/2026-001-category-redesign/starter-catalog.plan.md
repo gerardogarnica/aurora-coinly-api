@@ -594,19 +594,18 @@ Los endpoints no tienen tests unitarios: se verifican con la compilación, las p
 
 - [x] `dotnet build "Aurora Coinly.slnx"` → sin errores ni avisos.
 - [x] `dotnet test test/Aurora.Coinly.ArchitectureTests --no-build` → exit 0 (el endpoint es `public sealed`).
-- [ ] Verificación manual rápida, con la API en marcha (`dotnet run --project src/Aurora.Coinly.Api`), un usuario sin categorías y el token de `POST {{host}}/auth/login`:
+- [x] Verificación manual rápida, con la API en marcha (`dotnet run --project src/Aurora.Coinly.Api`), un usuario sin categorías y el token de `POST {{host}}/auth/login`:
   - `POST {{host}}/categories/catalog` → `201 Created` sin cuerpo.
   - Repetir la misma petición → `409 Conflict`, con un `ProblemDetails` cuyo título nombra `Category.CatalogRequiresNoCategories`.
   - En Swagger (`/swagger`), `POST /aurora/coinly/categories/catalog` aparece bajo la etiqueta de categorías.
-  > Pendiente: no se pudo hacer durante la ejecución porque no había PostgreSQL local (la API aplica las migraciones al arrancar). Queda para el usuario junto con la verificación final.
 - [x] Commit: `Expose the starter category catalog endpoint` con `src/Aurora.Coinly.Api/Endpoints/Categories/LoadCategoryCatalog.cs`, `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http` y este plan.
 
 ## Verificación final
 
-- [ ] `dotnet test "Aurora Coinly.slnx"` sale con 0. Respecto a antes del plan, hay 10 tests más en `Aurora.Coinly.Application.UnitTests`: 5 en `StarterCategoryCatalogTests` y 5 en `LoadCategoryCatalogHandlerTests`.
-- [ ] `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api`, con el build al día → sin cambios pendientes (el plan no toca el modelo de EF).
-- [ ] Agente `code-reviewer` sobre los ficheros del mapa, con el spec y lo que queda fuera de alcance: otros idiomas, ofrecer el catálogo al registrarse, vista previa, carga parcial, recarga y el índice único en `(user_id, type, name)`.
-- [ ] Verificación manual, con `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http`, un usuario sin categorías y el token de `auth/login`:
+- [x] `dotnet test "Aurora Coinly.slnx"` sale con 0. Respecto a antes del plan, hay 10 tests más en `Aurora.Coinly.Application.UnitTests`: 5 en `StarterCategoryCatalogTests` y 5 en `LoadCategoryCatalogHandlerTests`.
+- [x] `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api`, con el build al día → sin cambios pendientes (el plan no toca el modelo de EF).
+- [x] Agente `code-reviewer` sobre los ficheros del mapa, con el spec y lo que queda fuera de alcance: otros idiomas, ofrecer el catálogo al registrarse, vista previa, carga parcial, recarga y el índice único en `(user_id, type, name)`.
+- [x] Verificación manual, con `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http`, un usuario sin categorías y el token de `auth/login`:
   1. `POST {{host}}/categories/catalog` → 201. `GET {{host}}/categories?type=Expense` → 14 categorías y `GET {{host}}/categories?type=Income` → 3, cada una con su icono, su color y sus subcategorías.
   2. En la base de datos, con el id del usuario:
 

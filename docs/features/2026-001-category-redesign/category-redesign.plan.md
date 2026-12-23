@@ -4143,10 +4143,10 @@ Categories are archived instead (`IsArchived`, `ArchivedOnUtc`, `Archive`/`React
 
 ## Verificación final
 
-- [ ] `dotnet test "Aurora Coinly.slnx"` sale con 0.
-- [ ] `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` no informa cambios.
-- [ ] Agente `code-reviewer` con la lista de ficheros de este plan, el spec y lo que queda fuera de alcance (catálogo COI-3, clasificación de presupuesto, error de "deshacer pago", multimoneda).
-- [ ] Verificación manual con `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http`, la API en marcha (`dotnet run --project src/Aurora.Coinly.Api`) y el token de `auth/login`:
+- [x] `dotnet test "Aurora Coinly.slnx"` sale con 0.
+- [x] `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` no informa cambios.
+- [x] Agente `code-reviewer` con la lista de ficheros de este plan, el spec y lo que queda fuera de alcance (catálogo COI-3, clasificación de presupuesto, error de "deshacer pago", multimoneda).
+- [x] Verificación manual con `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http`, la API en marcha (`dotnet run --project src/Aurora.Coinly.Api`) y el token de `auth/login`:
   - **COI-1.1:** crear "Transporte" (gasto, icono `car`) con "Combustible" y "Peajes" → 201; `GET categories` la muestra con sus dos subcategorías y sin grupo ni días.
   - **COI-1.2:** registrar un gasto en "Peajes"; renombrar la categoría y la subcategoría y cambiar el icono → `GET transactions` muestra los datos nuevos en la transacción.
   - **COI-1.3:** mover "Peajes" a otra categoría de gasto → 202 y su transacción aparece filtrando por la categoría nueva (`cid`); moverla a una de ingreso → 400 `Category.TypeMismatch`. En la base, `coinly.subcategories.category_id` de "Peajes" cambió y la fila sigue existiendo.
