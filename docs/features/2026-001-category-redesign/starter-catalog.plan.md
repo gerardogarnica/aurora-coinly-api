@@ -288,7 +288,7 @@ El error de dominio entra en esta tarea, como pide el paso 2 de `create-feature`
 - Crear: `src/Aurora.Coinly.Application/Categories/LoadCatalog/LoadCategoryCatalogHandler.cs`
 - Test: `test/Aurora.Coinly.Application.UnitTests/Categories/LoadCatalog/LoadCategoryCatalogHandlerTests.cs`
 
-- [ ] Escribir el test que falla, en `test/Aurora.Coinly.Application.UnitTests/Categories/LoadCatalog/LoadCategoryCatalogHandlerTests.cs`:
+- [x] Escribir el test que falla, en `test/Aurora.Coinly.Application.UnitTests/Categories/LoadCatalog/LoadCategoryCatalogHandlerTests.cs`:
 
   ```csharp
   using Aurora.Coinly.Application.Categories.LoadCatalog;
@@ -430,7 +430,7 @@ El error de dominio entra en esta tarea, como pide el paso 2 de `create-feature`
   }
   ```
 
-- [ ] Para que compile, añadir el error de dominio (código definitivo) al final de `src/Aurora.Coinly.Domain/Categories/CategoryErrors.cs`, justo después de `SameCategory`:
+- [x] Para que compile, añadir el error de dominio (código definitivo) al final de `src/Aurora.Coinly.Domain/Categories/CategoryErrors.cs`, justo después de `SameCategory`:
 
   ```csharp
       public static readonly BaseError CatalogRequiresNoCategories = BaseError.Conflict(
@@ -467,9 +467,9 @@ El error de dominio entra en esta tarea, como pide el paso 2 de `create-feature`
   }
   ```
 
-- [ ] Verlo fallar: `dotnet build "Aurora Coinly.slnx"` y después `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "Aurora.Coinly.Application.UnitTests.Categories.LoadCatalog.LoadCategoryCatalogHandlerTests"`. Fallo esperado: los 5 tests. Los de carga reciben 0 categorías en lugar de 17, y los de error reciben un resultado correcto en lugar de `CatalogRequiresNoCategories`.
+- [x] Verlo fallar: `dotnet build "Aurora Coinly.slnx"` y después `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "Aurora.Coinly.Application.UnitTests.Categories.LoadCatalog.LoadCategoryCatalogHandlerTests"`. Fallo esperado: los 5 tests. Los de carga reciben 0 categorías en lugar de 17, y los de error reciben un resultado correcto en lugar de `CatalogRequiresNoCategories`.
 
-- [ ] Implementar el handler en `src/Aurora.Coinly.Application/Categories/LoadCatalog/LoadCategoryCatalogHandler.cs`:
+- [x] Implementar el handler en `src/Aurora.Coinly.Application/Categories/LoadCatalog/LoadCategoryCatalogHandler.cs`:
 
   ```csharp
   namespace Aurora.Coinly.Application.Categories.LoadCatalog;
@@ -537,9 +537,9 @@ El error de dominio entra en esta tarea, como pide el paso 2 de `create-feature`
   }
   ```
 
-- [ ] Verlo pasar: `dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "Aurora.Coinly.Application.UnitTests.Categories.LoadCatalog.LoadCategoryCatalogHandlerTests"` → 5 tests pasan, exit 0.
-- [ ] `dotnet test test/Aurora.Coinly.ArchitectureTests --no-build` → exit 0. Comprueba que el comando es `sealed` con sufijo `Command`, que el handler es `sealed` y no público y se llama como el caso de uso, y que el error tiene el prefijo `Category.`.
-- [ ] Commit: `Load the starter category catalog for a user with no categories` con `src/Aurora.Coinly.Domain/Categories/CategoryErrors.cs`, `src/Aurora.Coinly.Application/Categories/LoadCatalog/LoadCategoryCatalogCommand.cs`, `src/Aurora.Coinly.Application/Categories/LoadCatalog/LoadCategoryCatalogHandler.cs`, `test/Aurora.Coinly.Application.UnitTests/Categories/LoadCatalog/LoadCategoryCatalogHandlerTests.cs` y este plan.
+- [x] Verlo pasar: `dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "Aurora.Coinly.Application.UnitTests.Categories.LoadCatalog.LoadCategoryCatalogHandlerTests"` → 5 tests pasan, exit 0.
+- [x] `dotnet test test/Aurora.Coinly.ArchitectureTests --no-build` → exit 0. Comprueba que el comando es `sealed` con sufijo `Command`, que el handler es `sealed` y no público y se llama como el caso de uso, y que el error tiene el prefijo `Category.`.
+- [x] Commit: `Load the starter category catalog for a user with no categories` con `src/Aurora.Coinly.Domain/Categories/CategoryErrors.cs`, `src/Aurora.Coinly.Application/Categories/LoadCatalog/LoadCategoryCatalogCommand.cs`, `src/Aurora.Coinly.Application/Categories/LoadCatalog/LoadCategoryCatalogHandler.cs`, `test/Aurora.Coinly.Application.UnitTests/Categories/LoadCatalog/LoadCategoryCatalogHandlerTests.cs` y este plan.
 
 ### Tarea 3: Endpoint `POST categories/catalog`
 

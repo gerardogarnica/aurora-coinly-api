@@ -65,4 +65,8 @@ public static class CategoryErrors
     public static readonly BaseError SameCategory = BaseError.Validation(
         "Category.SameCategory",
         "The subcategory already belongs to the target category");
+
+    public static readonly BaseError CatalogRequiresNoCategories = BaseError.Conflict(
+        "Category.CatalogRequiresNoCategories",
+        "The starter catalog can only be loaded when you have no categories.");
 }
