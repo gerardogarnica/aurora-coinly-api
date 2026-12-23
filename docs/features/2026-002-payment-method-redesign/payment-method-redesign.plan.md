@@ -4229,7 +4229,7 @@ Esperado: 397 tests en verde, incluidos los de arquitectura, que comprueban por 
 
 Solo cambia el esquema, sin SQL de conversión: las filas que ya existan quedan como `Immediate`, válidas porque todas tienen wallet. Staging la aplica al arrancar.
 
-- [ ] Generar la migración
+- [x] Generar la migración
 
 ```bash
 dotnet ef migrations add RedesignPaymentMethods --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api --output-dir Database/Migrations
@@ -4237,7 +4237,7 @@ dotnet ef migrations add RedesignPaymentMethods --project src/Aurora.Coinly.Infr
 
 EF Core avisa de una posible pérdida de datos: es lo esperado, porque se quitan tres columnas.
 
-- [ ] Hacer los dos ajustes a mano en `<fecha>_RedesignPaymentMethods.cs` (el `Designer` y el snapshot no se tocan)
+- [x] Hacer los dos ajustes a mano en `<fecha>_RedesignPaymentMethods.cs` (el `Designer` y el snapshot no se tocan)
 
 1. En `Up`, el valor inicial de `type`. EF propone una cadena vacía, que no es un `PaymentMethodType` y rompería la lectura de las filas existentes:
 
@@ -4257,7 +4257,7 @@ EF Core avisa de una posible pérdida de datos: es lo esperado, porque se quitan
                  oldClrType: typeof(Guid),
 ```
 
-- [ ] Comparar con el resultado esperado. `is_deleted` y `deleted_on_utc` deben ser `RenameColumn`, no borrar y crear, o se perdería qué métodos estaban eliminados
+- [x] Comparar con el resultado esperado. `is_deleted` y `deleted_on_utc` deben ser `RenameColumn`, no borrar y crear, o se perdería qué métodos estaban eliminados
 
 ```csharp
 using System;
@@ -4417,7 +4417,7 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
 }
 ```
 
-- [ ] Comprobar
+- [x] Comprobar
 
 ```bash
 dotnet test "Aurora Coinly.slnx"
@@ -4426,7 +4426,7 @@ dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infra
 
 Esperado: 397 tests en verde y `No changes have been made to the model since the last migration.`
 
-- [ ] Commit: `Add RedesignPaymentMethods migration` con la migración, su `Designer`, el snapshot y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Add RedesignPaymentMethods migration` con la migración, su `Designer`, el snapshot y este plan (autorizado por la aprobación del plan)
 
 ### Tarea 12: documentar el tipo y el archivado
 
