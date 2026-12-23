@@ -18,7 +18,7 @@ internal sealed class GetPaymentMethodListHandler(
 
         if (!request.ShowDeleted)
         {
-            query = query.Where(x => !x.IsDeleted);
+            query = query.Where(x => !x.IsArchived);
         }
 
         List<PaymentMethod> paymentMethods = await query.OrderBy(x => x.Name).ToListAsync(cancellationToken);

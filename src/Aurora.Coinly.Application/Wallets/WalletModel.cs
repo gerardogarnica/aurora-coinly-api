@@ -30,7 +30,7 @@ internal static class WalletModelExtensions
         wallet.Type,
         wallet.AllowNegative,
         wallet.Color,
-        !wallet.Methods.Any(x => !x.IsDeleted) && !wallet.IsDeleted,
+        !wallet.Methods.Any(x => !x.IsArchived) && !wallet.IsDeleted,
         wallet.IsDeleted,
         wallet.Notes,
         wallet.OpenedOn,

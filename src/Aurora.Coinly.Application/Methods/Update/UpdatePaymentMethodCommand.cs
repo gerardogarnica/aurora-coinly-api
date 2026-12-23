@@ -3,10 +3,7 @@
 public sealed record UpdatePaymentMethodCommand(
     Guid Id,
     string Name,
-    bool AllowRecurring,
-    bool AutoMarkAsPaid,
-    Guid WalletId,
-    int MaxDaysToReverse,
-    int? SuggestedPaymentDay,
+    Guid? WalletId,
     int? StatementCutoffDay,
+    int? SuggestedPaymentDay,
     string? Notes) : ICommand;

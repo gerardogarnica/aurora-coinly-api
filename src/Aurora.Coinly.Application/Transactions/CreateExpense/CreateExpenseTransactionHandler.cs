@@ -39,18 +39,13 @@ internal sealed class CreateExpenseTransactionHandler(
             return Result.Fail<Guid>(PaymentMethodErrors.NotFound);
         }
 
-        if (method.IsDeleted)
-        {
-            return Result.Fail<Guid>(PaymentMethodErrors.IsDeleted);
-        }
-
         // Create transaction
         var result = Transaction.Create(
             userContext.UserId,
             request.Description,
             subcategory,
             request.TransactionDate,
-            GetMaxPaymentDate(method, request.TransactionDate),
+            method.GetMaxPaymentDate(request.TransactionDate),
             new Money(request.Amount, Currency.FromCode(request.CurrencyCode)),
             method,
             request.Notes,
@@ -93,32 +88,5 @@ internal sealed class CreateExpenseTransactionHandler(
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return transaction.Id;
-    }
-
-    private DateOnly GetMaxPaymentDate(PaymentMethod method, DateOnly transactionDate)
-    {
-        var maxPaymentDate = transactionDate;
-
-        if (method.AutoMarkAsPaid)
-        {
-            return maxPaymentDate;
-        }
-
-        var suggestedPaymentDay = method.SuggestedPaymentDay ?? 1;
-        var statementCutoffDay = method.StatementCutoffDay ?? 1;
-
-        maxPaymentDate = new DateOnly(transactionDate.Year, transactionDate.Month, suggestedPaymentDay);
-
-        if (transactionDate.Day >= statementCutoffDay)
-        {
-            maxPaymentDate = maxPaymentDate.AddMonths(1);
-        }
-
-        if (statementCutoffDay > suggestedPaymentDay)
-        {
-            maxPaymentDate = maxPaymentDate.AddMonths(1);
-        }
-
-        return maxPaymentDate;
     }
 }

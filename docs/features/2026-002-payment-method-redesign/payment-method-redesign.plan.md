@@ -1735,7 +1735,7 @@ Esperado: 269 tests en verde.
 
 `Archive/` reemplaza a `Delete/`. `PaymentMethodModel`, la lista, `WalletModel`, `CreateExpense` y `UndoPayment` se adaptan aquí solo para que Application compile; las tareas 6 y 7 los terminan.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/GlobalUsings.cs` (cambios):
 
@@ -2149,7 +2149,7 @@ public sealed class UpdatePaymentMethodHandlerTests
 }
 ```
 
-- [ ] Verlos fallar
+- [x] Verlos fallar
 
 ```bash
 dotnet test test/Aurora.Coinly.Application.UnitTests
@@ -2157,7 +2157,7 @@ dotnet test test/Aurora.Coinly.Application.UnitTests
 
 No compila `src/Aurora.Coinly.Application`: `CS1061`, `CS0117`, `CS1501` y `CS1503` por los miembros y firmas que cambió la tarea 2. Los tests ni siquiera llegan a compilarse.
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Methods/Archive/ArchivePaymentMethodCommand.cs` (nuevo):
 
@@ -2629,7 +2629,7 @@ internal sealed class UpdatePaymentMethodValidator : AbstractValidator<UpdatePay
          wallet.OpenedOn,
 ```
 
-- [ ] Verlo pasar
+- [x] Verlo pasar
 
 ```bash
 dotnet test test/Aurora.Coinly.Application.UnitTests
@@ -2637,7 +2637,7 @@ dotnet test test/Aurora.Coinly.Application.UnitTests
 
 Esperado: 67 tests en verde.
 
-- [ ] Commit: `Adapt payment method commands to their type and archiving` con los ficheros de esta tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Adapt payment method commands to their type and archiving` con los ficheros de esta tarea y este plan (autorizado por la aprobación del plan)
 
 ### Tarea 5: reactivar un método de pago
 

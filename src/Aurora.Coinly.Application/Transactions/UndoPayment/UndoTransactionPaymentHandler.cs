@@ -25,7 +25,7 @@ internal sealed class UndoTransactionPaymentHandler(
         }
 
         // Undo payment
-        var result = transaction.UndoPayment(dateTimeService.UtcNow, dateTimeService.Today);
+        var result = transaction.UndoPayment(dateTimeService.UtcNow);
 
         if (!result.IsSuccessful)
         {

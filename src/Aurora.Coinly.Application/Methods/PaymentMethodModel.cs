@@ -7,12 +7,11 @@ public sealed record PaymentMethodModel(
     WalletModel? Wallet,
     string Name,
     bool IsDefault,
-    bool AllowRecurring,
-    bool AutoMarkAsPaid,
-    int MaxDaysToReverse,
-    int? SuggestedPaymentDay,
+    [property: JsonConverter(typeof(JsonStringEnumConverter))]
+    PaymentMethodType Type,
     int? StatementCutoffDay,
-    bool IsDeleted,
+    int? SuggestedPaymentDay,
+    bool IsArchived,
     string? Notes);
 
 internal static class PaymentMethodModelExtensions
@@ -22,11 +21,9 @@ internal static class PaymentMethodModelExtensions
         paymentMethod.Wallet?.ToModel(),
         paymentMethod.Name,
         paymentMethod.IsDefault,
-        paymentMethod.AllowRecurring,
-        paymentMethod.AutoMarkAsPaid,
-        paymentMethod.MaxDaysToReverse,
-        paymentMethod.SuggestedPaymentDay,
-        paymentMethod.StatementCutoffDay,
-        paymentMethod.IsDeleted,
+        paymentMethod.Type,
+        paymentMethod.BillingCycle?.StatementCutoffDay,
+        paymentMethod.BillingCycle?.SuggestedPaymentDay,
+        paymentMethod.IsArchived,
         paymentMethod.Notes);
 }
