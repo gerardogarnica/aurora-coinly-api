@@ -273,6 +273,6 @@ public class TransactionTests : BaseTest
 
         // Assert
         result.IsSuccessful.Should().BeFalse();
-        result.Error.Should().Be(CategoryErrors.SubcategoryIsArchived);
+        result.Error.Should().Be(CategoryErrors.IsArchived);
     }
 }

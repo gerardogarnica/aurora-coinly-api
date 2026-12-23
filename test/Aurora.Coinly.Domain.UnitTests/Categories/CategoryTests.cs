@@ -281,6 +281,7 @@ public class CategoryTests : BaseTest
         result.IsSuccessful.Should().BeTrue();
         category.IsArchived.Should().BeTrue();
         category.ArchivedOnUtc.Should().Be(CategoryData.UpdatedOnUtc);
+        category.UpdatedOnUtc.Should().Be(CategoryData.UpdatedOnUtc);
         category.Subcategories.Should().AllSatisfy(x =>
         {
             x.IsArchived.Should().BeFalse();

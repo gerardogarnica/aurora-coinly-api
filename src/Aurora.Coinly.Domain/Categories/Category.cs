@@ -213,6 +213,7 @@ public sealed class Category : BaseEntity
 
         IsArchived = true;
         ArchivedOnUtc = archivedOnUtc;
+        UpdatedOnUtc = archivedOnUtc;
 
         return this;
     }

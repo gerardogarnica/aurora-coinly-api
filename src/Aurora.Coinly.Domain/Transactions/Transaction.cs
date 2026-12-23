@@ -44,7 +44,12 @@ public sealed class Transaction : BaseEntity
         string? notes,
         DateTime createdOnUtc)
     {
-        if (!subcategory.IsAvailable)
+        if (subcategory.Category.IsArchived)
+        {
+            return Result.Fail<Transaction>(CategoryErrors.IsArchived);
+        }
+
+        if (subcategory.IsArchived)
         {
             return Result.Fail<Transaction>(CategoryErrors.SubcategoryIsArchived);
         }

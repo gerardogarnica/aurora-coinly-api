@@ -111,7 +111,7 @@ Se eligió A: es el más simple, cumple mover y archivar sin efectos diferidos, 
   - `Result<Subcategory> AddSubcategory(name, createdOnUtc)`: nombre repetido → `SubcategoryNameAlreadyExists`.
   - `RenameSubcategory(subcategoryId, name, updatedOnUtc)`: inexistente → `SubcategoryNotFound`; archivada → `SubcategoryIsArchived`; repetido → `SubcategoryNameAlreadyExists`.
   - `MoveSubcategory(subcategoryId, Category target, movedOnUtc)`: `target.Id == Id` → `SameCategory`; otro tipo → `TypeMismatch`; origen o destino archivado → `IsArchived`; subcategoría archivada → `SubcategoryIsArchived`; nombre repetido en el destino → `SubcategoryNameAlreadyExists`. Quita la subcategoría de `_subcategories`, la reasigna a `target.Id` (método `internal` de `Subcategory`), la añade a la colección del destino y actualiza `UpdatedOnUtc` en las dos categorías.
-  - `Archive(archivedOnUtc)` y `Reactivate(updatedOnUtc)`: solo cambian la categoría. Reactivar una activa → `IsNotArchived`.
+  - `Archive(archivedOnUtc)` y `Reactivate(updatedOnUtc)`: solo cambian la categoría (los dos ponen `UpdatedOnUtc`). Reactivar una activa → `IsNotArchived`.
   - `ArchiveSubcategory(subcategoryId, archivedOnUtc)` y `ReactivateSubcategory(subcategoryId, updatedOnUtc)`: archivar una archivada → `SubcategoryIsArchived`; reactivar una activa → `SubcategoryIsNotArchived`; reactivar dentro de una categoría archivada → `IsArchived`.
 - La unicidad del nombre de categoría cruza agregados: la comprueba el handler.
 
@@ -125,7 +125,7 @@ Se eligió A: es el más simple, cumple mover y archivar sin efectos diferidos, 
 
 **`Transaction`:**
 - `CategoryId`/`Category` pasan a `SubcategoryId`/`Subcategory`; `Type => Subcategory.Type`.
-- `Create(..., Subcategory subcategory, ...)` falla con `SubcategoryIsArchived` si `!subcategory.IsAvailable` (sustituye a la comprobación de `category.IsDeleted`).
+- `Create(..., Subcategory subcategory, ...)` falla con `IsArchived` si la categoría de la subcategoría está archivada, y con `SubcategoryIsArchived` si lo está la subcategoría (sustituye a la comprobación de `category.IsDeleted`).
 - `Remove` y `UndoPayment` dejan de llamar a `CategoryIsAvailableToReverse`, que se elimina. `UndoPayment` conserva la comprobación del método de pago.
 
 **`Budget`:**
@@ -159,7 +159,7 @@ Se eligió A: es el más simple, cumple mover y archivar sin efectos diferidos, 
   - no existe, pero el id es de una categoría del usuario → `SubcategoryRequired` (400);
   - no existe → `SubcategoryNotFound` (404);
   - tipo distinto del de la transacción → `InvalidType` (400);
-  - archivada → `SubcategoryIsArchived` (400), desde `Transaction.Create`.
+  - categoría archivada → `IsArchived` (400) y subcategoría archivada → `SubcategoryIsArchived` (400), desde `Transaction.Create`.
 - `GetTransactionListQuery`: `CategoryId?` (filtra por `x.Subcategory.CategoryId`) y `SubcategoryId?`.
 - `TransactionCategoryModel(CategoryId, CategoryName, SubcategoryId, SubcategoryName, Type, Icon, Color)`, sin `Group`.
 - Los `Include(x => x.Category)` de `GetById`, `GetList`, `Process` y `UndoPayment` pasan a `Include(x => x.Subcategory).ThenInclude(x => x.Category)`. `Remove` deja de necesitarlo.
@@ -232,7 +232,7 @@ En `Endpoints/Categories/`, un endpoint por fichero:
 | La subcategoría no existe o es de otro usuario | `Category.SubcategoryNotFound` | 404 |
 | Ya hay una categoría del mismo tipo con ese nombre | `Category.NameAlreadyExists` | 409 |
 | Ya hay una subcategoría con ese nombre en la categoría (crear, renombrar, mover) | `Category.SubcategoryNameAlreadyExists` | 409 |
-| Operar sobre una categoría archivada, o archivarla dos veces | `Category.IsArchived` | 400 |
+| Operar sobre una categoría archivada, registrar una transacción en una de sus subcategorías, o archivarla dos veces | `Category.IsArchived` | 400 |
 | Reactivar una categoría activa | `Category.IsNotArchived` | 400 |
 | Operar sobre una subcategoría archivada, o registrar una transacción en ella | `Category.SubcategoryIsArchived` | 400 |
 | Reactivar una subcategoría activa | `Category.SubcategoryIsNotArchived` | 400 |
