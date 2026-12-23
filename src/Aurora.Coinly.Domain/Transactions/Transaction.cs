@@ -54,6 +54,11 @@ public sealed class Transaction : BaseEntity
             return Result.Fail<Transaction>(CategoryErrors.SubcategoryIsArchived);
         }
 
+        if (paymentMethod?.IsArchived is true)
+        {
+            return Result.Fail<Transaction>(PaymentMethodErrors.IsArchived);
+        }
+
         var transaction = new Transaction
         {
             UserId = userId,
@@ -85,6 +90,11 @@ public sealed class Transaction : BaseEntity
         if (wallet.IsDeleted)
         {
             return Result.Fail<Transaction>(WalletErrors.IsDeleted);
+        }
+
+        if (wallet.AvailableAmount.Currency != Amount.Currency)
+        {
+            return Result.Fail<Transaction>(WalletErrors.CurrenciesNotMatch);
         }
 
         if (!WalletIsAvailableForPayment(wallet))
@@ -140,6 +150,11 @@ public sealed class Transaction : BaseEntity
         if (Status != TransactionStatus.Paid)
         {
             return Result.Fail<Transaction>(TransactionErrors.NotPaid);
+        }
+
+        if (PaymentMethod?.Type is PaymentMethodType.Immediate)
+        {
+            return Result.Fail<Transaction>(TransactionErrors.ImmediatePaymentNotReversible);
         }
 
         if (!WalletIsAvailableForUndoPayment())

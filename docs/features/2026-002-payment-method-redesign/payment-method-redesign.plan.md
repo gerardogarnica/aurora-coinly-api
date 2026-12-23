@@ -1362,7 +1362,7 @@ Esperado: 259 tests en verde.
 
 `WalletData.AttachPaymentMethod` rellena el campo privado `_methods` con `UnsafeAccessor`, porque en producción solo EF Core lo llena y la reflexión rompe el build (Sonar S3011).
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Domain.UnitTests/Transactions/TransactionTests.cs` (cambios):
 
@@ -1614,7 +1614,7 @@ Esperado: 259 tests en verde.
      {
 ```
 
-- [ ] Verlos fallar
+- [x] Verlos fallar
 
 ```bash
 dotnet test test/Aurora.Coinly.Domain.UnitTests
@@ -1622,7 +1622,7 @@ dotnet test test/Aurora.Coinly.Domain.UnitTests
 
 No compila: `CS0117` sobre `TransactionErrors.ImmediatePaymentNotReversible`.
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Domain/Transactions/Transaction.cs` (cambios):
 
@@ -1695,7 +1695,7 @@ No compila: `CS0117` sobre `TransactionErrors.ImmediatePaymentNotReversible`.
          "Wallet.HasActivePaymentMethods",
 ```
 
-- [ ] Verlo pasar
+- [x] Verlo pasar
 
 ```bash
 dotnet test test/Aurora.Coinly.Domain.UnitTests
@@ -1703,7 +1703,7 @@ dotnet test test/Aurora.Coinly.Domain.UnitTests
 
 Esperado: 269 tests en verde.
 
-- [ ] Commit: `Enforce payment method type, currency and archiving in transactions` con los ficheros de esta tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Enforce payment method type, currency and archiving in transactions` con los ficheros de esta tarea y este plan (autorizado por la aprobación del plan)
 
 ### Tarea 4: comandos de métodos de pago por tipo y archivado
 

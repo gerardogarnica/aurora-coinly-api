@@ -554,6 +554,39 @@ public class WalletTests : BaseTest
     }
 
     [Fact]
+    public void Delete_Should_Fail_WhenHasActivePaymentMethod()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+        WalletData.AttachPaymentMethod(wallet, PaymentMethodData.GetImmediatePaymentMethod(wallet));
+
+        // Act
+        var result = wallet.Delete(PaymentMethodData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(WalletErrors.HasActivePaymentMethods);
+        wallet.IsDeleted.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Delete_Should_Succeed_WhenPaymentMethodsAreArchived()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+        var paymentMethod = PaymentMethodData.GetImmediatePaymentMethod(wallet);
+        paymentMethod.Archive(PaymentMethodData.CreatedOnUtc);
+        WalletData.AttachPaymentMethod(wallet, paymentMethod);
+
+        // Act
+        var result = wallet.Delete(PaymentMethodData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        wallet.IsDeleted.Should().BeTrue();
+    }
+
+    [Fact]
     public void RemoveTransaction_Should_SetProperties()
     {
         // Arrange
