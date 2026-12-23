@@ -2,28 +2,49 @@
 
 internal sealed class GetPaymentMethodListHandler(
     ICoinlyDbContext dbContext,
-    IUserContext userContext) : IQueryHandler<GetPaymentMethodListQuery, IReadOnlyCollection<PaymentMethodModel>>
+    IUserContext userContext) : IQueryHandler<GetPaymentMethodListQuery, IReadOnlyCollection<PaymentMethodSummaryResponse>>
 {
-    public async Task<Result<IReadOnlyCollection<PaymentMethodModel>>> Handle(
-        GetPaymentMethodListQuery request,
+    public async Task<Result<IReadOnlyCollection<PaymentMethodSummaryResponse>>> Handle(
+        GetPaymentMethodListQuery query,
         CancellationToken cancellationToken)
     {
         // Get payment methods
-        var query = dbContext
-           .PaymentMethods
-           .Include(x => x.Wallet)
-           .Where(x => x.UserId == userContext.UserId)
-           .AsNoTracking()
-           .AsQueryable();
+        IQueryable<PaymentMethod> methodsQuery = dbContext
+            .PaymentMethods
+            .Include(x => x.Wallet)
+            .Where(x => x.UserId == userContext.UserId)
+            .AsNoTracking();
 
-        if (!request.ShowDeleted)
+        if (!query.ShowArchived)
         {
-            query = query.Where(x => !x.IsArchived);
+            methodsQuery = methodsQuery.Where(x => !x.IsArchived);
         }
 
-        List<PaymentMethod> paymentMethods = await query.OrderBy(x => x.Name).ToListAsync(cancellationToken);
+        List<PaymentMethod> methods = await methodsQuery
+            .OrderBy(x => x.Name)
+            .ToListAsync(cancellationToken);
 
-        // Return payment method models
-        return paymentMethods.Select(x => x.ToModel()).ToList();
+        // Return payment method summaries
+        return methods.Select(ToResponse).ToList();
     }
+
+    private static PaymentMethodSummaryResponse ToResponse(PaymentMethod paymentMethod) => new(
+        paymentMethod.Id,
+        paymentMethod.Name,
+        paymentMethod.Type,
+        paymentMethod.IsDefault,
+        ToWalletResponse(paymentMethod.Wallet),
+        paymentMethod.BillingCycle?.StatementCutoffDay,
+        paymentMethod.BillingCycle?.SuggestedPaymentDay,
+        paymentMethod.IsArchived,
+        paymentMethod.Notes);
+
+    private static PaymentMethodWalletSummaryResponse? ToWalletResponse(Wallet? wallet) => wallet is null
+        ? null
+        : new PaymentMethodWalletSummaryResponse(
+            wallet.Id,
+            wallet.Name,
+            wallet.Type,
+            wallet.Color,
+            wallet.AvailableAmount.Currency.Code);
 }

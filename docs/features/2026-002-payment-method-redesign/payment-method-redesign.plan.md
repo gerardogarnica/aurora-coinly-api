@@ -3165,7 +3165,7 @@ Esperado: 76 tests en verde.
 
 `PaymentMethodModel` se divide en una respuesta por consulta, sin los saldos del wallet, y las transacciones muestran el tipo de su método.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Methods/GetById/GetPaymentMethodByIdHandlerTests.cs` (nuevo):
 
@@ -3305,7 +3305,7 @@ public sealed class GetPaymentMethodListHandlerTests
 }
 ```
 
-- [ ] Verlos fallar
+- [x] Verlos fallar
 
 ```bash
 dotnet test test/Aurora.Coinly.Application.UnitTests
@@ -3313,7 +3313,7 @@ dotnet test test/Aurora.Coinly.Application.UnitTests
 
 No compila: `CS0246` sobre `PaymentMethodResponse` y `PaymentMethodSummaryResponse`. Puede aparecer también `S8969`, que desaparece al implementar.
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Methods/GetById/GetPaymentMethodByIdHandler.cs` (contenido completo, reemplaza al actual):
 
@@ -3535,7 +3535,7 @@ public sealed record PaymentMethodWalletSummaryResponse(
      Guid WalletId,
 ```
 
-- [ ] Verlo pasar
+- [x] Verlo pasar
 
 ```bash
 dotnet test test/Aurora.Coinly.Application.UnitTests
@@ -3543,7 +3543,7 @@ dotnet test test/Aurora.Coinly.Application.UnitTests
 
 Esperado: 81 tests en verde.
 
-- [ ] Commit: `Return payment method type, billing days and wallet summary` con los ficheros de esta tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Return payment method type, billing days and wallet summary` con los ficheros de esta tarea y este plan (autorizado por la aprobación del plan)
 
 ### Tarea 8: eliminar un wallet comprobando sus métodos activos
 
