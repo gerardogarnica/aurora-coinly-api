@@ -1,4 +1,4 @@
-﻿namespace Aurora.Coinly.Application.Categories.Update;
+namespace Aurora.Coinly.Application.Categories.Update;
 
 internal sealed class UpdateCategoryHandler(
     ICoinlyDbContext dbContext,
@@ -6,20 +6,40 @@ internal sealed class UpdateCategoryHandler(
     IDateTimeService dateTimeService) : ICommandHandler<UpdateCategoryCommand>
 {
     public async Task<Result> Handle(
-        UpdateCategoryCommand request,
+        UpdateCategoryCommand command,
         CancellationToken cancellationToken)
     {
         // Get category
         Category? category = await dbContext
             .Categories
-            .SingleOrDefaultAsync(x => x.Id == request.Id && x.UserId == userContext.UserId, cancellationToken);
+            .SingleOrDefaultAsync(x => x.Id == command.Id && x.UserId == userContext.UserId, cancellationToken);
 
         if (category is null)
         {
             return Result.Fail(CategoryErrors.NotFound);
         }
 
-        Result<Color> color = Color.Create(request.Color);
+        // Check that no other category of the same type has the name
+        List<string> names = await dbContext
+            .Categories
+            .Where(x => x.UserId == userContext.UserId && x.Type == category.Type && x.Id != category.Id)
+            .Select(x => x.Name)
+            .ToListAsync(cancellationToken);
+
+        // Category stores the name trimmed, so compare it the same way
+        string name = command.Name.Trim();
+        if (names.Exists(x => string.Equals(x, name, StringComparison.OrdinalIgnoreCase)))
+        {
+            return Result.Fail(CategoryErrors.NameAlreadyExists);
+        }
+
+        Result<Icon> icon = Icon.Create(command.Icon);
+        if (!icon.IsSuccessful)
+        {
+            return Result.Fail(icon.Error);
+        }
+
+        Result<Color> color = Color.Create(command.Color);
         if (!color.IsSuccessful)
         {
             return Result.Fail(color.Error);
@@ -27,11 +47,10 @@ internal sealed class UpdateCategoryHandler(
 
         // Update category
         var result = category.Update(
-            request.Name,
-            request.MaxDaysToReverse,
+            command.Name,
+            icon.Value,
             color.Value,
-            request.Group,
-            request.Notes,
+            command.Notes,
             dateTimeService.UtcNow);
 
         if (!result.IsSuccessful)

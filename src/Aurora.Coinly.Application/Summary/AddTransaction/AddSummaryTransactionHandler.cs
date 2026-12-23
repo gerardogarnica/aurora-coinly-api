@@ -10,7 +10,8 @@ internal sealed class AddSummaryTransactionHandler(
         // Get transaction
         Transaction? transaction = await dbContext
             .Transactions
-            .Include(x => x.Category)
+            .Include(x => x.Subcategory)
+            .ThenInclude(x => x.Category)
             .SingleOrDefaultAsync(x => x.Id == request.TransactionId, cancellationToken);
 
         if (transaction is null)

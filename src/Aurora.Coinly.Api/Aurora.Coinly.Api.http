@@ -1,6 +1,107 @@
-@Aurora.Coinly.Api_HostAddress = http://localhost:5000
+@host = http://localhost:5000/aurora/coinly
+@token = <accessToken devuelto por auth/login>
+@categoryId = <id de una categoría de gasto>
+@subcategoryId = <id de una subcategoría de esa categoría>
+@targetCategoryId = <id de otra categoría de gasto>
 
-GET {{Aurora.Coinly.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Login
+POST {{host}}/auth/login
+Content-Type: application/json
 
-###
+{
+  "email": "<email>",
+  "password": "<password>"
+}
+
+### Create an expense category with subcategories
+POST {{host}}/categories
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Transporte",
+  "type": "Expense",
+  "icon": "car",
+  "color": "#1E88E5",
+  "notes": null,
+  "subcategories": ["Combustible", "Peajes"]
+}
+
+### Load the starter category catalog (only for a user with no categories)
+POST {{host}}/categories/catalog
+Authorization: Bearer {{token}}
+
+### List active categories
+GET {{host}}/categories
+Authorization: Bearer {{token}}
+
+### List expense categories, archived included
+GET {{host}}/categories?type=Expense&archived=true
+Authorization: Bearer {{token}}
+
+### Get a category
+GET {{host}}/categories/{{categoryId}}
+Authorization: Bearer {{token}}
+
+### Update a category
+PUT {{host}}/categories/{{categoryId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Movilidad",
+  "icon": "bus",
+  "color": "#43A047",
+  "notes": "Daily transport"
+}
+
+### Archive a category
+PUT {{host}}/categories/{{categoryId}}/archive
+Authorization: Bearer {{token}}
+
+### Reactivate a category
+PUT {{host}}/categories/{{categoryId}}/reactivate
+Authorization: Bearer {{token}}
+
+### Create a subcategory
+POST {{host}}/categories/{{categoryId}}/subcategories
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Parqueo"
+}
+
+### Rename a subcategory
+PUT {{host}}/categories/{{categoryId}}/subcategories/{{subcategoryId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Peajes y parqueos"
+}
+
+### Move a subcategory to another category
+PUT {{host}}/categories/{{categoryId}}/subcategories/{{subcategoryId}}/move
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "targetCategoryId": "{{targetCategoryId}}"
+}
+
+### Archive a subcategory
+PUT {{host}}/categories/{{categoryId}}/subcategories/{{subcategoryId}}/archive
+Authorization: Bearer {{token}}
+
+### Reactivate a subcategory
+PUT {{host}}/categories/{{categoryId}}/subcategories/{{subcategoryId}}/reactivate
+Authorization: Bearer {{token}}
+
+### Transactions of a subcategory this month
+GET {{host}}/transactions?from=2026-12-01&to=2026-12-31&sid={{subcategoryId}}
+Authorization: Bearer {{token}}
+
+### Dashboard
+GET {{host}}/dashboard
+Authorization: Bearer {{token}}

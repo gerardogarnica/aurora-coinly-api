@@ -35,19 +35,34 @@ public sealed class {Entity} : BaseEntity
     public IReadOnlyCollection<{ChildEntity}> {ChildEntities} => _{childEntities}.AsReadOnly();
 
     // ═══════════════════════════════════════════════════════════════
-    // CONSTRUCTOR (EF Core + Create)
+    // CONSTRUCTORS
     // ═══════════════════════════════════════════════════════════════
-    private {Entity}() : base(Guid.NewGuid())
+    // Only for EF Core: assigns nothing (CS8618 is off in .editorconfig).
+    private {Entity}() : base(Guid.Empty) { } // EF Core
+
+    // Only for Create: receives the id and the initial state, already validated.
+    private {Entity}(
+        Guid id,
+        Guid userId,
+        string name,
+        Money targetAmount,
+        Color color,
+        string? notes,
+        DateTime createdOnUtc) : base(id)
     {
-        Name = string.Empty;
-        TargetAmount = Money.Zero();
-        Color = Color.Create("#000000").Value;
+        UserId = userId;
+        Name = name;
+        TargetAmount = targetAmount;
+        Color = color;
+        Notes = notes;
+        IsDeleted = false;
+        CreatedOnUtc = createdOnUtc;
     }
 
     // ═══════════════════════════════════════════════════════════════
-    // FACTORY METHOD
+    // FACTORY METHOD (validates, then calls the constructor)
     // ═══════════════════════════════════════════════════════════════
-    public static {Entity} Create(
+    public static Result<{Entity}> Create(
         Guid userId,
         string name,
         Money targetAmount,
@@ -55,22 +70,31 @@ public sealed class {Entity} : BaseEntity
         string? notes,
         DateTime createdOnUtc)
     {
-        var {entity} = new {Entity}
+        BaseError? nameError = ValidateName(name);
+        if (nameError is not null)
         {
-            UserId = userId,
-            Name = name,
-            TargetAmount = targetAmount,
-            Color = color,
-            Notes = notes,
-            IsDeleted = false,
-            CreatedOnUtc = createdOnUtc
-        };
+            return Result.Fail<{Entity}>(nameError);
+        }
+
+        if (targetAmount.Amount <= 0)
+        {
+            return Result.Fail<{Entity}>({Entity}Errors.InvalidAmount);
+        }
+
+        var {entity} = new {Entity}(
+            Guid.NewGuid(),
+            userId,
+            name.Trim(),
+            targetAmount,
+            color,
+            notes,
+            createdOnUtc);
 
         // AddDomainEvent is a protected INSTANCE method — call it on the new instance,
         // never bare inside this static method (that does not compile).
         {entity}.AddDomainEvent(new {Entity}CreatedEvent({entity}.Id, userId));
 
-        return {entity};
+        return {entity};   // implicit conversion to Result<{Entity}>
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -87,7 +111,13 @@ public sealed class {Entity} : BaseEntity
             return Result.Fail<{Entity}>({Entity}Errors.IsDeleted);
         }
 
-        Name = name;
+        BaseError? nameError = ValidateName(name);
+        if (nameError is not null)
+        {
+            return Result.Fail<{Entity}>(nameError);
+        }
+
+        Name = name.Trim();
         Color = color;
         Notes = notes;
         UpdatedOnUtc = updatedOnUtc;
@@ -129,24 +159,28 @@ public sealed class {Entity} : BaseEntity
 
         return this;
     }
-}
-```
 
-When creation enforces invariants (a date range, an amount that must be positive), `Create` returns `Result<{Entity}>` instead, as `Transaction.Create` does:
-
-```csharp
-public static Result<{Entity}> Create(...)
-{
-    if (targetAmount.Amount <= 0)
+    private static BaseError? ValidateName(string name)
     {
-        return Result.Fail<{Entity}>({Entity}Errors.InvalidAmount);
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return {Entity}Errors.NameRequired;
+        }
+
+        return name.Trim().Length > MaxNameLength ? {Entity}Errors.NameTooLong : null;
     }
-
-    var {entity} = new {Entity} { ... };
-
-    return {entity};   // implicit conversion to Result<{Entity}>
 }
 ```
+
+### What the entity validates
+
+- `Create` and every method that changes a validated field check the invariants the entity owns (required text, maximum lengths, positive amounts), trim text before storing it, and return `{Entity}Errors` (`NameRequired`, `NameTooLong`). They do it even when a validator checks the same input: the entity is the invariant, and the validator only reports every field error to the client at once. Rules the entity doesn't own, such as a minimum length, stay in the validator, which measures the trimmed text too: `MustBeValidName(maxLength)` (`Application/Abstractions/Validations/NameRuleExtensions.cs`) checks required, the minimum of 3 and the maximum without leading or trailing spaces.
+- A rule that needs other rows (a name unique per user and type) stays in the handler, which compares the value the entity will store (`command.Name.Trim()`), as `CreateCategoryHandler` does.
+- `Create` returns `Result<{Entity}>` when it can fail, and the entity only when it can't.
+
+### Existing entities
+
+`User`, `UserToken`, `Category` and `Subcategory` follow this shape. `Wallet`, `Budget`, `Transaction`, `PaymentMethod`, `MonthlySummary` and their children still build through the parameterless constructor with an object initializer. Move one to this shape when you change its factory, not in an unrelated change.
 
 ## Child entity
 
@@ -166,27 +200,38 @@ public sealed class {ChildEntity}
     public DateOnly Date { get; private set; }
     public DateTime CreatedOnUtc { get; private set; }
 
-    private {ChildEntity}()
+    private {ChildEntity}() { } // EF Core
+
+    private {ChildEntity}(
+        Guid id,
+        Guid {entity}Id,
+        Money amount,
+        DateOnly date,
+        DateTime createdOnUtc)
     {
-        Amount = Money.Zero();
+        Id = id;
+        {Entity}Id = {entity}Id;
+        Amount = amount;
+        Date = date;
+        CreatedOnUtc = createdOnUtc;
     }
 
-    // Takes the parent's Guid, not the parent object.
+    // Takes the parent's Guid, not the parent object, unless the child reads the parent's
+    // state (Subcategory receives its Category to derive Type and IsAvailable).
     internal static {ChildEntity} Create(
         Guid {entity}Id,
         Money amount,
         DateOnly date,
-        DateTime createdOnUtc) => new()
-        {
-            {Entity}Id = {entity}Id,
-            Amount = amount,
-            Date = date,
-            CreatedOnUtc = createdOnUtc
-        };
+        DateTime createdOnUtc) => new(
+            Guid.NewGuid(),
+            {entity}Id,
+            amount,
+            date,
+            createdOnUtc);
 }
 ```
 
-`WalletHistory` is the reference child in the codebase (its `Id`/`WalletId` setters are public for historical reasons; new children keep them private).
+A child whose input can be invalid returns `Result<{ChildEntity}>` from `Create` and validates there, as `Subcategory.Create` does with its name. Checks that need the siblings (a name unique within the parent) stay in the root. `Subcategory` and `UserToken` are the reference children.
 
 ## Anti-patterns
 
@@ -218,10 +263,16 @@ if (IsDeleted)
     return Result.Fail<Wallet>(WalletErrors.IsDeleted);
 }
 
+// ❌ WRONG: Building through the EF Core constructor with an object initializer
+var wallet = new Wallet { UserId = userId, Name = name };
+
+// ✅ CORRECT: The parameterized private constructor, with the id from the factory
+var wallet = new Wallet(Guid.NewGuid(), userId, name.Trim(), ...);
+
 // ❌ WRONG: Calling the instance method bare inside a static factory — does not compile
 public static Wallet Create(...)
 {
-    var wallet = new Wallet { ... };
+    var wallet = new Wallet(Guid.NewGuid(), ...);
     AddDomainEvent(new WalletCreatedEvent(wallet.Id));
     return wallet;
 }

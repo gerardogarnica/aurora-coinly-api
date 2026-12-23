@@ -31,8 +31,8 @@ The domain entity must already exist — if it does not, or a business rule has 
 
 ## Conventions
 
-- **Folder = use case.** One folder per use case under `src/Aurora.Coinly.Application/{Feature}/` (e.g. `Wallets/Transfer/`) holding the command/query, its handler and its validator. The model DTO shared by a feature's queries lives one level up (`Wallets/WalletModel.cs`).
-- **Handlers are `internal sealed`** with a primary constructor, and the method is `Handle` (not `HandleAsync`). The parameter is named `request`.
+- **Folder = use case.** One folder per use case under `src/Aurora.Coinly.Application/{Feature}/` (e.g. `Wallets/Transfer/`) holding the command/query, its handler and its validator. A query's response record lives in its folder too (`Categories/GetById/CategoryResponse.cs`); no model is shared between a feature's queries.
+- **Handlers are `internal sealed`** with a primary constructor, and the method is `Handle` (not `HandleAsync`). The parameter is named `command` in a command handler and `query` in a query handler, after the type it receives; a local `IQueryable` in a query handler takes another name (`categoriesQuery`). Categories, Authentication and `GetUserByIdHandler` follow this; the other handlers still name it `request` and are renamed when their handlers are touched.
 - **Handlers and validators are named after the use case** — the command or query name without its `Command`/`Query` suffix: `CreateWalletCommand` → `CreateWalletHandler` and `CreateWalletValidator`, `GetWalletByIdQuery` → `GetWalletByIdHandler`. The architecture tests compare each name with the request it handles and fail otherwise.
 - **Commands and queries are `public sealed record`s**; handlers, validators and endpoint request records are `internal`.
 - **No manual DI registration.** Scrutor discovers handlers, validators and domain event handlers; endpoints are discovered by reflection. Never touch a `DependencyInjection.cs` for a new slice.
@@ -41,7 +41,7 @@ The domain entity must already exist — if it does not, or a business rule has 
 - **Every query filters by owner.** Load with `x.UserId == userContext.UserId` (plus the id); nothing found → `{Entity}Errors.NotFound`. Never return another user's row and never answer "forbidden".
 - **Data access through `ICoinlyDbContext`.** Use `ICoinlyDbContextFactory` only when a handler runs several queries in parallel (`GetDashboardSummaryHandler`). Application never references Infrastructure.
 - **Don't call `Update()` on a tracked entity** — it only needs `SaveChangesAsync`. See `.claude/rules/ef-core-queries.md`.
-- **Queries return models, never domain entities.** `{Entity}Model` records with a `ToModel()` extension.
+- **Queries return a response record of their own, never domain entities.** `{Entity}Response` for get by id, `{Entity}SummaryResponse` for a list, mapped in the handler. Every response record, nested ones included, has a unique name, because Swagger uses it as the schema id. Older features still share a `{Entity}Model`; see [query-slice.md](references/query-slice.md).
 - **Endpoints implement `IBaseEndpoint`**, resolve the handler interface from DI, close with `result.Match(..., ApiResponses.Problem)`, tag with `EndpointTags`, and call `.RequireAuthorization()`.
 - **Time comes from `IDateTimeService`** (`UtcNow`, `Today`), never `DateTime.UtcNow` in a handler.
 - **`CancellationToken` is threaded through every async call.**
@@ -69,7 +69,8 @@ A side effect of another aggregate (monthly summary, budget totals) is a domain 
 | Command handler | `{UseCase}Handler` | `CreateWalletHandler` |
 | Query handler | `{UseCase}Handler` | `GetWalletListHandler` |
 | Validator | `{UseCase}Validator` | `CreateWalletValidator` |
-| Model | `{Entity}Model` | `WalletModel` |
+| Response (get by id) | `{Entity}Response` in `GetById/` | `CategoryResponse` |
+| Response (list item) | `{Entity}SummaryResponse` in `GetList/` | `CategorySummaryResponse` |
 | Event handler | `{Effect}On{Event}EventHandler` | `UpdateSummaryOnSavingsAssignedEventHandler` |
 | Endpoint | `{UseCase}.cs` in `Endpoints/{Feature}/` | `Endpoints/Wallets/CreateWallet.cs` |
 | Request | nested `internal sealed record {UseCase}Request` | inside the endpoint class |

@@ -10,6 +10,7 @@ internal sealed class RemoveTransactionFromBudgetHandler(
         // Get transaction
         Transaction? transaction = await dbContext
             .Transactions
+            .Include(x => x.Subcategory)
             .SingleOrDefaultAsync(x => x.Id == request.TransactionId, cancellationToken);
 
         if (transaction is null)
@@ -24,7 +25,7 @@ internal sealed class RemoveTransactionFromBudgetHandler(
             .Include(x => x.Periods)
             .ThenInclude(x => x.Transactions)
             .AsSplitQuery()
-            .SingleOrDefaultAsync(x => x.UserId == transaction.UserId && x.CategoryId == transaction.CategoryId && x.Year == request.OriginalPaymentDate.Year, cancellationToken);
+            .SingleOrDefaultAsync(x => x.UserId == transaction.UserId && x.CategoryId == transaction.Subcategory.CategoryId && x.Year == request.OriginalPaymentDate.Year, cancellationToken);
 
         if (budget is null)
         {

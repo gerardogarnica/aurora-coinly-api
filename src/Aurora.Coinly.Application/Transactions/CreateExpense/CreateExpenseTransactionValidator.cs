@@ -4,7 +4,7 @@ internal sealed class CreateExpenseTransactionValidator : AbstractValidator<Crea
 {
     public CreateExpenseTransactionValidator(IDateTimeService dateTimeService)
     {
-        RuleFor(x => x.CategoryId).NotEmpty();
+        RuleFor(x => x.SubcategoryId).NotEmpty();
 
         RuleFor(x => x.PaymentMethodId).NotEmpty();
 

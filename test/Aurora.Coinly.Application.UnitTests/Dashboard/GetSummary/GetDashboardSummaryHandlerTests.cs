@@ -1,0 +1,174 @@
+using Aurora.Coinly.Application.Dashboard;
+using Aurora.Coinly.Application.Dashboard.GetSummary;
+using Aurora.Coinly.Application.UnitTests.Categories;
+
+namespace Aurora.Coinly.Application.UnitTests.Dashboard.GetSummary;
+
+public sealed class GetDashboardSummaryHandlerTests
+{
+    private readonly ICoinlyDbContextFactory _dbContextFactory = Substitute.For<ICoinlyDbContextFactory>();
+    private readonly IUserContext _userContext = Substitute.For<IUserContext>();
+    private readonly IDateTimeService _dateTimeService = Substitute.For<IDateTimeService>();
+    private readonly List<Transaction> _transactions = [];
+    private readonly List<Subcategory> _subcategories = [];
+    private readonly GetDashboardSummaryHandler _handler;
+
+    public GetDashboardSummaryHandlerTests()
+    {
+        _userContext.UserId.Returns(CategoryCommandData.UserId);
+        _dateTimeService.Today.Returns(CategoryCommandData.Today);
+        _dateTimeService.UtcNow.Returns(CategoryCommandData.UtcNow);
+        _dbContextFactory
+            .CreateDbContextAsync(Arg.Any<CancellationToken>())
+            .Returns(_ => Task.FromResult(CreateDbContext()));
+        _handler = new GetDashboardSummaryHandler(_dbContextFactory, _userContext, _dateTimeService);
+    }
+
+    [Fact]
+    public async Task Should_GroupExpensesByCategoryAndSubcategory_When_MonthHasExpenses()
+    {
+        // Arrange
+        Category transport = AddCategory("Transporte", TransactionType.Expense, "Combustible", "Peajes");
+        Category food = AddCategory("Alimentación", TransactionType.Expense, "Supermercado");
+        AddTransaction(Subcategory(transport, "Combustible"), 30m);
+        AddTransaction(Subcategory(transport, "Peajes"), 10m);
+        AddTransaction(Subcategory(food, "Supermercado"), 50m);
+
+        // Act
+        Result<DashboardSummaryModel> result = await _handler.Handle(new GetDashboardSummaryQuery(), CancellationToken.None);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        List<CategoryExpense> expenses = result.Value.ExpensesByCategory;
+        expenses.Select(x => x.Name).Should().Equal("Alimentación", "Transporte");
+
+        CategoryExpense transportExpense = expenses[1];
+        transportExpense.CategoryId.Should().Be(transport.Id);
+        transportExpense.Icon.Should().Be(CategoryCommandData.IconValue);
+        transportExpense.Color.Should().Be(CategoryCommandData.ColorValue);
+        transportExpense.Amount.Should().Be(40m);
+        transportExpense.Subcategories.Select(x => (x.Name, x.Amount)).Should().Equal(("Combustible", 30m), ("Peajes", 10m));
+    }
+
+    [Fact]
+    public async Task Should_GroupRemainderInOthers_When_MonthHasMoreThanTenCategories()
+    {
+        // Arrange
+        for (int i = 1; i <= 11; i++)
+        {
+            Category category = AddCategory($"Categoría {i:00}", TransactionType.Expense, "General");
+            AddTransaction(category.Subcategories.First(), i);
+        }
+
+        // Act
+        Result<DashboardSummaryModel> result = await _handler.Handle(new GetDashboardSummaryQuery(), CancellationToken.None);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        List<CategoryExpense> expenses = result.Value.ExpensesByCategory;
+        expenses.Should().HaveCount(10);
+        CategoryExpense others = expenses[^1];
+        others.CategoryId.Should().BeNull();
+        others.Name.Should().Be("Others");
+        others.Amount.Should().Be(3m);
+        others.Subcategories.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Should_CountExpensesUnderNewCategory_When_SubcategoryWasMoved()
+    {
+        // Arrange
+        Category transport = AddCategory("Transporte", TransactionType.Expense, "Peajes");
+        Category vehicle = AddCategory("Vehículo", TransactionType.Expense, "Mantenimiento");
+        Subcategory tolls = Subcategory(transport, "Peajes");
+        AddTransaction(tolls, 10m);
+        transport.MoveSubcategory(tolls.Id, vehicle, CategoryCommandData.UtcNow);
+
+        // Act
+        Result<DashboardSummaryModel> result = await _handler.Handle(new GetDashboardSummaryQuery(), CancellationToken.None);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        CategoryExpense expense = result.Value.ExpensesByCategory.Should().ContainSingle().Subject;
+        expense.CategoryId.Should().Be(vehicle.Id);
+        expense.Subcategories.Should().ContainSingle(x => x.Name == "Peajes" && x.Amount == 10m);
+    }
+
+    [Fact]
+    public async Task Should_CountExpenses_When_SubcategoryIsArchived()
+    {
+        // Arrange
+        Category transport = AddCategory("Transporte", TransactionType.Expense, "Peajes");
+        Subcategory tolls = Subcategory(transport, "Peajes");
+        AddTransaction(tolls, 10m);
+        transport.ArchiveSubcategory(tolls.Id, CategoryCommandData.UtcNow);
+
+        // Act
+        Result<DashboardSummaryModel> result = await _handler.Handle(new GetDashboardSummaryQuery(), CancellationToken.None);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        result.Value.ExpensesByCategory.Should().ContainSingle().Which.Amount.Should().Be(10m);
+    }
+
+    [Fact]
+    public async Task Should_ExcludeRemovedExpensesAndIncome_When_MonthHasThem()
+    {
+        // Arrange
+        Category transport = AddCategory("Transporte", TransactionType.Expense, "Combustible");
+        Category salary = AddCategory("Salario", TransactionType.Income, "Sueldo");
+        AddTransaction(Subcategory(transport, "Combustible"), 10m);
+        Transaction removed = AddTransaction(Subcategory(transport, "Combustible"), 20m);
+        removed.Remove(CategoryCommandData.UtcNow);
+        AddTransaction(Subcategory(salary, "Sueldo"), 100m);
+
+        // Act
+        Result<DashboardSummaryModel> result = await _handler.Handle(new GetDashboardSummaryQuery(), CancellationToken.None);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        CategoryExpense expense = result.Value.ExpensesByCategory.Should().ContainSingle().Subject;
+        expense.Name.Should().Be("Transporte");
+        expense.Amount.Should().Be(10m);
+    }
+
+    private ICoinlyDbContext CreateDbContext()
+    {
+        ICoinlyDbContext dbContext = Substitute.For<ICoinlyDbContext>();
+        dbContext.Seed(c => c.Transactions, _transactions);
+        dbContext.Seed(c => c.Subcategories, _subcategories);
+        dbContext.Seed(c => c.MonthlySummaries);
+        dbContext.Seed(c => c.Wallets);
+
+        return dbContext;
+    }
+
+    private Category AddCategory(string name, TransactionType type, params string[] subcategoryNames)
+    {
+        Category category = CategoryCommandData.GetCategory(CategoryCommandData.UserId, name, type, subcategoryNames);
+        _subcategories.AddRange(category.Subcategories);
+
+        return category;
+    }
+
+    private static Subcategory Subcategory(Category category, string name) =>
+        category.Subcategories.Single(x => x.Name == name);
+
+    private Transaction AddTransaction(Subcategory subcategory, decimal amount)
+    {
+        Transaction transaction = Transaction.Create(
+            CategoryCommandData.UserId,
+            "Movement",
+            subcategory,
+            CategoryCommandData.Today,
+            CategoryCommandData.Today,
+            new Money(amount, Currency.Usd),
+            null,
+            null,
+            CategoryCommandData.UtcNow).Value;
+
+        _transactions.Add(transaction);
+
+        return transaction;
+    }
+}

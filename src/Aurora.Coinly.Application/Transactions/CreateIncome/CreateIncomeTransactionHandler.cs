@@ -9,17 +9,22 @@ internal sealed class CreateIncomeTransactionHandler(
         CreateIncomeTransactionCommand request,
         CancellationToken cancellationToken)
     {
-        // Get category
-        Category? category = await dbContext
-            .Categories
-            .SingleOrDefaultAsync(x => x.Id == request.CategoryId && x.UserId == userContext.UserId, cancellationToken);
+        // Get subcategory
+        Subcategory? subcategory = await dbContext
+            .Subcategories
+            .Include(x => x.Category)
+            .SingleOrDefaultAsync(x => x.Id == request.SubcategoryId && x.Category.UserId == userContext.UserId, cancellationToken);
 
-        if (category is null)
+        if (subcategory is null)
         {
-            return Result.Fail<Guid>(CategoryErrors.NotFound);
+            bool isCategory = await dbContext
+                .Categories
+                .AnyAsync(x => x.Id == request.SubcategoryId && x.UserId == userContext.UserId, cancellationToken);
+
+            return Result.Fail<Guid>(isCategory ? CategoryErrors.SubcategoryRequired : CategoryErrors.SubcategoryNotFound);
         }
 
-        if (category.Type is not TransactionType.Income)
+        if (subcategory.Type is not TransactionType.Income)
         {
             return Result.Fail<Guid>(CategoryErrors.InvalidType);
         }
@@ -28,7 +33,7 @@ internal sealed class CreateIncomeTransactionHandler(
         var result = Transaction.Create(
             userContext.UserId,
             request.Description,
-            category,
+            subcategory,
             request.TransactionDate,
             request.TransactionDate,
             new Money(request.Amount, Currency.FromCode(request.CurrencyCode)),

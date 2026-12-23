@@ -5,5 +5,6 @@ public sealed record GetTransactionListQuery(
     DateOnly DateTo,
     TransactionStatus? Status,
     Guid? CategoryId,
+    Guid? SubcategoryId,
     Guid? PaymentMethodId,
     DisplayDateType DisplayDateType) : IQuery<IReadOnlyCollection<TransactionModel>>;

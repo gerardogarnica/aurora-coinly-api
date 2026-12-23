@@ -17,7 +17,6 @@ internal sealed class GetTransactionByIdHandler(
 
         // Project to transaction models
         TransactionModel transaction = await query
-            .Include(x => x.Category)
             .Select(x => new TransactionModel(
                 x.Id,
                 x.Description,
@@ -28,15 +27,17 @@ internal sealed class GetTransactionByIdHandler(
                 DisplayDateType.TransactionDate,
                 x.Amount.Currency.Code,
                 x.Amount.Amount,
-                x.Type,
+                x.Subcategory.Category.Type,
                 x.Status,
                 x.IsPaid,
                 new TransactionCategoryModel(
-                    x.Category.Id,
-                    x.Category.Name,
-                    x.Category.Type,
-                    x.Category.Color.Value,
-                    x.Category.Group),
+                    x.Subcategory.Category.Id,
+                    x.Subcategory.Category.Name,
+                    x.Subcategory.Id,
+                    x.Subcategory.Name,
+                    x.Subcategory.Category.Type,
+                    x.Subcategory.Category.Icon.Value,
+                    x.Subcategory.Category.Color.Value),
                 x.PaymentMethod == null
                     ? null
                     : new TransactionPaymentMethodModel(

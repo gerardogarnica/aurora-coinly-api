@@ -1,7 +1,7 @@
 ﻿namespace Aurora.Coinly.Application.Transactions.CreateIncome;
 
 public sealed record CreateIncomeTransactionCommand(
-    Guid CategoryId,
+    Guid SubcategoryId,
     string Description,
     DateOnly TransactionDate,
     string CurrencyCode,

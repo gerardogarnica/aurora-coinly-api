@@ -65,11 +65,11 @@ internal sealed class Create{Entity}Handler(
     IDateTimeService dateTimeService) : ICommandHandler<Create{Entity}Command, Guid>
 {
     public async Task<Result<Guid>> Handle(
-        Create{Entity}Command request,
+        Create{Entity}Command command,
         CancellationToken cancellationToken)
     {
         // Value object factories return Result<T>: check before using them
-        Result<Color> color = Color.Create(request.Color);
+        Result<Color> color = Color.Create(command.Color);
         if (!color.IsSuccessful)
         {
             return Result.Fail<Guid>(color.Error);
@@ -78,10 +78,10 @@ internal sealed class Create{Entity}Handler(
         // Create {entity}
         var {entity} = {Entity}.Create(
             userContext.UserId,
-            request.Name,
-            new Money(request.Amount, Currency.FromCode(request.CurrencyCode)),
+            command.Name,
+            new Money(command.Amount, Currency.FromCode(command.CurrencyCode)),
             color.Value,
-            request.Notes,
+            command.Notes,
             dateTimeService.UtcNow);
 
         dbContext.{Entities}.Add({entity});
@@ -129,20 +129,20 @@ internal sealed class Update{Entity}Handler(
     IDateTimeService dateTimeService) : ICommandHandler<Update{Entity}Command>
 {
     public async Task<Result> Handle(
-        Update{Entity}Command request,
+        Update{Entity}Command command,
         CancellationToken cancellationToken)
     {
         // Get {entity} — always scoped to the current user
         {Entity}? {entity} = await dbContext
             .{Entities}
-            .SingleOrDefaultAsync(x => x.Id == request.Id && x.UserId == userContext.UserId, cancellationToken);
+            .SingleOrDefaultAsync(x => x.Id == command.Id && x.UserId == userContext.UserId, cancellationToken);
 
         if ({entity} is null)
         {
             return Result.Fail({Entity}Errors.NotFound);
         }
 
-        Result<Color> color = Color.Create(request.Color);
+        Result<Color> color = Color.Create(command.Color);
         if (!color.IsSuccessful)
         {
             return Result.Fail(color.Error);
@@ -150,9 +150,9 @@ internal sealed class Update{Entity}Handler(
 
         // Update {entity}
         var result = {entity}.Update(
-            request.Name,
+            command.Name,
             color.Value,
-            request.Notes,
+            command.Notes,
             dateTimeService.UtcNow);
 
         if (!result.IsSuccessful)
@@ -179,7 +179,7 @@ internal sealed class Update{Entity}Handler(
 ```csharp
 Wallet? wallet = await dbContext
     .Wallets
-    .SingleOrDefaultAsync(x => x.Id == request.WalletId && x.UserId == userContext.UserId, cancellationToken);
+    .SingleOrDefaultAsync(x => x.Id == command.WalletId && x.UserId == userContext.UserId, cancellationToken);
 
 if (wallet is null)
 {
@@ -249,18 +249,18 @@ if (wallet is null)
 }
 
 // ❌ WRONG: loading without the owner filter
-Wallet? wallet = await dbContext.Wallets.SingleOrDefaultAsync(x => x.Id == request.Id, cancellationToken);
+Wallet? wallet = await dbContext.Wallets.SingleOrDefaultAsync(x => x.Id == command.Id, cancellationToken);
 
 // ✅ CORRECT
 Wallet? wallet = await dbContext.Wallets
-    .SingleOrDefaultAsync(x => x.Id == request.Id && x.UserId == userContext.UserId, cancellationToken);
+    .SingleOrDefaultAsync(x => x.Id == command.Id && x.UserId == userContext.UserId, cancellationToken);
 
 // ❌ WRONG: business rule evaluated in the handler
 if (wallet.AvailableAmount < amount && !wallet.AllowNegative)
     return Result.Fail(WalletErrors.UnableToAssignToSavings);
 
 // ✅ CORRECT: the aggregate decides
-var result = wallet.AssignToSavings(amount, request.AssignedOn, dateTimeService.UtcNow);
+var result = wallet.AssignToSavings(amount, command.AssignedOn, dateTimeService.UtcNow);
 if (!result.IsSuccessful)
 {
     return Result.Fail(result.Error);

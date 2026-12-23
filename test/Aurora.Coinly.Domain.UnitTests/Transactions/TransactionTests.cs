@@ -20,39 +20,14 @@ public class TransactionTests : BaseTest
 
         // Assert
         transaction.Description.Should().Be(TransactionData.Description);
-        transaction.CategoryId.Should().Be(category.Id);
+        transaction.SubcategoryId.Should().Be(category.Subcategories.First().Id);
+        transaction.Type.Should().Be(TransactionType.Expense);
         transaction.TransactionDate.Should().Be(transactionDate);
         transaction.MaxPaymentDate.Should().Be(transactionDate);
         transaction.Amount.Should().Be(TransactionData.Amount);
         transaction.PaymentMethodId.Should().Be(paymentMethod.Id);
         transaction.Notes.Should().Be(TransactionData.Notes);
         transaction.Status.Should().Be(TransactionStatus.Pending);
-    }
-
-    [Fact]
-    public void Create_Should_Fail_WhenCategoryIsDeleted()
-    {
-        // Arrange
-        var transactionDate = DateOnly.FromDateTime(DateTime.UtcNow);
-        var category = CategoryData.GetCategory();
-        category.Delete(DateTime.UtcNow);
-        var paymentMethod = PaymentMethodData.GetPaymentMethod();
-
-        // Act
-        var result = Transaction.Create(
-            UserData.GetUser().Id,
-            TransactionData.Description,
-            category,
-            transactionDate,
-            transactionDate,
-            TransactionData.Amount,
-            paymentMethod,
-            TransactionData.Notes,
-            DateTime.UtcNow);
-
-        // Assert
-        result.IsSuccessful.Should().BeFalse();
-        result.Error.Should().Be(CategoryErrors.IsDeleted);
     }
 
     [Fact]
@@ -116,7 +91,7 @@ public class TransactionTests : BaseTest
         var wallet = WalletData.GetWallet();
 
         // Act
-        transaction.Remove(DateTime.UtcNow, DateOnly.FromDateTime(DateTime.UtcNow));
+        transaction.Remove(DateTime.UtcNow);
 
         var result = transaction.Pay(
             wallet,
@@ -137,7 +112,7 @@ public class TransactionTests : BaseTest
         var transaction = TransactionData.GetTransaction(category, paymentMethod);
 
         // Act
-        var result = transaction.Remove(DateTime.UtcNow, DateOnly.FromDateTime(DateTime.UtcNow));
+        var result = transaction.Remove(DateTime.UtcNow);
         transaction = result.Value;
 
         // Assert
@@ -159,7 +134,7 @@ public class TransactionTests : BaseTest
             DateOnly.FromDateTime(DateTime.UtcNow),
             DateTime.UtcNow);
 
-        var result = transaction.Remove(DateTime.UtcNow, DateOnly.FromDateTime(DateTime.UtcNow));
+        var result = transaction.Remove(DateTime.UtcNow);
 
         // Assert
         result.IsSuccessful.Should().BeFalse();
@@ -175,8 +150,8 @@ public class TransactionTests : BaseTest
         var transaction = TransactionData.GetTransaction(category, paymentMethod);
 
         // Act
-        transaction.Remove(DateTime.UtcNow, DateOnly.FromDateTime(DateTime.UtcNow));
-        var result = transaction.Remove(DateTime.UtcNow, DateOnly.FromDateTime(DateTime.UtcNow));
+        transaction.Remove(DateTime.UtcNow);
+        var result = transaction.Remove(DateTime.UtcNow);
 
         // Assert
         result.IsSuccessful.Should().BeFalse();
@@ -244,5 +219,60 @@ public class TransactionTests : BaseTest
         // Assert
         result.IsSuccessful.Should().BeFalse();
         result.Error.Should().Be(TransactionErrors.NotPaid);
+    }
+
+    [Fact]
+    public void Remove_Should_SetProperties_WhenTransactionDateIsOld()
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+        var transaction = TransactionData.CreateTransaction(
+            category.Subcategories.First(),
+            PaymentMethodData.GetPaymentMethod(),
+            new DateOnly(2020, 1, 1)).Value;
+
+        // Act
+        var result = transaction.Remove(DateTime.UtcNow);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        transaction.Status.Should().Be(TransactionStatus.Removed);
+    }
+
+    [Fact]
+    public void Create_Should_Fail_WhenSubcategoryIsArchived()
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+        var subcategory = category.Subcategories.First();
+        category.ArchiveSubcategory(subcategory.Id, DateTime.UtcNow);
+
+        // Act
+        var result = TransactionData.CreateTransaction(
+            subcategory,
+            PaymentMethodData.GetPaymentMethod(),
+            DateOnly.FromDateTime(DateTime.UtcNow));
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(CategoryErrors.SubcategoryIsArchived);
+    }
+
+    [Fact]
+    public void Create_Should_Fail_WhenCategoryIsArchived()
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+        category.Archive(DateTime.UtcNow);
+
+        // Act
+        var result = TransactionData.CreateTransaction(
+            category.Subcategories.First(),
+            PaymentMethodData.GetPaymentMethod(),
+            DateOnly.FromDateTime(DateTime.UtcNow));
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(CategoryErrors.IsArchived);
     }
 }

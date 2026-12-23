@@ -1,5 +1,4 @@
-﻿using Aurora.Coinly.Application.Categories.Create;
-using Aurora.Coinly.Domain.Categories;
+using Aurora.Coinly.Application.Categories.Create;
 using Aurora.Coinly.Domain.Transactions;
 
 namespace Aurora.Coinly.Api.Endpoints.Categories;
@@ -17,11 +16,11 @@ public sealed class CreateCategory : IBaseEndpoint
             {
                 var command = new CreateCategoryCommand(
                     request.Name,
-                    request.Group,
                     request.Type,
-                    request.MaxDaysToReverse,
+                    request.Icon,
                     request.Color,
-                    request.Notes);
+                    request.Notes,
+                    request.Subcategories ?? []);
 
                 Result<Guid> result = await handler.Handle(command, cancellationToken);
 
@@ -34,6 +33,7 @@ public sealed class CreateCategory : IBaseEndpoint
             .WithTags(EndpointTags.Categories)
             .Produces<Guid>(StatusCodes.Status201Created)
             .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
+            .Produces<ProblemDetails>(StatusCodes.Status409Conflict)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     }
 
@@ -41,9 +41,8 @@ public sealed class CreateCategory : IBaseEndpoint
         string Name,
         [property: JsonConverter(typeof(JsonStringEnumConverter))]
         TransactionType Type,
-        int MaxDaysToReverse,
+        string Icon,
         string Color,
-        [property: JsonConverter(typeof(JsonStringEnumConverter))]
-        CategoryGroup Group,
-        string? Notes);
+        string? Notes,
+        IReadOnlyCollection<string>? Subcategories);
 }

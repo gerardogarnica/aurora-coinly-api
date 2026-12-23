@@ -25,7 +25,8 @@ internal sealed class ProcessTransactionPaymentHandler(
             // Get transaction
             Transaction? transaction = await dbContext
                 .Transactions
-                .Include(x => x.Category)
+                .Include(x => x.Subcategory)
+                .ThenInclude(x => x.Category)
                 .SingleOrDefaultAsync(x => x.Id == transactionId && x.UserId == userContext.UserId, cancellationToken);
 
             if (transaction is null)

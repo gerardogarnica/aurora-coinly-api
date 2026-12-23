@@ -11,11 +11,11 @@ public sealed class Transaction : BaseEntity
 
     public Guid UserId { get; private set; }
     public string Description { get; private set; }
-    public Guid CategoryId { get; private set; }
+    public Guid SubcategoryId { get; private set; }
     public DateOnly TransactionDate { get; private set; }
     public DateOnly MaxPaymentDate { get; private set; }
     public DateOnly? PaymentDate { get; private set; }
-    public TransactionType Type => Category.Type;
+    public TransactionType Type => Subcategory.Type;
     public bool IsPaid => Status == TransactionStatus.Paid;
     public Money Amount { get; private set; }
     public Guid? PaymentMethodId { get; private set; }
@@ -27,7 +27,7 @@ public sealed class Transaction : BaseEntity
     public DateTime CreatedOnUtc { get; private set; }
     public DateTime? PaidOnUtc { get; private set; }
     public DateTime? RemovedOnUtc { get; private set; }
-    public Category Category { get; init; } = null!;
+    public Subcategory Subcategory { get; init; } = null!;
     public PaymentMethod? PaymentMethod { get; init; } = null!;
     public Wallet? Wallet { get; init; } = null!;
 
@@ -36,7 +36,7 @@ public sealed class Transaction : BaseEntity
     public static Result<Transaction> Create(
         Guid userId,
         string description,
-        Category category,
+        Subcategory subcategory,
         DateOnly transactionDate,
         DateOnly maxPaymentDate,
         Money amount,
@@ -44,16 +44,21 @@ public sealed class Transaction : BaseEntity
         string? notes,
         DateTime createdOnUtc)
     {
-        if (category.IsDeleted)
+        if (subcategory.Category.IsArchived)
         {
-            return Result.Fail<Transaction>(CategoryErrors.IsDeleted);
+            return Result.Fail<Transaction>(CategoryErrors.IsArchived);
+        }
+
+        if (subcategory.IsArchived)
+        {
+            return Result.Fail<Transaction>(CategoryErrors.SubcategoryIsArchived);
         }
 
         var transaction = new Transaction
         {
             UserId = userId,
             Description = description,
-            CategoryId = category.Id,
+            SubcategoryId = subcategory.Id,
             TransactionDate = transactionDate,
             MaxPaymentDate = maxPaymentDate,
             Amount = amount,
@@ -63,7 +68,7 @@ public sealed class Transaction : BaseEntity
             InstallmentNumber = 0,
             Notes = notes,
             CreatedOnUtc = createdOnUtc,
-            Category = category,
+            Subcategory = subcategory,
             PaymentMethod = paymentMethod
         };
 
@@ -112,7 +117,7 @@ public sealed class Transaction : BaseEntity
         return this;
     }
 
-    public Result<Transaction> Remove(DateTime removedOnUtc, DateOnly today)
+    public Result<Transaction> Remove(DateTime removedOnUtc)
     {
         if (Status == TransactionStatus.Paid)
         {
@@ -122,11 +127,6 @@ public sealed class Transaction : BaseEntity
         if (Status == TransactionStatus.Removed)
         {
             return Result.Fail<Transaction>(TransactionErrors.AlreadyRemoved);
-        }
-
-        if (!CategoryIsAvailableToReverse(TransactionDate, today))
-        {
-            return Result.Fail<Transaction>(CategoryErrors.IsUnavailableToReverse);
         }
 
         Status = TransactionStatus.Removed;
@@ -147,17 +147,12 @@ public sealed class Transaction : BaseEntity
             return Result.Fail<Transaction>(WalletErrors.InsufficientFunds);
         }
 
-        if (!CategoryIsAvailableToReverse(PaymentDate!.Value, today))
-        {
-            return Result.Fail<Transaction>(CategoryErrors.IsUnavailableToReverse);
-        }
-
         if (!PaymentMethodIsAvailableToReverse(today))
         {
             return Result.Fail<Transaction>(PaymentMethodErrors.IsUnavailableToReverse);
         }
 
-        var paymentDate = PaymentDate.Value;
+        var paymentDate = PaymentDate!.Value;
 
         PaymentDate = null;
         Status = TransactionStatus.Pending;
@@ -188,11 +183,6 @@ public sealed class Transaction : BaseEntity
             TransactionType.Expense => true,
             _ => false
         };
-    }
-
-    private bool CategoryIsAvailableToReverse(DateOnly dateToCompare, DateOnly today)
-    {
-        return Category.IsAvailableToReverse(dateToCompare, today);
     }
 
     private bool PaymentMethodIsAvailableToReverse(DateOnly today)

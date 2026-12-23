@@ -19,6 +19,7 @@ public sealed class ApplicationDbContext(
     public DbSet<BudgetPeriod> BudgetPeriods { get; set; } = null!;
     public DbSet<BudgetTransaction> BudgetTransactions { get; set; } = null!;
     public DbSet<Category> Categories { get; set; } = null!;
+    public DbSet<Subcategory> Subcategories { get; set; } = null!;
     public DbSet<MonthlySummary> MonthlySummaries { get; set; } = null!;
     public DbSet<PaymentMethod> PaymentMethods { get; set; } = null!;
     public DbSet<Transaction> Transactions { get; set; } = null!;

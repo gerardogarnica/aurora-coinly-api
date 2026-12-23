@@ -1,5 +1,4 @@
-﻿using Aurora.Coinly.Application.Categories;
-using Aurora.Coinly.Application.Categories.GetById;
+﻿using Aurora.Coinly.Application.Categories.GetById;
 
 namespace Aurora.Coinly.Api.Endpoints.Categories;
 
@@ -11,20 +10,20 @@ public sealed class GetCategoryById : IBaseEndpoint
             "categories/{id}",
             async (
                 Guid id,
-                IQueryHandler<GetCategoryByIdQuery, CategoryModel> handler,
+                IQueryHandler<GetCategoryByIdQuery, CategoryResponse> handler,
                 CancellationToken cancellationToken) =>
             {
                 var query = new GetCategoryByIdQuery(id);
 
-                Result<CategoryModel> result = await handler.Handle(query, cancellationToken);
+                Result<CategoryResponse> result = await handler.Handle(query, cancellationToken);
 
                 return result.Match(Results.Ok, ApiResponses.Problem);
             })
             .RequireAuthorization()
             .WithName("GetCategoryById")
             .WithTags(EndpointTags.Categories)
-            .Produces<CategoryModel>(StatusCodes.Status200OK)
-            .Produces<ProblemDetails>(StatusCodes.Status204NoContent)
+            .Produces<CategoryResponse>(StatusCodes.Status200OK)
+            .Produces<ProblemDetails>(StatusCodes.Status404NotFound)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     }
 }

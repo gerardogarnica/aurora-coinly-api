@@ -42,7 +42,7 @@ Once the entity exists, continue with the `create-feature` skill for the use cas
 | Value object | Immutable, no identity | `IValueObject` (`sealed record`) | `Money`, `Currency`, `Color`, `DateRange`, `Email`, `Password` |
 | Domain event | Signals a state change other aggregates react to | `DomainEvent` | `WalletSavingsUpdatedEvent` |
 
-Child entities don't inherit `BaseEntity`: they raise no events, declare their own `Guid Id`, and have an `internal static Create(...)` so only the root can build them. Leave the `Id` unset so EF generates it on insert, as `WalletHistory` does. `BudgetPeriod` and `BudgetTransaction` assign it in their constructor, which forces handlers to add new instances explicitly (see [aggregate-root.md](references/aggregate-root.md#child-entity)). The architecture tests don't select child entities, so nothing checks a child's shape: follow `WalletHistory`.
+Child entities don't inherit `BaseEntity`: they raise no events, declare their own `Guid Id`, and have an `internal static Create(...)` so only the root can build them. They assign their own `Id` with `Guid.NewGuid()`, because EF never generates keys (see [aggregate-root.md](references/aggregate-root.md#child-entity)). The architecture tests don't select child entities, so nothing checks a child's shape: follow `Subcategory` or `UserToken`.
 
 ## Folder layout
 
@@ -62,8 +62,8 @@ Enums live in their owning aggregate folder, never in `Shared/`. Value objects s
 ## Conventions
 
 - **`sealed`, private setters always.** `Id` is inherited from `BaseEntity` — never redeclare it.
-- **Private parameterless constructor** `private {Entity}() : base(Guid.NewGuid())`, which also initializes non-nullable reference properties (`Name = string.Empty;`, `Amount = Money.Zero();`). EF uses it; `Create` uses it too.
-- **`public static Create(...)`** is the only way in. It returns the entity when creation can't fail, and `Result<{Entity}>` when it enforces invariants (`Transaction.Create`).
+- **Two private constructors.** `private {Entity}() : base(Guid.Empty) { } // EF Core` is only for EF Core and assigns nothing (CS8618 is off in `.editorconfig`). A second private constructor takes `Guid id` and the initial state, passes `id` to `base(id)` and assigns every property. `User` and `Category` are the references; older entities still use an object initializer (see [aggregate-root.md](references/aggregate-root.md#existing-entities)).
+- **`public static Create(...)`** is the only way in. It validates what the entity owns (required text, maximum lengths), trims text, calls the parameterized constructor with `Guid.NewGuid()` and raises the creation event if there is one. It returns `Result<{Entity}>` when it can fail, and the entity only when it can't. See [aggregate-root.md](references/aggregate-root.md#what-the-entity-validates).
 - **Mutating methods return `Result` or `Result<{Entity}>`** (`return this;` on success) — never throw for an expected failure.
 - **The aggregate root owns its children.** Children are added and changed through methods on the root; invariants that need the root's state are enforced in the root.
 - **Collections are private fields** exposed as `IReadOnlyCollection<T>` with `.AsReadOnly()`.
@@ -89,4 +89,4 @@ Each domain shape forces a specific mapping. Decide these while designing the en
 ## Notes
 
 - Domain events are recorded by the aggregate and written to `coinly.outbox_messages` by `InsertOutboxMessagesInterceptor` on `SaveChanges`; the Quartz `ProcessOutboxJob` dispatches them later. A handler never publishes them itself. See `.claude/rules/domain-events-outbox.md`.
-- There is no Application test project: domain tests are the only unit tests, so put the logic where they can reach it.
+- Put business logic in the domain: domain tests reach it directly, while handler tests (`Aurora.Coinly.Application.UnitTests`) only see a substituted `ICoinlyDbContext`.

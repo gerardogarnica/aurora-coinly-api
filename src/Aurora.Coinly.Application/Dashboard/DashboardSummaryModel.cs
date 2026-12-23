@@ -8,7 +8,6 @@ public sealed record DashboardSummaryModel(
     SummaryCard TotalSavings,
     List<MonthlyTrend> MonthlyTrends,
     List<CategoryExpense> ExpensesByCategory,
-    List<CategoryGroupExpense> ExpensesByGroup,
     List<DashboardTransactionModel> RecentTransactions,
     List<DashboardTransactionModel> UpcomingPayments,
     List<DashboardWalletModel> Wallets);
@@ -25,11 +24,16 @@ public sealed record MonthlyTrend(
     decimal Savings);
 
 public sealed record CategoryExpense(
-    string Category,
-    decimal Amount);
+    Guid? CategoryId,
+    string Name,
+    string? Icon,
+    string? Color,
+    decimal Amount,
+    IReadOnlyCollection<SubcategoryExpense> Subcategories);
 
-public sealed record CategoryGroupExpense(
-    string CategoryGroup,
+public sealed record SubcategoryExpense(
+    Guid SubcategoryId,
+    string Name,
     decimal Amount);
 
 public sealed record DashboardTransactionModel(
@@ -49,11 +53,12 @@ public sealed record DashboardTransactionModel(
 public sealed record DashboardTransactionCategoryModel(
     Guid CategoryId,
     string Name,
+    Guid SubcategoryId,
+    string SubcategoryName,
     [property: JsonConverter(typeof(JsonStringEnumConverter))]
     TransactionType Type,
-    string Color,
-    [property: JsonConverter(typeof(JsonStringEnumConverter))]
-    CategoryGroup Group);
+    string Icon,
+    string Color);
 
 public sealed record DashboardWalletModel(
     Guid WalletId,

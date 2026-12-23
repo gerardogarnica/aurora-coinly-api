@@ -1,26 +1,27 @@
-﻿namespace Aurora.Coinly.Application.Categories.Delete;
+namespace Aurora.Coinly.Application.Categories.ReactivateSubcategory;
 
-internal sealed class DeleteCategoryHandler(
+internal sealed class ReactivateSubcategoryHandler(
     ICoinlyDbContext dbContext,
     IUserContext userContext,
-    IDateTimeService dateTimeService) : ICommandHandler<DeleteCategoryCommand>
+    IDateTimeService dateTimeService) : ICommandHandler<ReactivateSubcategoryCommand>
 {
     public async Task<Result> Handle(
-        DeleteCategoryCommand request,
+        ReactivateSubcategoryCommand command,
         CancellationToken cancellationToken)
     {
         // Get category
         Category? category = await dbContext
             .Categories
-            .SingleOrDefaultAsync(x => x.Id == request.Id && x.UserId == userContext.UserId, cancellationToken);
+            .Include(x => x.Subcategories)
+            .SingleOrDefaultAsync(x => x.Id == command.CategoryId && x.UserId == userContext.UserId, cancellationToken);
 
         if (category is null)
         {
             return Result.Fail(CategoryErrors.NotFound);
         }
 
-        // Delete category
-        var result = category.Delete(dateTimeService.UtcNow);
+        // Reactivate subcategory
+        var result = category.ReactivateSubcategory(command.SubcategoryId, dateTimeService.UtcNow);
 
         if (!result.IsSuccessful)
         {

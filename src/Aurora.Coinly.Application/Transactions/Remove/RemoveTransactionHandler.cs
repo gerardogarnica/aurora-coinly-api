@@ -12,7 +12,6 @@ internal sealed class RemoveTransactionHandler(
         // Get transaction
         Transaction? transaction = await dbContext
             .Transactions
-            .Include(x => x.Category)
             .Include(x => x.PaymentMethod)
             .Include(x => x.Wallet)
             .AsSplitQuery()
@@ -24,7 +23,7 @@ internal sealed class RemoveTransactionHandler(
         }
 
         // Remove transaction
-        var result = transaction.Remove(dateTimeService.UtcNow, dateTimeService.Today);
+        var result = transaction.Remove(dateTimeService.UtcNow);
 
         if (!result.IsSuccessful)
         {

@@ -1,19 +1,19 @@
-﻿using Aurora.Coinly.Application.Categories.Delete;
+using Aurora.Coinly.Application.Categories.Archive;
 
 namespace Aurora.Coinly.Api.Endpoints.Categories;
 
-public sealed class DeleteCategory : IBaseEndpoint
+public sealed class ArchiveCategory : IBaseEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapDelete(
-            "categories/{id}",
+        app.MapPut(
+            "categories/{id}/archive",
             async (
                 Guid id,
-                ICommandHandler<DeleteCategoryCommand> handler,
+                ICommandHandler<ArchiveCategoryCommand> handler,
                 CancellationToken cancellationToken) =>
             {
-                var command = new DeleteCategoryCommand(id);
+                var command = new ArchiveCategoryCommand(id);
 
                 Result result = await handler.Handle(command, cancellationToken);
 
@@ -22,10 +22,11 @@ public sealed class DeleteCategory : IBaseEndpoint
                     ApiResponses.Problem);
             })
             .RequireAuthorization()
-            .WithName("DeleteCategory")
+            .WithName("ArchiveCategory")
             .WithTags(EndpointTags.Categories)
             .Produces(StatusCodes.Status202Accepted)
             .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
+            .Produces<ProblemDetails>(StatusCodes.Status404NotFound)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     }
 }

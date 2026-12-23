@@ -74,7 +74,7 @@ public sealed class Budget : BaseEntity
 
     public Result<BudgetTransaction> AssignTransaction(Transaction transaction)
     {
-        if (transaction.CategoryId != CategoryId)
+        if (transaction.Subcategory.CategoryId != CategoryId)
         {
             return Result.Fail<BudgetTransaction>(BudgetErrors.TransactionCategoryMismatch);
         }
