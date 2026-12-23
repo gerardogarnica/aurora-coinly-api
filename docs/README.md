@@ -32,7 +32,7 @@ Una fila por carpeta de feature. Sus historias, spec y plan están dentro de la 
 
 | Nº | Tema | Estado | Milestone | Tickets | Feature |
 |---|---|---|---|---|---|
-| 2026-001 | Reingeniería de categorías (Coinly 2.0) | Aprobado | Reingeniería de Categorías | COI-1, COI-2, COI-3, COI-4 | [feature.md](features/2026-001-category-redesign/feature.md) |
+| 2026-001 | Reingeniería de categorías (Coinly 2.0) | Implementado | Reingeniería de Categorías | COI-1, COI-2, COI-3, COI-4 | [feature.md](features/2026-001-category-redesign/feature.md) |
 
 ### Cambios sin feature
 

@@ -1,7 +1,7 @@
 # Ver el gasto del mes por categoría y subcategoría en el dashboard — Historia
 
 **Fecha:** 2026-12-21
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-4
 **Feature:** `docs/features/2026-001-category-redesign/feature.md`
 **Spec:** `docs/features/2026-001-category-redesign/category-redesign.design.md`

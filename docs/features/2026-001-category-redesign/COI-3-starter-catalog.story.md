@@ -1,7 +1,7 @@
 # Cargar el catálogo sugerido de categorías — Historia
 
 **Fecha:** 2026-12-21
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-3
 **Feature:** `docs/features/2026-001-category-redesign/feature.md`
 **Spec:** `docs/features/2026-001-category-redesign/starter-catalog.design.md`
