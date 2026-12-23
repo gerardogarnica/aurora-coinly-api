@@ -27,6 +27,10 @@ Content-Type: application/json
   "subcategories": ["Combustible", "Peajes"]
 }
 
+### Load the starter category catalog (only for a user with no categories)
+POST {{host}}/categories/catalog
+Authorization: Bearer {{token}}
+
 ### List active categories
 GET {{host}}/categories
 Authorization: Bearer {{token}}

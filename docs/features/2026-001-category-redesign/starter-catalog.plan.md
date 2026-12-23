@@ -551,7 +551,7 @@ Los endpoints no tienen tests unitarios: se verifican con la compilación, las p
 - Crear: `src/Aurora.Coinly.Api/Endpoints/Categories/LoadCategoryCatalog.cs`
 - Modificar: `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http`
 
-- [ ] Crear el endpoint en `src/Aurora.Coinly.Api/Endpoints/Categories/LoadCategoryCatalog.cs`:
+- [x] Crear el endpoint en `src/Aurora.Coinly.Api/Endpoints/Categories/LoadCategoryCatalog.cs`:
 
   ```csharp
   using Aurora.Coinly.Application.Categories.LoadCatalog;
@@ -584,7 +584,7 @@ Los endpoints no tienen tests unitarios: se verifican con la compilación, las p
   }
   ```
 
-- [ ] En `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http`, añadir esta petición justo antes de `### List active categories`, dejando una línea en blanco antes y otra después:
+- [x] En `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http`, añadir esta petición justo antes de `### List active categories`, dejando una línea en blanco antes y otra después:
 
   ```http
   ### Load the starter category catalog (only for a user with no categories)
@@ -592,13 +592,14 @@ Los endpoints no tienen tests unitarios: se verifican con la compilación, las p
   Authorization: Bearer {{token}}
   ```
 
-- [ ] `dotnet build "Aurora Coinly.slnx"` → sin errores ni avisos.
-- [ ] `dotnet test test/Aurora.Coinly.ArchitectureTests --no-build` → exit 0 (el endpoint es `public sealed`).
+- [x] `dotnet build "Aurora Coinly.slnx"` → sin errores ni avisos.
+- [x] `dotnet test test/Aurora.Coinly.ArchitectureTests --no-build` → exit 0 (el endpoint es `public sealed`).
 - [ ] Verificación manual rápida, con la API en marcha (`dotnet run --project src/Aurora.Coinly.Api`), un usuario sin categorías y el token de `POST {{host}}/auth/login`:
   - `POST {{host}}/categories/catalog` → `201 Created` sin cuerpo.
   - Repetir la misma petición → `409 Conflict`, con un `ProblemDetails` cuyo título nombra `Category.CatalogRequiresNoCategories`.
   - En Swagger (`/swagger`), `POST /aurora/coinly/categories/catalog` aparece bajo la etiqueta de categorías.
-- [ ] Commit: `Expose the starter category catalog endpoint` con `src/Aurora.Coinly.Api/Endpoints/Categories/LoadCategoryCatalog.cs`, `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http` y este plan.
+  > Pendiente: no se pudo hacer durante la ejecución porque no había PostgreSQL local (la API aplica las migraciones al arrancar). Queda para el usuario junto con la verificación final.
+- [x] Commit: `Expose the starter category catalog endpoint` con `src/Aurora.Coinly.Api/Endpoints/Categories/LoadCategoryCatalog.cs`, `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http` y este plan.
 
 ## Verificación final
 
