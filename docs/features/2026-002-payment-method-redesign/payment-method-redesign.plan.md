@@ -3555,7 +3555,7 @@ Esperado: 81 tests en verde.
 
 Hoy el handler no carga `Wallet.Methods`, así que la regla no se aplica. Los dobles no detectan un `Include` que falte: este cambio se comprueba en la verificación final (COI-5.4). Los tests de `ProcessTransactionPaymentHandler` son cobertura nueva de lo que ya hace la tarea 3.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Transactions/Process/ProcessTransactionPaymentHandlerTests.cs` (nuevo):
 
@@ -3668,7 +3668,7 @@ public sealed class ProcessTransactionPaymentHandlerTests
 }
 ```
 
-- [ ] Ejecutarlos
+- [x] Ejecutarlos
 
 ```bash
 dotnet test test/Aurora.Coinly.Application.UnitTests --filter-class "Aurora.Coinly.Application.UnitTests.Transactions.Process.ProcessTransactionPaymentHandlerTests"
@@ -3676,7 +3676,7 @@ dotnet test test/Aurora.Coinly.Application.UnitTests --filter-class "Aurora.Coin
 
 **No fallan:** los 4 pasan ya, porque el handler no cambia y la comprobación de moneda llegó con la tarea 3. Si alguno falla, para.
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Wallets/Delete/DeleteWalletHandler.cs` (cambios):
 
@@ -3708,7 +3708,7 @@ dotnet test test/Aurora.Coinly.Application.UnitTests --filter-class "Aurora.Coin
          if (!result.IsSuccessful)
 ```
 
-- [ ] Verlo pasar
+- [x] Verlo pasar
 
 ```bash
 dotnet test test/Aurora.Coinly.Application.UnitTests
@@ -3716,7 +3716,7 @@ dotnet test test/Aurora.Coinly.Application.UnitTests
 
 Esperado: 85 tests en verde.
 
-- [ ] Commit: `Check active payment methods before deleting a wallet` con los ficheros de esta tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Check active payment methods before deleting a wallet` con los ficheros de esta tarea y este plan (autorizado por la aprobación del plan)
 
 ### Tarea 9: mapear el tipo y los días en EF Core
 
