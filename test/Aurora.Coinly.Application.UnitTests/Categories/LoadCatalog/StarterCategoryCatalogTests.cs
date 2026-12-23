@@ -9,9 +9,11 @@ public sealed class StarterCategoryCatalogTests
     {
         foreach (StarterCategoryCatalog.CatalogCategory entry in StarterCategoryCatalog.Categories)
         {
-            // Arrange
+            // Arrange: Value throws on a failed result, so check both before building the category
             Result<Icon> icon = Icon.Create(entry.Icon);
             Result<Color> color = Color.Create(entry.Color);
+            icon.IsSuccessful.Should().BeTrue(entry.Icon);
+            color.IsSuccessful.Should().BeTrue(entry.Color);
 
             // Act
             Result<Category> category = Category.Create(
@@ -25,8 +27,6 @@ public sealed class StarterCategoryCatalogTests
                 CategoryCommandData.UtcNow);
 
             // Assert
-            icon.IsSuccessful.Should().BeTrue(entry.Icon);
-            color.IsSuccessful.Should().BeTrue(entry.Color);
             category.IsSuccessful.Should().BeTrue(entry.Name);
             category.Value.Subcategories.Should().HaveCount(entry.Subcategories.Count);
         }

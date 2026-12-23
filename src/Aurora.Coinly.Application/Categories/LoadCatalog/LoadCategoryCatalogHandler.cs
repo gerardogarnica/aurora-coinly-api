@@ -9,7 +9,9 @@ internal sealed class LoadCategoryCatalogHandler(
         LoadCategoryCatalogCommand command,
         CancellationToken cancellationToken)
     {
-        // The catalog only loads into an empty list: archived categories count too
+        // The catalog only loads into an empty list: archived categories count too.
+        // Two concurrent requests can both pass this check and load it twice: an accepted risk,
+        // see section 10 of docs/features/2026-001-category-redesign/starter-catalog.design.md
         bool hasCategories = await dbContext
             .Categories
             .AnyAsync(x => x.UserId == userContext.UserId, cancellationToken);

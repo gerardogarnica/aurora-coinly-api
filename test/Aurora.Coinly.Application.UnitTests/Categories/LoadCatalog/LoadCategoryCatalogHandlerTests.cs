@@ -105,8 +105,8 @@ public sealed class LoadCategoryCatalogHandlerTests
         await _handler.Handle(new LoadCategoryCatalogCommand(), CancellationToken.None);
 
         Category changed = addedForFirstUser.Single(x => x.Name == "Otros");
-        changed.Update("Varios", changed.Icon, changed.Color, null, CategoryCommandData.UtcNow);
-        changed.Archive(CategoryCommandData.UtcNow);
+        changed.Update("Varios", changed.Icon, changed.Color, null, CategoryCommandData.UtcNow).IsSuccessful.Should().BeTrue();
+        changed.Archive(CategoryCommandData.UtcNow).IsSuccessful.Should().BeTrue();
 
         _userContext.UserId.Returns(CategoryCommandData.OtherUserId);
         List<Category> addedForSecondUser = SeedAndCaptureAdded([.. addedForFirstUser]);
