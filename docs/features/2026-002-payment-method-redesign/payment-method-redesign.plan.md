@@ -117,7 +117,7 @@
 
 Los días de corte y de pago van siempre juntos. El corte y el pago se ajustan al último día del mes si ese mes no los tiene.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Domain.UnitTests/Methods/BillingCycleTests.cs` (nuevo):
 
@@ -204,7 +204,7 @@ public class BillingCycleTests
 }
 ```
 
-- [ ] Verlos fallar
+- [x] Verlos fallar
 
 ```bash
 dotnet test test/Aurora.Coinly.Domain.UnitTests --filter-class "Aurora.Coinly.Domain.UnitTests.Methods.BillingCycleTests"
@@ -212,7 +212,7 @@ dotnet test test/Aurora.Coinly.Domain.UnitTests --filter-class "Aurora.Coinly.Do
 
 No compila: `CS0103`/`CS0246` sobre `BillingCycle` y `BillingCycleErrors`.
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Domain/Methods/BillingCycle.cs` (nuevo):
 
@@ -295,7 +295,7 @@ public static class BillingCycleErrors
 }
 ```
 
-- [ ] Verlo pasar
+- [x] Verlo pasar
 
 ```bash
 dotnet test test/Aurora.Coinly.Domain.UnitTests --filter-class "Aurora.Coinly.Domain.UnitTests.Methods.BillingCycleTests"
@@ -303,7 +303,7 @@ dotnet test test/Aurora.Coinly.Domain.UnitTests --filter-class "Aurora.Coinly.Do
 
 Esperado: 16 tests en verde.
 
-- [ ] Commit: `Add BillingCycle value object` con los ficheros de esta tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Add BillingCycle value object` con los ficheros de esta tarea y este plan (autorizado por la aprobación del plan)
 
 ### Tarea 2: método de pago con tipo, archivado y reactivación
 
