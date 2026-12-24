@@ -4155,7 +4155,7 @@ git commit -m "Create, edit, archive and reactivate wallets by type"
 
 `Today` es UTC, así que el ajuste acepta hoy y ayer: en Ecuador, el día local puede ir uno por detrás. Las fechas se comparan con lambdas (`_ => dateTimeService.Today`) para evaluarlas en cada llamada.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Wallets/AdjustBalance/AdjustWalletBalanceHandlerTests.cs` (nuevo):
 
@@ -4449,9 +4449,9 @@ public sealed class TransferBetweenWalletsValidatorTests
 }
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → errores de compilación `CS0234` (`Wallets.AdjustBalance`) y `CS0246` (`AdjustWalletBalanceCommand`, `AdjustWalletBalanceHandler`, `AdjustWalletBalanceValidator`)
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → errores de compilación `CS0234` (`Wallets.AdjustBalance`) y `CS0246` (`AdjustWalletBalanceCommand`, `AdjustWalletBalanceHandler`, `AdjustWalletBalanceValidator`)
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Abstractions/Validations/MoneyRuleExtensions.cs` (cambios):
 
@@ -4565,9 +4565,9 @@ internal sealed class TransferBetweenWalletsValidator : AbstractValidator<Transf
 }
 ```
 
-- [ ] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 132 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 132 tests, 0 fallos
 
-- [ ] Commit: `Validate transfers and adjust wallet balances` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Validate transfers and adjust wallet balances` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/Abstractions/Validations/MoneyRuleExtensions.cs
