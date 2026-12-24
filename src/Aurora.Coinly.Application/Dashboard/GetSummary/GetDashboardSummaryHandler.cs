@@ -62,7 +62,6 @@ internal sealed class GetDashboardSummaryHandler(
             await totalBalanceTask,
             GetSummaryCard(currentPeriod.TotalIncome, previousPeriod.TotalIncome),
             GetSummaryCard(currentPeriod.TotalExpense, previousPeriod.TotalExpense),
-            GetSummaryCard(currentPeriod.Savings, previousPeriod.Savings),
             await monthlyTrendsTask,
             await categoryExpensesTask,
             await recentTransactionsTask,
@@ -78,11 +77,11 @@ internal sealed class GetDashboardSummaryHandler(
 
         List<Wallet> wallets = await dbContext
             .Wallets
-            .Where(x => x.UserId == userContext.UserId && !x.IsDeleted)
+            .Where(x => x.UserId == userContext.UserId && !x.IsArchived)
             .AsNoTracking()
             .ToListAsync(cancellationToken);
 
-        return wallets.Sum(x => x.TotalAmount.Amount);
+        return wallets.Sum(x => x.Balance.Amount);
     }
 
     private async Task<MonthlySummary> GetMonthlySummary(DateOnly date, CancellationToken cancellationToken)
@@ -101,7 +100,7 @@ internal sealed class GetDashboardSummaryHandler(
 
         return summary
             ?? MonthlySummary
-                .Create(userContext.UserId, date.Year, CurrencyCode, decimal.Zero)
+                .Create(userContext.UserId, date.Year, CurrencyCode)
                 .ToList()
                 .Find(x => x.Month == date.Month);
     }
@@ -144,8 +143,7 @@ internal sealed class GetDashboardSummaryHandler(
                 x.Year,
                 x.Month,
                 x.TotalIncome,
-                x.TotalExpense,
-                x.Savings))
+                x.TotalExpense))
             .ToListAsync(cancellationToken);
     }
 
@@ -291,15 +289,15 @@ internal sealed class GetDashboardSummaryHandler(
         return await dbContext
             .Wallets
             .AsNoTracking()
-            .Where(x => x.UserId == userContext.UserId && !x.IsDeleted)
+            .Where(x => x.UserId == userContext.UserId && !x.IsArchived)
             .OrderBy(x => x.Name)
             .Select(x => new DashboardWalletModel(
                 x.Id,
                 x.Name,
-                x.TotalAmount.Currency.Code,
-                x.AvailableAmount.Amount,
-                x.SavingsAmount.Amount,
-                x.TotalAmount.Amount,
+                x.Balance.Currency.Code,
+                x.Balance.Amount,
+                x.Type,
+                x.Icon.Value,
                 x.Color.Value))
             .ToListAsync(cancellationToken);
     }

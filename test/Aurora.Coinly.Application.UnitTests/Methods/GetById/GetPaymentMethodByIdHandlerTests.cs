@@ -30,6 +30,7 @@ public sealed class GetPaymentMethodByIdHandlerTests
         result.Value.Type.Should().Be(PaymentMethodType.Immediate);
         result.Value.Wallet!.WalletId.Should().Be(wallet.Id);
         result.Value.Wallet.CurrencyCode.Should().Be("USD");
+        result.Value.Wallet.Icon.Should().Be("landmark");
         result.Value.StatementCutoffDay.Should().BeNull();
     }
 

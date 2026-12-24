@@ -145,7 +145,7 @@ dotnet add reference ../{name}.Infrastructure/{name}.Infrastructure.csproj
 | Handlers | `{UseCase}Handler` (sin `Command`/`Query`) | `CreateWalletHandler` |
 | Validators | `{UseCase}Validator` | `CreateWalletValidator` |
 | Models | `[Entidad]Model` | `WalletModel` |
-| Domain events | `[Entidad][Hecho]Event` | `WalletSavingsUpdatedEvent` |
+| Domain events | `[Entidad][Hecho]Event` | `TransactionPaidEvent` |
 | Handlers de eventos | `[Efecto]On[Hecho]EventHandler` | `UpdateSummaryOnTransactionPaidEventHandler` |
 | Errores | `[Entidad]Errors` | `WalletErrors` |
 

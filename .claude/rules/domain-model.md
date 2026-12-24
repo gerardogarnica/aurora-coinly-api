@@ -8,7 +8,7 @@ paths:
 
 ## Enums live in their owning aggregate folder
 
-Place enum types in `src/Aurora.Coinly.Domain/{Aggregate}/` next to the entity that owns them (`WalletType`, `WalletHistoryType`, `TransactionStatus`, `BudgetFrequency`, `PaymentMethodType`), never in `Shared/`. `Shared/` is only for cross-aggregate value objects (`Money`, `Currency`, `Color`, `DateRange`).
+Place enum types in `src/Aurora.Coinly.Domain/{Aggregate}/` next to the entity that owns them (`WalletType`, `SavingsPurpose`, `WalletHistoryType`, `TransactionStatus`, `BudgetFrequency`, `PaymentMethodType`), never in `Shared/`. `Shared/` is only for cross-aggregate value objects (`Money`, `Currency`, `Color`, `Icon`, `DateRange`).
 
 Enums are persisted as strings (`HasConversion<string>().HasMaxLength(40)`), so renaming a member is a data migration, and reordering is free. Adding a member needs no migration.
 
@@ -16,34 +16,39 @@ Enums are persisted as strings (`HasConversion<string>().HasMaxLength(40)`), so 
 
 - A value object is a `sealed record` that implements the marker `IValueObject`, with a private constructor (or a positional record, like `Money`) and a static factory. The architecture tests enforce all three, and fail for any public record in Domain (outside `Abstractions`, other than events) that lacks the marker.
 - A factory that validates returns `Result<T>` and never throws: `Color.Create`, `DateRange.Create`, `Email.Create` and `Password.Create` fail with errors from `ColorErrors`, `DateRangeErrors`, `EmailErrors` and `PasswordErrors`. Handlers check `IsSuccessful` and return the error, even when a validator already covers the input: the factory is the invariant, and not every command or query has a validator. Domain code that builds a value from input it controls (`BudgetPeriodService`, `MonthlySummary`) reads `.Value` directly. Validation lives in the factory, not the private constructor, because EF Core materializes owned types through that constructor. `Login` maps a malformed email, an unknown user, an inactive user and a wrong password all to `AuthenticationErrors.InvalidCredentials` (401), and runs `IPasswordHasher.VerifyDummy` when there's no hash to check, so neither the response nor its timing reveals which one failed.
-- `IValueObject` is an empty marker, read by the architecture tests and by the outbox's `ValueObjectContractResolver`. Domain references no NuGet package (no Json.NET), so value objects carry no serializer attributes: the resolver lets Json.NET rebuild a value object that travels inside an outbox event (`Money` and its `Currency` in `WalletSavingsUpdatedEvent`) through its private constructor. Keep that constructor's parameter names matching the properties (`code` → `Code`), since Json.NET binds them by name. `Color` reaches the outbox only through `BudgetUpdatedEvent` (`Budget.Category.Color`), which nothing raises today. See `domain-events-outbox.md`.
+- `IValueObject` is an empty marker, read by the architecture tests and by the outbox's `ValueObjectContractResolver`. Domain references no NuGet package (no Json.NET), so value objects carry no serializer attributes: the resolver lets Json.NET rebuild a value object that travels inside an outbox event (such as `Money` and its `Currency`) through its private constructor. No event raised today carries one. Keep that constructor's parameter names matching the properties (`code` → `Code`), since Json.NET binds them by name. `Color` reaches the outbox only through `BudgetUpdatedEvent` (`Budget.Category.Color`), which nothing raises today. See `domain-events-outbox.md`.
 - `Color` is free text up to `Color.MaxLength` (20): no hex check, no case change. The frontend decides what it means. It converts implicitly to `string`, which the in-memory mappings (a handler building its response, the older `ToModel()` extensions) use; `IQueryable` projections keep `x.Color.Value`, because EF Core translates the property access but not a user-defined conversion operator: in a `Where` it throws "could not be translated", and in a tracked `Select` it fails for projecting the owned entity without its owner. The same applies to `Email`.
 - `Email` (`Domain/Users/`) is stored trimmed and lowercased, up to `Email.MaxLength` (255), so the unique index on `users.email` is case-insensitive in practice. Look a user up with the value `Email.Create` returns (`x.Email.Value == email.Value`), never with the raw request string. `Value` is get-only (no `init`), so a `with` expression can't produce an unnormalized copy; EF Core and Json.NET set it through the private constructor. Like `Color`, it converts implicitly to `string` for in-memory mappings and claims.
 - EF Core maps every persisted value object with `OwnsOne`, except `Currency`, which is stored as its 3-letter code with `HasConversion(c => c.Code, code => Currency.FromCode(code))` inside each `Money` owned type.
 
 ## Money
 
-- Every amount is a `Money`, never a bare `decimal` on an entity. `MonthlySummary` (`TotalIncome`, `TotalExpense`, `Savings`) is the existing exception; don't copy it. The precision lives in `Money.Precision` and `Money.Scale` (9, 2): EF maps amounts with `.HasMoneyColumnType()` (`numeric(9, 2)`) and validators use `MustBePositiveAmount()` (> 0) or `MustBeNonNegativeAmount()` (>= 0) from `MoneyRuleExtensions`.
+- Every amount is a `Money`, never a bare `decimal` on an entity. `MonthlySummary` (`TotalIncome`, `TotalExpense`) is the existing exception; don't copy it. The precision lives in `Money.Precision` and `Money.Scale` (9, 2): EF maps amounts with `.HasMoneyColumnType()` (`numeric(9, 2)`) and validators use `MustBePositiveAmount()` (> 0) or `MustBeNonNegativeAmount()` (>= 0) from `MoneyRuleExtensions`.
 - `Money` operators throw `InvalidOperationException` when currencies differ. Aggregates check first and return a `Result` (`WalletErrors.CurrenciesNotMatch`), so the exception means a bug.
 - The dashboard aggregates in a fixed `USD` (`GetDashboardSummaryHandler.CurrencyCode`). Multi-currency is on the roadmap; until then, a feature that sums across wallets must either filter by currency or say in its spec why it doesn't need to.
 
-## Soft delete
+## Archiving
 
-Wallets are soft-deleted (`IsDeleted`, `DeletedOnUtc`, a `Delete(DateTime)` method that fails with `{Entity}Errors.IsDeleted` when repeated). Lists hide deleted rows unless the query asks for them (`ShowDeleted`). Other mutators refuse to act on a deleted entity with the same error. Transactions are not deleted but move to `TransactionStatus.Removed`.
+Nothing is deleted. Categories, payment methods and wallets are archived (`IsArchived`, `ArchivedOnUtc`, `Archive`/`Reactivate`): `Archive` and every other mutator fail with `{Entity}Errors.IsArchived` on an archived entity, and `Reactivate` fails with `{Entity}Errors.IsNotArchived` on an active one. Lists hide archived rows unless the query asks for them (`ShowArchived`). Transactions move to `TransactionStatus.Removed`.
 
-Categories are archived instead (`IsArchived`, `ArchivedOnUtc`, `Archive`/`Reactivate`), and so are their subcategories (`ArchiveSubcategory`/`ReactivateSubcategory`). A subcategory is unavailable when it or its category is archived (`Subcategory.IsAvailable`): archiving a category writes nothing to its subcategories, so reactivating it brings back exactly the ones not archived on their own. Transactions keep pointing to archived subcategories; only new transactions are refused.
+Subcategories are archived too (`ArchiveSubcategory`/`ReactivateSubcategory`). A subcategory is unavailable when it or its category is archived (`Subcategory.IsAvailable`): archiving a category writes nothing to its subcategories, so reactivating it brings back exactly the ones not archived on their own. Transactions keep pointing to archived subcategories; only new transactions are refused.
 
-Payment methods are archived too (`IsArchived`, `ArchivedOnUtc`, `Archive`/`Reactivate`). Archiving removes the default mark, and reactivating doesn't restore it. An archived method can't be edited, set as default or used in a new expense, but the pending expenses that point to it can still be paid. A wallet can't be deleted while a non-archived method uses it, so `DeleteWalletHandler` must load `Wallet.Methods`.
+Archiving a payment method removes the default mark, and reactivating doesn't restore it. An archived method can't be edited, set as default or used in a new expense, but the pending expenses that point to it can still be paid.
+
+A wallet can only be archived with a zero balance and while no active method uses it, so `ArchiveWalletHandler`, and any query that calls `Wallet.CanBeArchived()`, must load `Wallet.Methods`. Reactivating a wallet doesn't reactivate its methods.
 
 ## Payment method types
 
-- `PaymentMethodType` says when the money leaves, and it can't change after creation. An `Immediate` method requires a wallet and has no billing cycle; a `Credit` one requires a `BillingCycle` and has no wallet. `PaymentMethod` checks these combinations; the validators only check formats and ranges.
+- `PaymentMethodType` says when the money leaves, and it can't change after creation. An `Immediate` method requires a `Daily`, non-archived wallet and has no billing cycle; a `Credit` one requires a `BillingCycle` and has no wallet. `PaymentMethod` checks these combinations; the validators only check formats and ranges.
 - `CreateExpenseTransactionHandler` pays an `Immediate` expense from the method's wallet in the same save, and leaves a `Credit` one pending. The client doesn't say whether an expense is paid. Undoing the payment of an `Immediate` expense is refused (`TransactionErrors.ImmediatePaymentNotReversible`).
 - `BillingCycle.GetMaxPaymentDate` calculates the max payment date of a credit expense: both days move to the last day of a shorter month, and a purchase on the cutoff day belongs to the next period.
 
-## Wallet balances
+## Wallets
 
-A wallet holds two balances, `AvailableAmount` and `SavingsAmount`; `TotalAmount` is computed (and `Ignore`d by EF). Every balance change goes through a `Wallet` method that also appends a `WalletHistory` operation, so the history explains the balance. Never change a balance without its history entry.
+- `WalletType` says what the money is for, and it can't change after creation. A `Daily` wallet pays expenses and may allow a negative balance; it has no purpose. A `Savings` one requires a `SavingsPurpose`, never goes below zero and can't pay (`WalletErrors.SavingsCannotPay`), but it receives income and transfers.
+- A wallet holds a single `Balance`. Every change goes through a `Wallet` method that also appends a `WalletHistory` operation with a **signed** amount, so the sum of the history is always the balance. Never change the balance without its history entry.
+- Setting money aside is a transfer to a savings wallet: `TransferTo` changes both wallets and gives each one an operation that points to the other (`CounterpartWalletId`). There is no `Transfer` entity; a wrong transfer is corrected with the opposite one.
+- `AdjustBalance` sets the real balance and records the difference. Neither transfers nor adjustments create transactions or events, so they don't count as income or expense.
 
 ## Users, passwords and tokens
 
@@ -56,4 +61,4 @@ A wallet holds two balances, `AvailableAmount` and `SavingsAmount`; `TotalAmount
 
 ## Domain events
 
-`sealed class` inheriting `DomainEvent`, suffix `Event`, all of an aggregate's events in `{Entity}DomainEvents.cs`. `Users` is the exception: one file per event in `Users/Events/` (namespace `Aurora.Coinly.Domain.Users.Events`), named `User...DomainEvent`. Carry ids and simple values (`Guid`, `DateOnly`, `bool`, `Money`), never entities: `BudgetUpdatedEvent(Budget budget)` is the existing exception and shouldn't be copied. See `domain-events-outbox.md`.
+`sealed class` inheriting `DomainEvent`, suffix `Event`, one file per event in `{Aggregate}/Events/` (namespace `Aurora.Coinly.Domain.{Aggregate}.Events`), as `Users` does. `Transactions` and `Budgets` still keep theirs in a single `{Entity}DomainEvents.cs`: move them when you change the aggregate, knowing that a new namespace breaks the pending outbox messages of that event. Carry ids and simple values (`Guid`, `DateOnly`, `bool`, `Money`), never entities: `BudgetUpdatedEvent(Budget budget)` is the existing exception and shouldn't be copied. See `domain-events-outbox.md`.

@@ -45,6 +45,7 @@ internal sealed class GetPaymentMethodListHandler(
             wallet.Id,
             wallet.Name,
             wallet.Type,
+            wallet.Icon,
             wallet.Color,
-            wallet.AvailableAmount.Currency.Code);
+            wallet.Balance.Currency.Code);
 }

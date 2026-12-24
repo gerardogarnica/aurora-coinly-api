@@ -4,4 +4,4 @@ public sealed record TransferBetweenWalletsCommand(
     Guid SourceWalletId,
     Guid DestinationWalletId,
     decimal Amount,
-    DateOnly TransferedOn) : ICommand;
+    DateOnly TransferredOn) : ICommand;

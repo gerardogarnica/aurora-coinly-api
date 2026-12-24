@@ -2,9 +2,9 @@
 
 public enum WalletHistoryType
 {
-    Created,
-    Deposit,
-    Withdrawal,
-    AssignedToSavings,
-    AssignedToAvailable
+    InitialBalance,
+    Income,
+    Expense,
+    Transfer,
+    Adjustment
 }

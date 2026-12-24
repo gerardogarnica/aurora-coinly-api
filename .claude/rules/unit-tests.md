@@ -41,7 +41,7 @@ In Application tests, substitute `IDateTimeService` and return a fixed `UtcNow`/
 
 ## Naming
 
-- Domain: `{Method}_Should_{ExpectedBehavior}[_When{Condition}]`: `Create_Should_SetProperties`, `Delete_Should_Fail_WhenIsDeleted`.
+- Domain: `{Method}_Should_{ExpectedBehavior}[_When{Condition}]`: `Create_Should_SetProperties`, `Archive_Should_Fail_WhenIsAlreadyArchived`.
 - Application: one test class per handler or helper (`{Type}Tests`, `public sealed`), methods `Should_{ExpectedBehavior}_When_{Condition}`: `Should_ReturnUserNotFoundError_When_UserDoesNotExist`.
 
 Arrange-Act-Assert with the three comments in both projects.

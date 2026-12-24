@@ -1,21 +1,22 @@
-﻿using Aurora.Coinly.Application.Abstractions.Validations;
-
-namespace Aurora.Coinly.Application.Wallets.Create;
+﻿namespace Aurora.Coinly.Application.Wallets.Create;
 
 internal sealed class CreateWalletValidator : AbstractValidator<CreateWalletCommand>
 {
     public CreateWalletValidator()
     {
-        RuleFor(x => x.Name)
-            .NotEmpty()
-            .MinimumLength(3)
-            .MaximumLength(Wallet.MaxNameLength);
+        RuleFor(x => x.Name).MustBeValidName(Wallet.MaxNameLength);
 
-        RuleFor(x => x.CurrencyCode)
-            .MustBeValidCurrencyCode();
+        RuleFor(x => x.CurrencyCode).MustBeValidCurrencyCode();
 
-        RuleFor(x => x.Amount)
-            .MustBeNonNegativeAmount();
+        RuleFor(x => x.Amount).MustBeNonNegativeAmount();
+
+        RuleFor(x => x.Type)
+            .NotNull()
+            .IsInEnum();
+
+        RuleFor(x => x.Purpose).IsInEnum();
+
+        RuleFor(x => x.Icon).MustBeValidIcon();
 
         RuleFor(x => x.Color).MustBeValidColor();
 

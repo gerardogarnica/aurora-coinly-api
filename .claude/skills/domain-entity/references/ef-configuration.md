@@ -104,10 +104,10 @@ An owned collection uses `OwnsMany` with its own table and key, as `UserConfigur
 Configured as owned types, flattened into the parent table:
 
 ```csharp
-builder.OwnsOne(x => x.AvailableAmount, y =>
+builder.OwnsOne(x => x.Balance, y =>
 {
     y.Property(x => x.Amount)
-        .HasColumnName("available_amount")
+        .HasColumnName("balance")
         .HasMoneyColumnType();
 
     y.Property(x => x.Currency)
@@ -151,7 +151,7 @@ builder.OwnsOne(x => x.Email, y =>
 
 ```csharp
 // Computed property that must not be persisted
-builder.Ignore(x => x.TotalAmount);
+builder.Ignore(x => x.{Computed});
 ```
 
 ## Complete example

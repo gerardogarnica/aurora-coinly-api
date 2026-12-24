@@ -11,17 +11,19 @@ internal static class PaymentMethodCommandData
 
     public static Wallet GetWallet(
         Guid userId,
-        decimal availableAmount = 100m,
+        decimal initialBalance = 100m,
         string currencyCode = "USD") => Wallet.Create(
             userId,
             "Banco",
-            new Money(availableAmount, Currency.FromCode(currencyCode)),
-            WalletType.Bank,
+            new Money(initialBalance, Currency.FromCode(currencyCode)),
+            WalletType.Daily,
+            null,
             false,
+            Icon.Create("landmark").Value,
             Color.Create("#000000").Value,
             null,
             Today,
-            UtcNow);
+            UtcNow).Value;
 
     public static PaymentMethod GetImmediateMethod(Wallet wallet, bool isDefault = false) => PaymentMethod.Create(
         wallet.UserId,

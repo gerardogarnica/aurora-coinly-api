@@ -29,6 +29,7 @@ public sealed class GetPaymentMethodListHandlerTests
         debit.Name.Should().Be("Débito");
         debit.Type.Should().Be(PaymentMethodType.Immediate);
         debit.Wallet!.Name.Should().Be("Banco");
+        debit.Wallet.Icon.Should().Be("landmark");
     }
 
     [Fact]

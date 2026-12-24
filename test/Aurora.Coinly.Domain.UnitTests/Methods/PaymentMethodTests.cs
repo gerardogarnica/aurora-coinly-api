@@ -111,18 +111,18 @@ public class PaymentMethodTests : BaseTest
     }
 
     [Fact]
-    public void Create_Should_Fail_WhenImmediateHasDeletedWallet()
+    public void Create_Should_Fail_WhenImmediateHasArchivedWallet()
     {
         // Arrange
-        var wallet = WalletData.GetWallet();
-        wallet.Delete(PaymentMethodData.CreatedOnUtc);
+        var wallet = WalletData.GetEmptyWallet();
+        wallet.Archive(PaymentMethodData.CreatedOnUtc);
 
         // Act
         var result = PaymentMethodData.CreatePaymentMethod(PaymentMethodType.Immediate, wallet, null);
 
         // Assert
         result.IsSuccessful.Should().BeFalse();
-        result.Error.Should().Be(WalletErrors.IsDeleted);
+        result.Error.Should().Be(WalletErrors.IsArchived);
     }
 
     [Fact]
@@ -341,20 +341,91 @@ public class PaymentMethodTests : BaseTest
     }
 
     [Fact]
-    public void Reactivate_Should_Fail_WhenWalletIsDeleted()
+    public void Reactivate_Should_Fail_WhenWalletIsArchived()
     {
         // Arrange
-        var wallet = WalletData.GetWallet();
+        var wallet = WalletData.GetEmptyWallet();
         var paymentMethod = PaymentMethodData.GetImmediatePaymentMethod(wallet);
         paymentMethod.Archive(PaymentMethodData.CreatedOnUtc);
-        wallet.Delete(PaymentMethodData.CreatedOnUtc);
+        wallet.Archive(PaymentMethodData.CreatedOnUtc);
 
         // Act
         var result = paymentMethod.Reactivate(null, PaymentMethodData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeFalse();
-        result.Error.Should().Be(WalletErrors.IsDeleted);
+        result.Error.Should().Be(WalletErrors.IsArchived);
+        paymentMethod.IsArchived.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Create_Should_Fail_WhenImmediateHasSavingsWallet()
+    {
+        // Arrange
+
+        // Act
+        var result = PaymentMethodData.CreatePaymentMethod(PaymentMethodType.Immediate, WalletData.GetSavingsWallet(), null);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(WalletErrors.SavingsCannotPay);
+    }
+
+    [Fact]
+    public void Update_Should_Fail_WhenNewWalletIsSavings()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+        var paymentMethod = PaymentMethodData.GetImmediatePaymentMethod(wallet);
+
+        // Act
+        var result = paymentMethod.Update(
+            PaymentMethodData.Name,
+            WalletData.GetSavingsWallet(),
+            null,
+            PaymentMethodData.Notes,
+            PaymentMethodData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(WalletErrors.SavingsCannotPay);
+        paymentMethod.WalletId.Should().Be(wallet.Id);
+    }
+
+    [Fact]
+    public void Update_Should_Fail_WhenNewWalletIsArchived()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+        var paymentMethod = PaymentMethodData.GetImmediatePaymentMethod(wallet);
+
+        // Act
+        var result = paymentMethod.Update(
+            PaymentMethodData.Name,
+            WalletData.GetArchivedWallet(),
+            null,
+            PaymentMethodData.Notes,
+            PaymentMethodData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(WalletErrors.IsArchived);
+        paymentMethod.WalletId.Should().Be(wallet.Id);
+    }
+
+    [Fact]
+    public void Reactivate_Should_Fail_WhenNewWalletIsSavings()
+    {
+        // Arrange
+        var paymentMethod = PaymentMethodData.GetImmediatePaymentMethod();
+        paymentMethod.Archive(PaymentMethodData.CreatedOnUtc);
+
+        // Act
+        var result = paymentMethod.Reactivate(WalletData.GetSavingsWallet(), PaymentMethodData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(WalletErrors.SavingsCannotPay);
         paymentMethod.IsArchived.Should().BeTrue();
     }
 
@@ -362,10 +433,10 @@ public class PaymentMethodTests : BaseTest
     public void Reactivate_Should_ReplaceWallet_WhenWalletIsGiven()
     {
         // Arrange
-        var wallet = WalletData.GetWallet();
+        var wallet = WalletData.GetEmptyWallet();
         var paymentMethod = PaymentMethodData.GetImmediatePaymentMethod(wallet);
         paymentMethod.Archive(PaymentMethodData.CreatedOnUtc);
-        wallet.Delete(PaymentMethodData.CreatedOnUtc);
+        wallet.Archive(PaymentMethodData.CreatedOnUtc);
         var newWallet = WalletData.GetWallet();
 
         // Act

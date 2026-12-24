@@ -87,19 +87,13 @@ public sealed class Transaction : BaseEntity
             return Result.Fail<Transaction>(TransactionErrors.NotPending);
         }
 
-        if (wallet.IsDeleted)
-        {
-            return Result.Fail<Transaction>(WalletErrors.IsDeleted);
-        }
+        BaseError? walletError = Type is TransactionType.Income
+            ? wallet.ValidateDeposit(Amount)
+            : wallet.ValidateWithdrawal(Amount);
 
-        if (wallet.AvailableAmount.Currency != Amount.Currency)
+        if (walletError is not null)
         {
-            return Result.Fail<Transaction>(WalletErrors.CurrenciesNotMatch);
-        }
-
-        if (!WalletIsAvailableForPayment(wallet))
-        {
-            return Result.Fail<Transaction>(WalletErrors.InsufficientFunds);
+            return Result.Fail<Transaction>(walletError);
         }
 
         if (paymentDate < TransactionDate)
@@ -175,21 +169,11 @@ public sealed class Transaction : BaseEntity
         return this;
     }
 
-    private bool WalletIsAvailableForPayment(Wallet wallet)
-    {
-        return Type switch
-        {
-            TransactionType.Expense => wallet.IsAvailableForWithdrawal(Amount),
-            TransactionType.Income => true,
-            _ => false
-        };
-    }
-
     private bool WalletIsAvailableForUndoPayment()
     {
         return Type switch
         {
-            TransactionType.Income => Wallet?.IsAvailableForWithdrawal(Amount) ?? false,
+            TransactionType.Income => Wallet?.HasSufficientFunds(Amount) ?? false,
             TransactionType.Expense => true,
             _ => false
         };

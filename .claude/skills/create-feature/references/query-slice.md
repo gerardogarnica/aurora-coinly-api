@@ -14,7 +14,7 @@ src/Aurora.Coinly.Application/{Feature}/
     └── {Entity}SummaryResponse.cs       ← one item of the list, with its nested records
 ```
 
-`Users/GetUserById` (`UserProfileResponse`) and `Categories/GetById` and `GetList` (`CategoryResponse`, `CategorySummaryResponse`) follow this shape. Wallets, Methods, Transactions, Budgets, Summary and Dashboard still return a `{Entity}Model` shared one level up, with a `ToModel()` extension: move a feature to per-use-case responses when you change its queries, not in an unrelated change. A record nested in an older model keeps the `Model` suffix of its folder (`BudgetCategoryModel`, `TransactionCategoryModel`).
+`Users/GetUserById` (`UserProfileResponse`), and `GetById` and `GetList` of Categories, Methods and Wallets (`CategoryResponse`, `CategorySummaryResponse`) follow this shape. Transactions, Budgets, Summary and Dashboard still return a `{Entity}Model` shared one level up, with a `ToModel()` extension: move a feature to per-use-case responses when you change its queries, not in an unrelated change. A record nested in an older model keeps the `Model` suffix of its folder (`BudgetCategoryModel`, `TransactionCategoryModel`).
 
 **Queries are validated like commands.** `ValidationBehavior.QueryHandler<,>` decorates `IQueryHandler<,>` (`Application/DependencyInjection.cs`), so a `{UseCase}Validator` runs before the handler and a failure returns a `ValidationError` (400). Write one only when the query has input rules beyond route constraints and model binding (`GetWalletHistoryValidator`: `DateTo >= DateFrom`). A handler that builds a value object still checks the factory's `Result` (`DateRange.Create`).
 
@@ -38,7 +38,7 @@ public sealed record {Entity}Response(
     [property: JsonConverter(typeof(JsonStringEnumConverter))]
     {Entity}Type Type,
     string Color,
-    bool IsDeleted,
+    bool IsArchived,
     string? Notes,
     IReadOnlyCollection<{ChildEntity}Response> {ChildEntities});
 
@@ -92,7 +92,7 @@ internal sealed class Get{Entity}ByIdHandler(
             {entity}.Amount.Amount,
             {entity}.Type,
             {entity}.Color.Value,
-            {entity}.IsDeleted,
+            {entity}.IsArchived,
             {entity}.Notes,
             [.. {entity}.{ChildEntities}.Select(x => new {ChildEntity}Response(x.Id, x.Amount.Amount))]);
     }
@@ -107,7 +107,7 @@ The handler maps to its response itself: inline, or in a `private static ToRespo
 // src/Aurora.Coinly.Application/{Feature}/GetList/Get{Entity}ListQuery.cs
 namespace Aurora.Coinly.Application.{Feature}.GetList;
 
-public sealed record Get{Entity}ListQuery(bool ShowDeleted) : IQuery<IReadOnlyCollection<{Entity}SummaryResponse>>;
+public sealed record Get{Entity}ListQuery(bool ShowArchived) : IQuery<IReadOnlyCollection<{Entity}SummaryResponse>>;
 ```
 
 ```csharp
@@ -128,9 +128,9 @@ internal sealed class Get{Entity}ListHandler(
             .Where(x => x.UserId == userContext.UserId)
             .AsNoTracking();
 
-        if (!query.ShowDeleted)
+        if (!query.ShowArchived)
         {
-            {entities}Query = {entities}Query.Where(x => !x.IsDeleted);
+            {entities}Query = {entities}Query.Where(x => !x.IsArchived);
         }
 
         List<{Entity}> {entities} = await {entities}Query
@@ -148,7 +148,7 @@ internal sealed class Get{Entity}ListHandler(
         {entity}.Amount.Amount,
         {entity}.Type,
         {entity}.Color.Value,
-        {entity}.IsDeleted,
+        {entity}.IsArchived,
         {entity}.Notes);
 }
 ```
@@ -192,10 +192,10 @@ public sealed record Get{Entity}ByIdQuery(Guid Id) : IQuery<{Entity}>;
 public sealed record Get{Entity}ByIdQuery(Guid Id) : IQuery<{Entity}Response>;
 
 // ❌ WRONG: a new model shared by the feature's queries, or reusing another use case's response
-public sealed record Get{Entity}ListQuery(bool ShowDeleted) : IQuery<IReadOnlyCollection<{Entity}Response>>;
+public sealed record Get{Entity}ListQuery(bool ShowArchived) : IQuery<IReadOnlyCollection<{Entity}Response>>;
 
 // ✅ CORRECT: the list owns its summary
-public sealed record Get{Entity}ListQuery(bool ShowDeleted) : IQuery<IReadOnlyCollection<{Entity}SummaryResponse>>;
+public sealed record Get{Entity}ListQuery(bool ShowArchived) : IQuery<IReadOnlyCollection<{Entity}SummaryResponse>>;
 
 // ❌ WRONG: string interpolation into SQL
 string sql = $"SELECT * FROM coinly.wallets WHERE name = '{query.Name}'";

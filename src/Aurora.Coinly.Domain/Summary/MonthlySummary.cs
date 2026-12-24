@@ -11,15 +11,13 @@ public sealed class MonthlySummary : BaseEntity
     public decimal TotalIncome { get; private set; }
     public decimal TotalExpense { get; private set; }
     public decimal Balance => TotalIncome - TotalExpense;
-    public decimal Savings { get; private set; }
 
     private MonthlySummary() : base(Guid.NewGuid()) { }
 
     public static IList<MonthlySummary> Create(
         Guid userId,
         int year,
-        string currencyCode,
-        decimal savingsAmount)
+        string currencyCode)
     {
         List<MonthlySummary> summaries = [];
 
@@ -32,8 +30,7 @@ public sealed class MonthlySummary : BaseEntity
                 Month = month,
                 CurrencyCode = currencyCode,
                 TotalIncome = decimal.Zero,
-                TotalExpense = decimal.Zero,
-                Savings = savingsAmount
+                TotalExpense = decimal.Zero
             };
 
             summaries.Add(summary);
@@ -98,13 +95,6 @@ public sealed class MonthlySummary : BaseEntity
         }
 
         return this;
-    }
-
-    public void UpdateSavings(Money amount, bool isIncrement)
-    {
-        Savings = isIncrement
-            ? Savings + amount.Amount
-            : Savings - amount.Amount;
     }
 
     private DateRange GetSummaryPeriod()

@@ -33,7 +33,7 @@ public sealed class ProcessTransactionPaymentHandlerTests
         // Assert
         result.IsSuccessful.Should().BeTrue();
         transaction.IsPaid.Should().BeTrue();
-        wallet.AvailableAmount.Should().Be(new Money(75m, Currency.Usd));
+        wallet.Balance.Should().Be(new Money(75m, Currency.Usd));
     }
 
     [Fact]

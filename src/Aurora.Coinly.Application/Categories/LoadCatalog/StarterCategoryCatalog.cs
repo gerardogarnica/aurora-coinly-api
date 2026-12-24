@@ -71,19 +71,13 @@ internal static class StarterCategoryCatalog
             TransactionType.Expense,
             "landmark",
             "#64748B",
-            ["Comisiones bancarias", "Intereses", "Préstamos", "Impuestos", "Seguridad social", "Seguro de vida", "Seguros de tarjetas", "Trámites"]),
+            ["Comisiones bancarias", "Intereses", "Préstamos", "Impuestos", "Seguridad social", "Seguro de vida", "Seguros de tarjetas", "Bienes raíces", "Trámites"]),
         new(
             "Trabajo y negocio",
             TransactionType.Expense,
             "briefcase",
             "#A16207",
             ["Herramientas y software", "Equipos de trabajo", "Servicios profesionales", "Comisiones"]),
-        new(
-            "Ahorro e inversión",
-            TransactionType.Expense,
-            "piggy-bank",
-            "#10B981",
-            ["Ahorro", "Fondo de emergencia", "Inversiones", "Bienes raíces"]),
         new(
             "Otros",
             TransactionType.Expense,

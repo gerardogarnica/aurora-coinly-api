@@ -6,31 +6,44 @@ internal sealed class CreateWalletHandler(
     IDateTimeService dateTimeService) : ICommandHandler<CreateWalletCommand, Guid>
 {
     public async Task<Result<Guid>> Handle(
-        CreateWalletCommand request,
+        CreateWalletCommand command,
         CancellationToken cancellationToken)
     {
-        Result<Color> color = Color.Create(request.Color);
+        Result<Icon> icon = Icon.Create(command.Icon);
+        if (!icon.IsSuccessful)
+        {
+            return Result.Fail<Guid>(icon.Error);
+        }
+
+        Result<Color> color = Color.Create(command.Color);
         if (!color.IsSuccessful)
         {
             return Result.Fail<Guid>(color.Error);
         }
 
         // Create wallet
-        var wallet = Wallet.Create(
+        Result<Wallet> result = Wallet.Create(
             userContext.UserId,
-            request.Name,
-            new Money(request.Amount, Currency.FromCode(request.CurrencyCode)),
-            request.Type,
-            request.AllowNegative,
+            command.Name,
+            new Money(command.Amount, Currency.FromCode(command.CurrencyCode)),
+            command.Type!.Value,
+            command.Purpose,
+            command.AllowNegative,
+            icon.Value,
             color.Value,
-            request.Notes,
-            request.OpenedOn,
+            command.Notes,
+            command.OpenedOn,
             dateTimeService.UtcNow);
 
-        dbContext.Wallets.Add(wallet);
+        if (!result.IsSuccessful)
+        {
+            return Result.Fail<Guid>(result.Error);
+        }
+
+        dbContext.Wallets.Add(result.Value);
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return wallet.Id;
+        return result.Value.Id;
     }
 }

@@ -1,5 +1,4 @@
-﻿using Aurora.Coinly.Application.Wallets;
-using Aurora.Coinly.Application.Wallets.GetList;
+﻿using Aurora.Coinly.Application.Wallets.GetList;
 
 namespace Aurora.Coinly.Api.Endpoints.Wallets;
 
@@ -10,20 +9,20 @@ public sealed class GetWallets : IBaseEndpoint
         app.MapGet(
             "wallets",
             async (
-                [FromQuery(Name = "deleted")] bool showDeleted,
-                IQueryHandler<GetWalletListQuery, IReadOnlyCollection<WalletModel>> handler,
-                CancellationToken cancellationToken) =>
+                IQueryHandler<GetWalletListQuery, IReadOnlyCollection<WalletSummaryResponse>> handler,
+                CancellationToken cancellationToken,
+                [FromQuery(Name = "archived")] bool showArchived = false) =>
             {
-                var query = new GetWalletListQuery(showDeleted);
+                var query = new GetWalletListQuery(showArchived);
 
-                Result<IReadOnlyCollection<WalletModel>> result = await handler.Handle(query, cancellationToken);
+                Result<IReadOnlyCollection<WalletSummaryResponse>> result = await handler.Handle(query, cancellationToken);
 
                 return result.Match(Results.Ok, ApiResponses.Problem);
             })
             .RequireAuthorization()
             .WithName("GetWallets")
             .WithTags(EndpointTags.Wallets)
-            .Produces<IReadOnlyCollection<WalletModel>>(StatusCodes.Status200OK)
+            .Produces<IReadOnlyCollection<WalletSummaryResponse>>(StatusCodes.Status200OK)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     }
 }

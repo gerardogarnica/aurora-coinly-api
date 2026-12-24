@@ -8,6 +8,7 @@ paths:
   - "src/Aurora.Coinly.Application/**/*EventHandler.cs"
   - "src/Aurora.Coinly.Domain/**/*DomainEvents.cs"
   - "src/Aurora.Coinly.Domain/**/Events/*.cs"
+  - "src/Aurora.Coinly.Domain/**/Events/*.cs"
 ---
 
 # Domain events and the outbox
@@ -18,7 +19,7 @@ paths:
 2. `InsertOutboxMessagesInterceptor` writes them to `coinly.outbox_messages` in the same `SaveChanges` as the change, so an event exists only if its change was committed. `Type` is the event's class name; `Content` is the Json.NET payload.
 3. `ProcessOutboxJob` (Quartz, `[DisallowConcurrentExecution]`, every `Outbox:IntervalInSeconds`) reads up to `Outbox:BatchSize` pending messages `FOR UPDATE`, ordered by `occurred_on_utc`, in one transaction. It dispatches each one to every `IDomainEventHandler<T>` (`DomainEventsDispatcher`, a new DI scope per event) and commits.
 
-Side effects on other aggregates are handled this way: `TransactionPaidEvent` → `UpdateSummaryOnTransactionPaidEventHandler` and `UpdateBudgetOnTransactionPaidEventHandler`; `WalletSavingsUpdatedEvent` → `UpdateSummaryOnSavingsAssignedEventHandler`. They are **eventually consistent**: the monthly summary and the budget lag the transaction by up to one job interval (60 s in `appsettings.Development.json`).
+Side effects on other aggregates are handled this way: `TransactionPaidEvent` → `UpdateSummaryOnTransactionPaidEventHandler` and `UpdateBudgetOnTransactionPaidEventHandler`. Wallet transfers and balance adjustments raise no event, so they never reach the summary or the budgets. These effects are **eventually consistent**: the monthly summary and the budget lag the transaction by up to one job interval (60 s in `appsettings.Development.json`).
 
 The `Users` events (`UserCreatedDomainEvent`, `UserPasswordChangedDomainEvent`, `UserTokenIssuedDomainEvent`, `UserTokenRevokedDomainEvent`) have no handlers yet: every refresh and password change writes outbox rows that the job marks processed without dispatching anything. Login loads the user with `AsNoTracking()` and adds the token directly, so its `UserTokenIssuedDomainEvent` never reaches the outbox; track the user there before adding a handler for that event.
 
@@ -38,7 +39,7 @@ The `Users` events (`UserCreatedDomainEvent`, `UserPasswordChangedDomainEvent`, 
 ## Serialization
 
 - Content is Json.NET with `TypeNameHandling.All` (`Infrastructure/Serialization/SerializerSettings.cs`), and the job deserializes with the same settings and **no serialization binder**: any `$type` in a row is instantiated. The table is only written by the interceptor, but restricting deserialization to the Domain assembly's `IDomainEvent` types (a `SerializationBinder`) is a pending hardening.
-- Domain has no Json.NET reference, so value objects carry no serializer attributes. `ValueObjectContractResolver` (`Infrastructure/Outbox/`, set in `SerializerSettings`) builds any Domain `IValueObject` without a public constructor through its private one (`Currency` inside the `Money` of `WalletSavingsUpdatedEvent`), skipping the record's copy constructor. Without it, Json.NET fails to deserialize those events. No test covers the round trip: it was checked by hand when the resolver was added, so re-check it (serialize and deserialize each event with `SerializerSettings.Instance`) when changing a value object's constructor or the settings.
+- Domain has no Json.NET reference, so value objects carry no serializer attributes. `ValueObjectContractResolver` (`Infrastructure/Outbox/`, set in `SerializerSettings`) builds any Domain `IValueObject` without a public constructor through its private one (such as the `Currency` inside a `Money`), skipping the record's copy constructor. Without it, Json.NET fails to deserialize an event that carries one. No event raised today does. No test covers the round trip: it was checked by hand when the resolver was added, so re-check it (serialize and deserialize each event with `SerializerSettings.Instance`) when changing a value object's constructor or the settings.
 - Keep events flat: ids, dates, enums, numbers, and small value objects like `Money`. An entity in the payload (`BudgetUpdatedEvent(Budget budget)`) serializes its whole graph and is a stale snapshot when the handler reads it.
 - `Content` is `varchar(4000)`: a payload that grows past it fails the `SaveChanges` of the business change itself.
 - **Renaming or moving an event class breaks pending messages** of the old name (the `$type` no longer resolves and the attempt fails). Drain the outbox first, or keep the old type until it is empty.

@@ -12,7 +12,7 @@ internal sealed class WalletHistoryConfiguration : IEntityTypeConfiguration<Wall
 
         builder.Property(x => x.Type).HasConversion<string>().HasMaxLength(40);
 
-        builder.Property(x => x.Description).HasMaxLength(100);
+        builder.Property(x => x.Description).HasMaxLength(WalletHistory.MaxDescriptionLength);
 
         builder.OwnsOne(x => x.Amount, y =>
         {
@@ -25,28 +25,18 @@ internal sealed class WalletHistoryConfiguration : IEntityTypeConfiguration<Wall
                 .HasMaxLength(3);
         });
 
-        builder.OwnsOne(x => x.AvailableBalance, y =>
-        {
-            y.Property(x => x.Amount).HasMoneyColumnType();
-            y.Property(x => x.Currency)
-                .HasConversion(x => x.Code, code => Currency.FromCode(code))
-                .HasMaxLength(3);
-        });
-
-        builder.OwnsOne(x => x.SavingsBalance, y =>
-        {
-            y.Property(x => x.Amount).HasMoneyColumnType();
-            y.Property(x => x.Currency)
-                .HasConversion(x => x.Code, code => Currency.FromCode(code))
-                .HasMaxLength(3);
-        });
-
-        builder.Ignore(x => x.IsIncrement);
-
         builder
             .HasOne<Wallet>()
             .WithMany(x => x.Operations)
             .HasForeignKey(x => x.WalletId)
             .IsRequired();
+
+        // Optional: only transfers have it. It is read to show the current name of the other wallet
+        builder
+            .HasOne(x => x.CounterpartWallet)
+            .WithMany()
+            .HasForeignKey(x => x.CounterpartWalletId)
+            .IsRequired(false)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

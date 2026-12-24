@@ -116,7 +116,7 @@ public sealed class PaymentMethod : BaseEntity
         return this;
     }
 
-    // The current wallet must be loaded: an immediate method can't come back with a deleted one
+    // The current wallet must be loaded: an immediate method can't come back with an archived one
     public Result<PaymentMethod> Reactivate(Wallet? wallet, DateTime updatedOnUtc)
     {
         if (!IsArchived)
@@ -200,7 +200,12 @@ public sealed class PaymentMethod : BaseEntity
             return PaymentMethodErrors.WalletRequired;
         }
 
-        return wallet.IsDeleted ? WalletErrors.IsDeleted : null;
+        if (wallet.IsArchived)
+        {
+            return WalletErrors.IsArchived;
+        }
+
+        return wallet.Type is WalletType.Savings ? WalletErrors.SavingsCannotPay : null;
     }
 
     private static BaseError? ValidateBillingCycle(PaymentMethodType type, BillingCycle? billingCycle)

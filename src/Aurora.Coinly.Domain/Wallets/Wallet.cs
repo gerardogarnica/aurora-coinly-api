@@ -8,86 +8,134 @@ public sealed class Wallet : BaseEntity
     public const int MaxNameLength = 100;
     public const int MaxNotesLength = 1000;
 
+    private const string InitialBalanceDescription = "Initial balance";
+    private const string TransferDescription = "Transfer";
+    private const string AdjustmentDescription = "Balance adjustment";
+
     private readonly List<WalletHistory> _operations = [];
     private readonly List<PaymentMethod> _methods = [];
 
     public Guid UserId { get; private set; }
     public string Name { get; private set; }
-    public Money AvailableAmount { get; private set; }
-    public Money SavingsAmount { get; private set; }
-    public Money TotalAmount => AvailableAmount + SavingsAmount;
+    public Money Balance { get; private set; }
     public WalletType Type { get; private set; }
+    public SavingsPurpose? Purpose { get; private set; }
     public bool AllowNegative { get; private set; }
+    public Icon Icon { get; private set; }
     public Color Color { get; private set; }
     public DateOnly OpenedOn { get; private set; }
     public DateOnly LastOperationOn { get; private set; }
     public string? Notes { get; private set; }
-    public bool IsDeleted { get; private set; }
+    public bool IsArchived { get; private set; }
     public DateTime CreatedOnUtc { get; private set; }
     public DateTime? UpdatedOnUtc { get; private set; }
-    public DateTime? DeletedOnUtc { get; private set; }
+    public DateTime? ArchivedOnUtc { get; private set; }
     public IReadOnlyCollection<WalletHistory> Operations => _operations.AsReadOnly();
     public IReadOnlyCollection<PaymentMethod> Methods => _methods.AsReadOnly();
 
-    private Wallet() : base(Guid.NewGuid())
-    {
-        Name = string.Empty;
-        AvailableAmount = Money.Zero();
-        SavingsAmount = Money.Zero();
-        Type = WalletType.Cash;
-    }
+    private Wallet() : base(Guid.Empty) { } // EF Core
 
-    public static Wallet Create(
+    private Wallet(
+        Guid id,
         Guid userId,
         string name,
-        Money amount,
+        Currency currency,
         WalletType type,
+        SavingsPurpose? purpose,
         bool allowNegative,
+        Icon icon,
         Color color,
         string? notes,
         DateOnly openedOn,
-        DateTime createdOn)
+        DateTime createdOnUtc) : base(id)
     {
-        var wallet = new Wallet
-        {
-            UserId = userId,
-            Name = name,
-            AvailableAmount = new Money(amount.Amount, amount.Currency),
-            SavingsAmount = Money.Zero(amount.Currency),
-            Type = type,
-            AllowNegative = allowNegative,
-            Color = color,
-            OpenedOn = openedOn,
-            LastOperationOn = openedOn,
-            Notes = notes,
-            IsDeleted = false,
-            CreatedOnUtc = createdOn
-        };
+        UserId = userId;
+        Name = name;
+        Balance = Money.Zero(currency);
+        Type = type;
+        Purpose = purpose;
+        AllowNegative = allowNegative;
+        Icon = icon;
+        Color = color;
+        Notes = notes;
+        OpenedOn = openedOn;
+        LastOperationOn = openedOn;
+        IsArchived = false;
+        CreatedOnUtc = createdOnUtc;
+    }
 
-        wallet.AddOperation(
-            WalletHistoryType.Created,
-            "Wallet created",
-            amount,
+    public static Result<Wallet> Create(
+        Guid userId,
+        string name,
+        Money initialBalance,
+        WalletType type,
+        SavingsPurpose? purpose,
+        bool allowNegative,
+        Icon icon,
+        Color color,
+        string? notes,
+        DateOnly openedOn,
+        DateTime createdOnUtc)
+    {
+        BaseError? error = ValidateName(name) ?? ValidateTypeData(type, purpose, allowNegative);
+        if (error is not null)
+        {
+            return Result.Fail<Wallet>(error);
+        }
+
+        if (initialBalance.Amount < 0)
+        {
+            return Result.Fail<Wallet>(WalletErrors.NegativeBalanceNotAllowed);
+        }
+
+        Wallet wallet = new(
+            Guid.NewGuid(),
+            userId,
+            name.Trim(),
+            initialBalance.Currency,
+            type,
+            purpose,
+            allowNegative,
+            icon,
+            color,
+            notes,
             openedOn,
-            createdOn);
+            createdOnUtc);
+
+        wallet.ApplyOperation(
+            WalletHistoryType.InitialBalance,
+            InitialBalanceDescription,
+            initialBalance.Amount,
+            openedOn,
+            createdOnUtc);
 
         return wallet;
     }
 
     public Result<Wallet> Update(
         string name,
+        SavingsPurpose? purpose,
         bool allowNegative,
+        Icon icon,
         Color color,
         string? notes,
         DateTime updatedOnUtc)
     {
-        if (IsDeleted)
+        if (IsArchived)
         {
-            return Result.Fail<Wallet>(WalletErrors.IsDeleted);
+            return Result.Fail<Wallet>(WalletErrors.IsArchived);
         }
 
-        Name = name;
+        BaseError? error = ValidateName(name) ?? ValidateTypeData(Type, purpose, allowNegative);
+        if (error is not null)
+        {
+            return Result.Fail<Wallet>(error);
+        }
+
+        Name = name.Trim();
+        Purpose = purpose;
         AllowNegative = allowNegative;
+        Icon = icon;
         Color = color;
         Notes = notes;
         UpdatedOnUtc = updatedOnUtc;
@@ -95,243 +143,287 @@ public sealed class Wallet : BaseEntity
         return this;
     }
 
-    public Result<Wallet> AssignToSavings(Money amount, DateOnly assignedOn, DateTime updatedOnUtc)
-    {
-        if (!IsAvailableForWithdrawal(amount))
-        {
-            return Result.Fail<Wallet>(WalletErrors.UnableToAssignToSavings);
-        }
-
-        AvailableAmount -= amount;
-        SavingsAmount += amount;
-        UpdatedOnUtc = updatedOnUtc;
-
-        AddOperation(
-            WalletHistoryType.AssignedToSavings,
-            "Assigned to savings",
-            amount,
-            assignedOn,
-            updatedOnUtc);
-
-        AddDomainEvent(new WalletSavingsUpdatedEvent(Id, UserId, amount, assignedOn, true));
-
-        return this;
-    }
-
-    public Result<Wallet> AssignToAvailable(Money amount, DateOnly assignedOn, DateTime updatedOnUtc)
-    {
-        if (SavingsAmount < amount)
-        {
-            return Result.Fail<Wallet>(WalletErrors.UnableToAssignToAvailable);
-        }
-
-        SavingsAmount -= amount;
-        AvailableAmount += amount;
-        UpdatedOnUtc = updatedOnUtc;
-
-        AddOperation(
-            WalletHistoryType.AssignedToAvailable,
-            "Assigned to available",
-            amount,
-            assignedOn,
-            updatedOnUtc);
-
-        AddDomainEvent(new WalletSavingsUpdatedEvent(Id, UserId, amount, assignedOn, false));
-
-        return this;
-    }
-
     public Result<Wallet> Deposit(Transaction transaction, DateTime updatedOnUtc)
     {
-        if (!transaction.IsPaid)
+        BaseError? error = transaction.IsPaid
+            ? ValidateDeposit(transaction.Amount)
+            : TransactionErrors.NotPaid;
+
+        if (error is not null)
         {
-            return Result.Fail<Wallet>(TransactionErrors.NotPaid);
+            return Result.Fail<Wallet>(error);
         }
 
-        return Deposit(
-            transaction.Amount,
+        ApplyOperation(
+            WalletHistoryType.Income,
             transaction.Description,
+            transaction.Amount.Amount,
             transaction.PaymentDate!.Value,
-            transaction.Id,
-            updatedOnUtc);
-    }
-
-    public Result<Wallet> Deposit(
-        Money amount,
-        string description,
-        DateOnly processedOn,
-        DateTime updatedOnUtc)
-    {
-        return Deposit(
-            amount,
-            description,
-            processedOn,
-            null,
-            updatedOnUtc);
-    }
-
-    private Result<Wallet> Deposit(
-        Money amount,
-        string description,
-        DateOnly processedOn,
-        Guid? transactionId,
-        DateTime updatedOnUtc)
-    {
-        AvailableAmount += amount;
-        UpdatedOnUtc = updatedOnUtc;
-
-        AddOperation(
-            WalletHistoryType.Deposit,
-            description,
-            amount,
-            processedOn,
             updatedOnUtc,
-            transactionId);
+            transaction.Id);
 
-        AddDomainEvent(new WalletBalanceUpdatedEvent(Id));
+        UpdatedOnUtc = updatedOnUtc;
 
         return this;
     }
 
     public Result<Wallet> Withdraw(Transaction transaction, DateTime updatedOnUtc)
     {
-        if (!transaction.IsPaid)
+        BaseError? error = transaction.IsPaid
+            ? ValidateWithdrawal(transaction.Amount)
+            : TransactionErrors.NotPaid;
+
+        if (error is not null)
         {
-            return Result.Fail<Wallet>(TransactionErrors.NotPaid);
+            return Result.Fail<Wallet>(error);
         }
 
-        return Withdraw(
-            transaction.Amount,
+        ApplyOperation(
+            WalletHistoryType.Expense,
             transaction.Description,
+            -transaction.Amount.Amount,
             transaction.PaymentDate!.Value,
-            transaction.Id,
-            updatedOnUtc);
-    }
+            updatedOnUtc,
+            transaction.Id);
 
-    public Result<Wallet> Withdraw(
-        Money amount,
-        string description,
-        DateOnly processedOn,
-        DateTime updatedOnUtc)
-    {
-        return Withdraw(
-            amount,
-            description,
-            processedOn,
-            null,
-            updatedOnUtc);
-    }
-
-    private Result<Wallet> Withdraw(
-        Money amount,
-        string description,
-        DateOnly processedOn,
-        Guid? transactionId,
-        DateTime updatedOnUtc)
-    {
-        AvailableAmount -= amount;
         UpdatedOnUtc = updatedOnUtc;
 
-        AddOperation(
-            WalletHistoryType.Withdrawal,
-            description,
-            amount,
-            processedOn,
+        return this;
+    }
+
+    // Changes both wallets, so a transfer can't be left halfway
+    public Result<Wallet> TransferTo(
+        Wallet destination,
+        Money amount,
+        DateOnly transferredOn,
+        DateTime updatedOnUtc)
+    {
+        BaseError? error = ValidateTransfer(destination, amount);
+        if (error is not null)
+        {
+            return Result.Fail<Wallet>(error);
+        }
+
+        ApplyTransfer(destination, -amount.Amount, transferredOn, updatedOnUtc);
+        destination.ApplyTransfer(this, amount.Amount, transferredOn, updatedOnUtc);
+
+        return this;
+    }
+
+    public Result<Wallet> AdjustBalance(
+        Money balance,
+        string? notes,
+        DateOnly adjustedOn,
+        DateTime updatedOnUtc)
+    {
+        BaseError? error = ValidateAdjustment(balance);
+        if (error is not null)
+        {
+            return Result.Fail<Wallet>(error);
+        }
+
+        ApplyOperation(
+            WalletHistoryType.Adjustment,
+            string.IsNullOrWhiteSpace(notes) ? AdjustmentDescription : notes.Trim(),
+            balance.Amount - Balance.Amount,
+            adjustedOn,
+            updatedOnUtc);
+
+        UpdatedOnUtc = updatedOnUtc;
+
+        return this;
+    }
+
+    // Methods must be loaded: an active method would lose the wallet it pays from
+    public Result<Wallet> Archive(DateTime archivedOnUtc)
+    {
+        BaseError? error = ValidateArchiving();
+        if (error is not null)
+        {
+            return Result.Fail<Wallet>(error);
+        }
+
+        IsArchived = true;
+        ArchivedOnUtc = archivedOnUtc;
+        UpdatedOnUtc = archivedOnUtc;
+
+        return this;
+    }
+
+    public Result<Wallet> Reactivate(DateTime updatedOnUtc)
+    {
+        if (!IsArchived)
+        {
+            return Result.Fail<Wallet>(WalletErrors.IsNotArchived);
+        }
+
+        IsArchived = false;
+        ArchivedOnUtc = null;
+        UpdatedOnUtc = updatedOnUtc;
+
+        return this;
+    }
+
+    public bool CanBeArchived() => ValidateArchiving() is null;
+
+    internal BaseError? ValidateDeposit(Money amount)
+    {
+        if (IsArchived)
+        {
+            return WalletErrors.IsArchived;
+        }
+
+        return amount.Currency == Balance.Currency ? null : WalletErrors.CurrenciesNotMatch;
+    }
+
+    internal BaseError? ValidateWithdrawal(Money amount)
+    {
+        if (IsArchived)
+        {
+            return WalletErrors.IsArchived;
+        }
+
+        if (Type is WalletType.Savings)
+        {
+            return WalletErrors.SavingsCannotPay;
+        }
+
+        if (amount.Currency != Balance.Currency)
+        {
+            return WalletErrors.CurrenciesNotMatch;
+        }
+
+        return HasSufficientFunds(amount) ? null : WalletErrors.InsufficientFunds;
+    }
+
+    internal bool HasSufficientFunds(Money amount) => AllowNegative || Balance >= amount;
+
+    private void ApplyTransfer(Wallet counterpart, decimal signedAmount, DateOnly date, DateTime updatedOnUtc)
+    {
+        ApplyOperation(
+            WalletHistoryType.Transfer,
+            TransferDescription,
+            signedAmount,
+            date,
             updatedOnUtc,
-            transactionId);
+            counterpartWallet: counterpart);
 
-        AddDomainEvent(new WalletBalanceUpdatedEvent(Id));
-
-        return this;
+        UpdatedOnUtc = updatedOnUtc;
     }
 
-    public Result<Wallet> Delete(DateTime deletedOnUtc)
-    {
-        if (IsDeleted)
-        {
-            return Result.Fail<Wallet>(WalletErrors.IsDeleted);
-        }
-
-        if (_methods.Any(x => !x.IsArchived))
-        {
-            return Result.Fail<Wallet>(WalletErrors.HasActivePaymentMethods);
-        }
-
-        IsDeleted = true;
-        DeletedOnUtc = deletedOnUtc;
-
-        return this;
-    }
-
-    public Result<Wallet> RemoveTransaction(Transaction transaction)
-    {
-        if (IsDeleted)
-        {
-            return Result.Fail<Wallet>(WalletErrors.IsDeleted);
-        }
-
-        if (!_operations.Any(t => t.TransactionId == transaction.Id))
-        {
-            return Result.Fail<Wallet>(WalletErrors.TransactionNotBelongs);
-        }
-
-        if (transaction.IsPaid)
-        {
-            return Result.Fail<Wallet>(TransactionErrors.AlreadyPaid);
-        }
-
-        // Get the operation associated with the transaction
-        var operation = _operations.First(t => t.TransactionId == transaction.Id);
-
-        AvailableAmount = operation.IsIncrement
-            ? AvailableAmount - operation.Amount
-            : AvailableAmount + operation.Amount;
-
-        _operations.Remove(operation);
-
-        AddDomainEvent(new WalletBalanceUpdatedEvent(Id));
-
-        return this;
-    }
-
-    public void SetOperations(IList<WalletHistory> operations)
-    {
-        _operations.Clear();
-
-        _operations.AddRange(operations);
-    }
-
-    private void AddOperation(
+    // Every balance change goes through here, so the history always adds up to the balance
+    private void ApplyOperation(
         WalletHistoryType type,
         string description,
-        Money amount,
+        decimal signedAmount,
         DateOnly date,
-        DateTime createdOn,
-        Guid? transactionId = null)
+        DateTime createdOnUtc,
+        Guid? transactionId = null,
+        Wallet? counterpartWallet = null)
     {
-        var operation = WalletHistory.Create(
+        // A new instance: EF Core doesn't let two entities share an owned value
+        Money amount = new(signedAmount, Balance.Currency);
+
+        Balance += amount;
+
+        if (date > LastOperationOn)
+        {
+            LastOperationOn = date;
+        }
+
+        _operations.Add(WalletHistory.Create(
             Id,
             transactionId,
+            counterpartWallet,
             type,
             description,
             date,
-            new Money(amount.Amount, amount.Currency),
-            new Money(AvailableAmount.Amount, AvailableAmount.Currency),
-            new Money(SavingsAmount.Amount, SavingsAmount.Currency),
-            createdOn);
-
-        LastOperationOn = date;
-
-        _operations.Add(operation);
+            amount,
+            createdOnUtc));
     }
 
-    internal bool IsAvailableForWithdrawal(Money amount)
+    private BaseError? ValidateTransfer(Wallet destination, Money amount)
     {
-        if (AvailableAmount >= amount)
+        if (amount.Amount <= 0)
         {
-            return true;
+            return WalletErrors.InvalidTransferAmount;
         }
 
-        return AllowNegative;
+        if (destination.Id == Id)
+        {
+            return WalletErrors.SameWalletTransfer;
+        }
+
+        if (IsArchived || destination.IsArchived)
+        {
+            return WalletErrors.IsArchived;
+        }
+
+        if (amount.Currency != Balance.Currency || destination.Balance.Currency != Balance.Currency)
+        {
+            return WalletErrors.CurrenciesNotMatch;
+        }
+
+        return HasSufficientFunds(amount) ? null : WalletErrors.InsufficientFunds;
+    }
+
+    private BaseError? ValidateAdjustment(Money balance)
+    {
+        if (IsArchived)
+        {
+            return WalletErrors.IsArchived;
+        }
+
+        if (balance.Currency != Balance.Currency)
+        {
+            return WalletErrors.CurrenciesNotMatch;
+        }
+
+        if (balance == Balance)
+        {
+            return WalletErrors.BalanceUnchanged;
+        }
+
+        return balance.Amount < 0 && !AllowNegative ? WalletErrors.NegativeBalanceNotAllowed : null;
+    }
+
+    private BaseError? ValidateArchiving()
+    {
+        if (IsArchived)
+        {
+            return WalletErrors.IsArchived;
+        }
+
+        if (!Balance.IsZero())
+        {
+            return WalletErrors.BalanceNotZero;
+        }
+
+        return _methods.Exists(x => !x.IsArchived) ? WalletErrors.HasActivePaymentMethods : null;
+    }
+
+    private static BaseError? ValidateName(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return WalletErrors.NameRequired;
+        }
+
+        return name.Trim().Length > MaxNameLength ? WalletErrors.NameTooLong : null;
+    }
+
+    private static BaseError? ValidateTypeData(WalletType type, SavingsPurpose? purpose, bool allowNegative)
+    {
+        if (type is WalletType.Daily)
+        {
+            return purpose is null ? null : WalletErrors.PurposeNotAllowed;
+        }
+
+        if (purpose is null)
+        {
+            return WalletErrors.PurposeRequired;
+        }
+
+        return allowNegative ? WalletErrors.NegativeBalanceNotAllowed : null;
     }
 }

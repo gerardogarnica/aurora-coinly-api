@@ -6,8 +6,7 @@ public sealed record MonthlySummaryModel(
     string CurrencyCode,
     decimal TotalIncome,
     decimal TotalExpense,
-    decimal Balance,
-    decimal Savings);
+    decimal Balance);
 
 internal static class MonthlySummaryModelExtensions
 {
@@ -19,7 +18,6 @@ internal static class MonthlySummaryModelExtensions
             summary.CurrencyCode,
             summary.TotalIncome,
             summary.TotalExpense,
-            summary.Balance,
-            summary.Savings);
+            summary.Balance);
     }
 }

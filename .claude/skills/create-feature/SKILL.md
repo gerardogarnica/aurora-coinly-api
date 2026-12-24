@@ -71,6 +71,6 @@ A side effect of another aggregate (monthly summary, budget totals) is a domain 
 | Validator | `{UseCase}Validator` | `CreateWalletValidator` |
 | Response (get by id) | `{Entity}Response` in `GetById/` | `CategoryResponse` |
 | Response (list item) | `{Entity}SummaryResponse` in `GetList/` | `CategorySummaryResponse` |
-| Event handler | `{Effect}On{Event}EventHandler` | `UpdateSummaryOnSavingsAssignedEventHandler` |
+| Event handler | `{Effect}On{Event}EventHandler` | `UpdateSummaryOnTransactionPaidEventHandler` |
 | Endpoint | `{UseCase}.cs` in `Endpoints/{Feature}/` | `Endpoints/Wallets/CreateWallet.cs` |
 | Request | nested `internal sealed record {UseCase}Request` | inside the endpoint class |

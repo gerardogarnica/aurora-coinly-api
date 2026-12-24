@@ -44,4 +44,5 @@ public sealed record TransactionWalletModel(
     string Name,
     [property: JsonConverter(typeof(JsonStringEnumConverter))]
     WalletType Type,
+    string Icon,
     string Color);

@@ -29,9 +29,13 @@ public static class {Entity}Errors
         "{Entity}.NotFound",
         "The {entity} with the specified identifier was not found");
 
-    public static readonly BaseError IsDeleted = BaseError.Validation(
-        "{Entity}.IsDeleted",
-        "The {entity} is already deleted");
+    public static readonly BaseError IsArchived = BaseError.Validation(
+        "{Entity}.IsArchived",
+        "The {entity} is archived");
+
+    public static readonly BaseError IsNotArchived = BaseError.Validation(
+        "{Entity}.IsNotArchived",
+        "The {entity} is not archived");
 
     public static readonly BaseError CurrenciesNotMatch = BaseError.Validation(
         "{Entity}.CurrenciesNotMatch",
@@ -45,19 +49,24 @@ public static class {Entity}Errors
 
 ## Domain events
 
-All events of an aggregate live in **one file**, `{Entity}DomainEvents.cs`, next to the entity (`WalletDomainEvents.cs`, `TransactionDomainEvents.cs`). `Users` is the exception, with one file per event in `Users/Events/` (`UserCreatedDomainEvent`, `UserTokenIssuedDomainEvent`...); follow the aggregate you're in. Each is a `sealed class` inheriting `DomainEvent`, which supplies `Id` and `OccurredOnUtc`. The name ends with `Event` — the architecture tests check both.
+Each event has **its own file** in the `Events/` folder of its aggregate, with the matching namespace (`Users/Events/UserCreatedDomainEvent.cs`). `Transactions` and `Budgets` still keep theirs in a single `{Entity}DomainEvents.cs`; move them when you change the aggregate, because a new namespace breaks the pending outbox messages of that event. Each is a `sealed class` inheriting `DomainEvent`, which supplies `Id` and `OccurredOnUtc`. The name ends with `Event` — the architecture tests check both.
 
 Events carry **ids and simple values, never entity instances**. The event is serialized into the outbox and read back later, possibly after the entity changed; an entity in the payload is a stale snapshot and drags its whole graph into the JSON. (`BudgetUpdatedEvent(Budget budget)` predates this rule; don't copy it.)
 
 ```csharp
-// src/Aurora.Coinly.Domain/{Aggregate}/{Entity}DomainEvents.cs
-namespace Aurora.Coinly.Domain.{Aggregate};
+// src/Aurora.Coinly.Domain/{Aggregate}/Events/{Entity}CreatedEvent.cs
+namespace Aurora.Coinly.Domain.{Aggregate}.Events;
 
 public sealed class {Entity}CreatedEvent(Guid {entity}Id, Guid userId) : DomainEvent
 {
     public Guid {Entity}Id { get; init; } = {entity}Id;
     public Guid UserId { get; init; } = userId;
 }
+```
+
+```csharp
+// src/Aurora.Coinly.Domain/{Aggregate}/Events/{Entity}AmountChangedEvent.cs
+namespace Aurora.Coinly.Domain.{Aggregate}.Events;
 
 public sealed class {Entity}AmountChangedEvent(Guid {entity}Id, Guid userId, Money amount, DateOnly changedOn) : DomainEvent
 {
@@ -68,7 +77,7 @@ public sealed class {Entity}AmountChangedEvent(Guid {entity}Id, Guid userId, Mon
 }
 ```
 
-Carry the `UserId` whenever the handler will need it: event handlers run inside the outbox job, where there is no `IUserContext`. Small value objects like `Money` are fine (`WalletSavingsUpdatedEvent` carries one).
+Carry the `UserId` whenever the handler will need it: event handlers run inside the outbox job, where there is no `IUserContext`. Small value objects like `Money` are fine.
 
 ## How events get published
 

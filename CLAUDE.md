@@ -58,8 +58,8 @@ Handlers return `Result` / `Result<T>` (Domain `Abstractions/Result.cs`) instead
 ### Domain model
 
 - Entities inherit `BaseEntity` (Guid `Id`, domain event list), are `sealed`, have a private parameterless ctor (for EF), and are constructed only through a `public static Create(...)` factory. Behavior lives on the entity and returns `Result`.
-- Value objects are `sealed record`s that implement the marker `IValueObject`: `Money`, `Currency`, `Color`, `DateRange` in `Domain/Shared`, `Icon` in `Domain/Categories`, `BillingCycle` in `Domain/Methods`, and `Email` and `Password` in `Domain/Users`.
-- Domain events derive from `DomainEvent`, are `sealed`, and end with `Event` (e.g. `WalletSavingsUpdatedEvent`, defined in `XxxDomainEvents.cs`; `Users` keeps one file per event in `Users/Events/`).
+- Value objects are `sealed record`s that implement the marker `IValueObject`: `Money`, `Currency`, `Color`, `Icon`, `DateRange` in `Domain/Shared`, `BillingCycle` in `Domain/Methods`, and `Email` and `Password` in `Domain/Users`.
+- Domain events derive from `DomainEvent`, are `sealed`, and end with `Event` (e.g. `TransactionPaidEvent`). They go in the `Events/` folder of their aggregate, one file per event, as in `Users/Events/`. `Transactions` and `Budgets` still use a single `XxxDomainEvents.cs`; move them when you change the aggregate.
 - `BudgetPeriodService` is a domain service registered in Application DI.
 
 ### Domain events via Outbox

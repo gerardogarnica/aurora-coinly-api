@@ -1,6 +1,6 @@
 # Value objects
 
-Value objects are `sealed record` (structural equality) and immutable. They live in `Domain/Shared/` when they're shared across aggregates (`Money`, `Currency`, `Color`, `DateRange`); one that belongs to a single aggregate (like `Email` and `Password`) lives in that aggregate's folder.
+Value objects are `sealed record` (structural equality) and immutable. They live in `Domain/Shared/` when they're shared across aggregates (`Money`, `Currency`, `Color`, `Icon`, `DateRange`); one that belongs to a single aggregate (like `Email` and `Password`) lives in that aggregate's folder.
 
 Every value object implements the empty marker `IValueObject` (`Domain/Abstractions/IValueObject.cs`). It declares no members; it only lets the architecture tests find value objects (`DomainLayerTests`):
 
@@ -15,8 +15,9 @@ So a new value object is `public sealed record {Name} : IValueObject` with a pri
 | Value object | Shape | Built with |
 |---|---|---|
 | `Money` | positional record `(decimal Amount, Currency Currency)` with arithmetic and comparison operators; mixing currencies throws | `new Money(amount, currency)`, `Money.Zero(currency)` |
-| `Currency` | closed set of known currencies (`Currency.All`, `Currency.Usd`, `Currency.Default`); travels in the `Money` of `WalletSavingsUpdatedEvent`, rebuilt by the outbox's `ValueObjectContractResolver` through its private constructor | `Currency.FromCode("USD")` |
+| `Currency` | closed set of known currencies (`Currency.All`, `Currency.Usd`, `Currency.Default`); if it travels in an event, it is rebuilt by the outbox's `ValueObjectContractResolver` through its private constructor | `Currency.FromCode("USD")` |
 | `Color` | free text in `Value` (`"#FF5733"`, `"blue"`, a design token), trimmed, case kept, at most `Color.MaxLength` (20) characters; no format check | `Color.Create("#FF5733")` → `Result<Color>` (`ColorErrors`) |
+| `Icon` | name of an icon of the frontend (lowercase kebab-case, up to `Icon.MaxLength`) | `Icon.Create("wallet")` → `Result<Icon>` (`IconErrors`) |
 | `DateRange` | `Start`/`End` dates, start on or before end | `DateRange.Create(start, end)` → `Result<DateRange>` (`DateRangeErrors`) |
 | `Email` | trimmed and lowercased address in `Value`, at most `Email.MaxLength` (255) characters; `MailAddress` must parse it back to the same string (no `"Name <a@b.com>"`) and the host needs a dot | `Email.Create(value)` → `Result<Email>` (`EmailErrors`) |
 | `Password` | the password **hash** in `Hash` (8–500 characters), never the plain password; the handler hashes with `IPasswordHasher` first, and plain-password rules live in the validators | `Password.Create(hash)` → `Result<Password>` (`PasswordErrors`) |

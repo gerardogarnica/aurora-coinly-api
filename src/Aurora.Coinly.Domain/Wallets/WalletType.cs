@@ -2,7 +2,6 @@
 
 public enum WalletType
 {
-    Bank,
-    Cash,
-    EMoney
+    Daily,
+    Savings
 }

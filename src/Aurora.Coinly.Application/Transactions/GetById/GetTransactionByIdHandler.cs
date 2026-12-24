@@ -50,6 +50,7 @@ internal sealed class GetTransactionByIdHandler(
                         x.Wallet.Id,
                         x.Wallet.Name,
                         x.Wallet.Type,
+                        x.Wallet.Icon.Value,
                         x.Wallet.Color.Value),
                 x.Notes,
                 x.IsRecurring,

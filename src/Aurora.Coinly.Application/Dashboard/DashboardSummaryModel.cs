@@ -5,7 +5,6 @@ public sealed record DashboardSummaryModel(
     decimal TotalBalance,
     SummaryCard TotalIncome,
     SummaryCard TotalExpenses,
-    SummaryCard TotalSavings,
     List<MonthlyTrend> MonthlyTrends,
     List<CategoryExpense> ExpensesByCategory,
     List<DashboardTransactionModel> RecentTransactions,
@@ -20,8 +19,7 @@ public sealed record MonthlyTrend(
     int Year,
     int Month,
     decimal Income,
-    decimal Expenses,
-    decimal Savings);
+    decimal Expenses);
 
 public sealed record CategoryExpense(
     Guid? CategoryId,
@@ -64,7 +62,8 @@ public sealed record DashboardWalletModel(
     Guid WalletId,
     string Name,
     string CurrencyCode,
-    decimal AvailableAmount,
-    decimal SavingsAmount,
-    decimal TotalAmount,
+    decimal Balance,
+    [property: JsonConverter(typeof(JsonStringEnumConverter))]
+    WalletType Type,
+    string Icon,
     string Color);

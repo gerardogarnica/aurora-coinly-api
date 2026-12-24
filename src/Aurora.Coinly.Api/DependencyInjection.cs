@@ -36,6 +36,9 @@ internal static class DependencyInjection
             };
         });
 
+        // A body that can't be read is a 400 in every environment. By default Development throws, which ends up as a 500
+        builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
+
         builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
         builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 

@@ -19,7 +19,9 @@ public sealed class CreateWallet : IBaseEndpoint
                     request.CurrencyCode,
                     request.Amount,
                     request.Type,
+                    request.Purpose,
                     request.AllowNegative,
+                    request.Icon,
                     request.Color,
                     request.Notes,
                     request.OpenedOn);
@@ -43,8 +45,11 @@ public sealed class CreateWallet : IBaseEndpoint
         string CurrencyCode,
         decimal Amount,
         [property: JsonConverter(typeof(JsonStringEnumConverter))]
-        WalletType Type,
+        WalletType? Type,
+        [property: JsonConverter(typeof(JsonStringEnumConverter))]
+        SavingsPurpose? Purpose,
         bool AllowNegative,
+        string Icon,
         string Color,
         string? Notes,
         DateOnly OpenedOn);
