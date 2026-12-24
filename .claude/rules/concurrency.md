@@ -33,6 +33,6 @@ Unique index violations (`23505`: `users.email`, `user_tokens.refresh_token_hash
 
 ## Known gap: the rest of the aggregates
 
-`Wallet`, `Transaction`, `Budget`, `MonthlySummary`, `Category` and `PaymentMethod` have no concurrency token: the last write wins. It matters most in `Wallet`, whose balances are read, changed in memory and written back. Two simultaneous operations on the same wallet (two transfers, two payments) can lose one update, leaving a balance its `WalletHistory` doesn't explain. Keep it in mind when adding an operation that moves money, and don't describe the balance as safe under concurrency.
+`Wallet`, `Transaction`, `Budget`, `MonthlySummary`, `Category` and `PaymentMethod` have no concurrency token: the last write wins. It matters most in `Wallet`, whose balance is read, changed in memory and written back. Two simultaneous operations on the same wallet (two transfers, two payments) can lose one update, leaving a balance its `WalletHistory` doesn't explain. Keep it in mind when adding an operation that moves money, and don't describe the balance as safe under concurrency.
 
 `ICoinlyDbContext` exposes no transactions: a handler's unit of work is its single `SaveChangesAsync`, which is atomic. Don't split one operation over two saves.

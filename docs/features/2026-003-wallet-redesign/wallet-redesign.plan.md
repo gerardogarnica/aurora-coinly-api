@@ -6470,7 +6470,7 @@ git commit -m "Return 400 for an unreadable request body in every environment"
 
 README, `CLAUDE.md`, rules, skills y el agente `code-reviewer` dejan de citar lo eliminado y recogen la convención de `Events/` (supuestos 21 y 22).
 
-- [ ] Actualizar los documentos
+- [x] Actualizar los documentos
 
 `.claude/agents/code-reviewer.md` (cambios):
 
@@ -7353,15 +7353,15 @@ README, `CLAUDE.md`, rules, skills y el agente `code-reviewer` dejan de citar lo
  - **Architecture tests**: The test suite fails when a layer dependency or a naming convention is broken.
 ````
 
-- [ ] Buscar menciones que falten → sin resultados:
+- [x] Buscar menciones que falten → sin resultados:
 
 ```bash
 grep -rnE "AssignTo|AvailableAmount|SavingsAmount|WalletSavings|WalletBalanceUpdated|UpdateSummarySavings|IsDeleted|TotalAmount|showDeleted" .claude README.md CLAUDE.md --include=*.md
 ```
 
-- [ ] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 483 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 483 tests, 0 fallos
 
-- [ ] Commit: `Document wallet types, transfers and archiving` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Document wallet types, transfers and archiving` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add .claude/agents/code-reviewer.md

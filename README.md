@@ -58,12 +58,13 @@ The current version is **1.0.0**.
 
 ### Wallets
 
-- **Wallet CRUD**: Create, list, get by ID, update, and delete (soft delete).
-- **Wallet types**: Bank, Cash, EMoney.
-- **Operation history**: Query history per wallet (`GET /wallets/{id}/history`).
-- **Transfers between wallets**: Move funds between wallets for the same user.
-- **Assign to available / savings**: Allocate balance to “available” or “savings” within a wallet.
-- Separate balances: available vs savings; total calculated automatically.
+- **Wallet management**: Create, list, get by ID, update, archive, and reactivate. Each wallet has a single balance.
+- **Wallet types**: Daily (cash, bank accounts, digital wallets used to pay) or Savings (money set aside, with a purpose: emergency fund, occasional expenses, a specific goal, long term, or general).
+- Savings wallets receive income and transfers, but can't pay expenses, back an immediate payment method, or go below zero.
+- **Transfers between wallets** (`POST /aurora/coinly/wallets/transfer`): Move money between two wallets with the same currency. Setting money aside is a transfer to a savings wallet.
+- **Balance adjustment** (`PUT /aurora/coinly/wallets/{id}/balance`): Set the real balance; the difference stays in the history. It doesn't count as income or expense.
+- **Operation history** (`GET /aurora/coinly/wallets/{id}/history`): Signed amount of each operation, with the other wallet in a transfer.
+- Only wallets with a zero balance and no active payment methods can be archived. Their history is kept.
 
 ### Transactions
 
@@ -101,13 +102,13 @@ The current version is **1.0.0**.
 
 - **Unified dashboard** (`GET /aurora/coinly/dashboard`): Summary for the main UI.
   - Total balance.
-  - Summary cards: current vs previous month income, expenses, and savings (with % change).
-  - Monthly trends: last 12 months (income, expenses, savings).
+  - Summary cards: current vs previous month income and expenses (with % change).
+  - Monthly trends: last 12 months (income, expenses).
   - Expenses by category (top categories for the month).
   - Expenses by category group (top groups for the month).
   - Recent transactions.
   - Upcoming pending payments.
-  - List of active wallets with balances (available, savings, total).
+  - List of active wallets with their balance and type.
 
 ### User Profile
 
@@ -123,7 +124,7 @@ The current version is **1.0.0**.
 
 - **Business validations**: Rules in domain and application layers.
 - **Error handling**: `Result<T>`, problem details, and global exception handlers.
-- **Domain events**: For side effects (e.g. summary updates when assigning to savings).
+- **Domain events**: For side effects (e.g. summary and budget updates when a transaction is paid).
 - **RESTful API** documented with Swagger and easy to consume.
 - **Observability**: OpenTelemetry (traces, metrics, logs) with OTLP (Seq in Docker).
 - **Architecture tests**: The test suite fails when a layer dependency or a naming convention is broken.

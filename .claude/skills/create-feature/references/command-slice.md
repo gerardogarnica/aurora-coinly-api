@@ -256,11 +256,11 @@ Wallet? wallet = await dbContext.Wallets
     .SingleOrDefaultAsync(x => x.Id == command.Id && x.UserId == userContext.UserId, cancellationToken);
 
 // ❌ WRONG: business rule evaluated in the handler
-if (wallet.AvailableAmount < amount && !wallet.AllowNegative)
-    return Result.Fail(WalletErrors.UnableToAssignToSavings);
+if (source.Balance.Amount < command.Amount && !source.AllowNegative)
+    return Result.Fail(WalletErrors.InsufficientFunds);
 
 // ✅ CORRECT: the aggregate decides
-var result = wallet.AssignToSavings(amount, command.AssignedOn, dateTimeService.UtcNow);
+var result = source.TransferTo(destination, amount, command.TransferredOn, dateTimeService.UtcNow);
 if (!result.IsSuccessful)
 {
     return Result.Fail(result.Error);

@@ -28,10 +28,10 @@ public sealed class {Entity} : BaseEntity
     public Money TargetAmount { get; private set; }
     public Color Color { get; private set; }
     public string? Notes { get; private set; }
-    public bool IsDeleted { get; private set; }
+    public bool IsArchived { get; private set; }
     public DateTime CreatedOnUtc { get; private set; }
     public DateTime? UpdatedOnUtc { get; private set; }
-    public DateTime? DeletedOnUtc { get; private set; }
+    public DateTime? ArchivedOnUtc { get; private set; }
     public IReadOnlyCollection<{ChildEntity}> {ChildEntities} => _{childEntities}.AsReadOnly();
 
     // ═══════════════════════════════════════════════════════════════
@@ -55,7 +55,7 @@ public sealed class {Entity} : BaseEntity
         TargetAmount = targetAmount;
         Color = color;
         Notes = notes;
-        IsDeleted = false;
+        IsArchived = false;
         CreatedOnUtc = createdOnUtc;
     }
 
@@ -106,9 +106,9 @@ public sealed class {Entity} : BaseEntity
         string? notes,
         DateTime updatedOnUtc)
     {
-        if (IsDeleted)
+        if (IsArchived)
         {
-            return Result.Fail<{Entity}>({Entity}Errors.IsDeleted);
+            return Result.Fail<{Entity}>({Entity}Errors.IsArchived);
         }
 
         BaseError? nameError = ValidateName(name);
@@ -125,15 +125,29 @@ public sealed class {Entity} : BaseEntity
         return this;
     }
 
-    public Result<{Entity}> Delete(DateTime deletedOnUtc)
+    public Result<{Entity}> Archive(DateTime archivedOnUtc)
     {
-        if (IsDeleted)
+        if (IsArchived)
         {
-            return Result.Fail<{Entity}>({Entity}Errors.IsDeleted);
+            return Result.Fail<{Entity}>({Entity}Errors.IsArchived);
         }
 
-        IsDeleted = true;
-        DeletedOnUtc = deletedOnUtc;
+        IsArchived = true;
+        ArchivedOnUtc = archivedOnUtc;
+
+        return this;
+    }
+
+    public Result<{Entity}> Reactivate(DateTime updatedOnUtc)
+    {
+        if (!IsArchived)
+        {
+            return Result.Fail<{Entity}>({Entity}Errors.IsNotArchived);
+        }
+
+        IsArchived = false;
+        ArchivedOnUtc = null;
+        UpdatedOnUtc = updatedOnUtc;
 
         return this;
     }
@@ -144,9 +158,9 @@ public sealed class {Entity} : BaseEntity
     public Result<{Entity}> Add{ChildEntity}(Money amount, DateOnly date, DateTime createdOnUtc)
     {
         // Invariants that need the aggregate's state are checked HERE, in the root
-        if (IsDeleted)
+        if (IsArchived)
         {
-            return Result.Fail<{Entity}>({Entity}Errors.IsDeleted);
+            return Result.Fail<{Entity}>({Entity}Errors.IsArchived);
         }
 
         if (amount.Currency != TargetAmount.Currency)
@@ -180,7 +194,7 @@ public sealed class {Entity} : BaseEntity
 
 ### Existing entities
 
-`User`, `UserToken`, `Category`, `Subcategory` and `PaymentMethod` follow this shape. `Wallet`, `Budget`, `Transaction`, `MonthlySummary` and their children still build through the parameterless constructor with an object initializer. Move one to this shape when you change its factory, not in an unrelated change.
+`User`, `UserToken`, `Category`, `Subcategory`, `PaymentMethod`, `Wallet` and `WalletHistory` follow this shape. `Budget`, `Transaction`, `MonthlySummary` and their children still build through the parameterless constructor with an object initializer. Move one to this shape when you change its factory, not in an unrelated change.
 
 ## Child entity
 
@@ -249,18 +263,18 @@ public sealed class Wallet : BaseEntity
 }
 
 // ❌ WRONG: Public constructor with all parameters
-public Wallet(Guid userId, string name, Money amount, ...)
+public Wallet(Guid userId, string name, Money initialBalance, ...)
 
 // ✅ CORRECT: Private constructor + static factory
-public static Wallet Create(Guid userId, string name, Money amount, ...)
+public static Result<Wallet> Create(Guid userId, string name, Money initialBalance, ...)
 
 // ❌ WRONG: Throwing for an expected business failure
-if (IsDeleted) throw new InvalidOperationException("Wallet is deleted");
+if (IsArchived) throw new InvalidOperationException("Wallet is archived");
 
 // ✅ CORRECT: Return Result
-if (IsDeleted)
+if (IsArchived)
 {
-    return Result.Fail<Wallet>(WalletErrors.IsDeleted);
+    return Result.Fail<Wallet>(WalletErrors.IsArchived);
 }
 
 // ❌ WRONG: Building through the EF Core constructor with an object initializer

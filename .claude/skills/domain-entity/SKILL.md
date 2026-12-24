@@ -14,7 +14,7 @@ Once the entity exists, continue with the `create-feature` skill for the use cas
 
 1. **Classify what you are writing.** Aggregate root, child entity, or value object. See the table below.
 2. **Write the domain type** → `src/Aurora.Coinly.Domain/{Aggregate}/`. Templates: [references/aggregate-root.md](references/aggregate-root.md) and [references/value-objects.md](references/value-objects.md).
-3. **Write the error catalog and domain events** → `{Entity}Errors.cs` and `{Entity}DomainEvents.cs`. Template: [references/errors-and-events.md](references/errors-and-events.md).
+3. **Write the error catalog and domain events** → `{Entity}Errors.cs` and one `Events/{Entity}{Change}Event.cs` per event. Template: [references/errors-and-events.md](references/errors-and-events.md).
 4. **Write the EF configuration** → `src/Aurora.Coinly.Infrastructure/Configurations/{Entity}Configuration.cs`. Template: [references/ef-configuration.md](references/ef-configuration.md). Let *Persistence consequences* below drive what it must contain.
 5. **Register the DbSet** — add `DbSet<{Entity}> {Plural}` to **both** `Application/Abstractions/Data/ICoinlyDbContext.cs` and `Infrastructure/Database/ApplicationDbContext.cs`.
 6. **Register the namespace** — a new aggregate folder gets a `global using Aurora.Coinly.Domain.{Aggregate};` in `Application/GlobalUsings.cs` (and in the test project's `GlobalUsings.cs` when tests use it).
@@ -39,8 +39,8 @@ Once the entity exists, continue with the `create-feature` skill for the use cas
 |---------|---------|-----------|---------|
 | Aggregate root | Entry point for the aggregate | `BaseEntity` | `Wallet`, `Budget`, `Transaction` |
 | Child entity | Part of an aggregate, changed only through the root | none | `WalletHistory`, `BudgetPeriod`, `BudgetTransaction` |
-| Value object | Immutable, no identity | `IValueObject` (`sealed record`) | `Money`, `Currency`, `Color`, `DateRange`, `Email`, `Password` |
-| Domain event | Signals a state change other aggregates react to | `DomainEvent` | `WalletSavingsUpdatedEvent` |
+| Value object | Immutable, no identity | `IValueObject` (`sealed record`) | `Money`, `Currency`, `Color`, `Icon`, `DateRange`, `Email`, `Password` |
+| Domain event | Signals a state change other aggregates react to | `DomainEvent` | `TransactionPaidEvent` |
 
 Child entities don't inherit `BaseEntity`: they raise no events, declare their own `Guid Id`, and have an `internal static Create(...)` so only the root can build them. They assign their own `Id` with `Guid.NewGuid()`, because EF never generates keys (see [aggregate-root.md](references/aggregate-root.md#child-entity)). The architecture tests don't select child entities, so nothing checks a child's shape: follow `Subcategory` or `UserToken`.
 
@@ -52,7 +52,8 @@ Child entities don't inherit `BaseEntity`: they raise no events, declare their o
 src/Aurora.Coinly.Domain/{Aggregate}/
 ├── {Entity}.cs                    # Aggregate root
 ├── {Entity}Errors.cs              # Typed errors
-├── {Entity}DomainEvents.cs        # All events of the aggregate (one file)
+├── Events/                        # Domain events, one file each
+│   └── {Entity}CreatedEvent.cs
 ├── {ChildEntity}.cs               # Child entity (if applicable)
 └── {Entity}Status.cs              # Enumerations owned by this aggregate
 ```
@@ -69,7 +70,7 @@ Enums live in their owning aggregate folder, never in `Shared/`. Value objects s
 - **Collections are private fields** exposed as `IReadOnlyCollection<T>` with `.AsReadOnly()`.
 - **Every record belongs to a user.** Aggregate roots carry `Guid UserId`, set in `Create` from `userContext.UserId`; handlers filter by it.
 - **Timestamps are parameters** (`DateTime createdOnUtc`, `DateOnly assignedOn`), never `DateTime.UtcNow` inside the entity. That keeps domain tests deterministic.
-- **Soft delete** — deletable aggregates have `IsDeleted` / `DeletedOnUtc` and a `Delete(DateTime deletedOnUtc)` method that fails with `{Entity}Errors.IsDeleted` when already deleted; other mutators refuse to act on a deleted entity the same way.
+- **Archive, don't delete** — aggregates that can be retired have `IsArchived` / `ArchivedOnUtc`, an `Archive(DateTime archivedOnUtc)` method and a `Reactivate(DateTime updatedOnUtc)` one. `Archive` and the other mutators fail with `{Entity}Errors.IsArchived` on an archived entity; `Reactivate` fails with `{Entity}Errors.IsNotArchived` on an active one.
 - **Errors are `BaseError`**, built with `BaseError.Validation/NotFound/Conflict/Failure`. Codes are `"{Entity}.{Reason}"`, singular entity: `"Wallet.NotFound"`.
 - **Entities stay persistence-ignorant** — no EF attributes in Domain.
 
@@ -83,7 +84,7 @@ Each domain shape forces a specific mapping. Decide these while designing the en
 | `Money` property | `OwnsOne(x => x.Amount, y => { y.Property(m => m.Amount).HasColumnName("amount").HasMoneyColumnType(); y.Property(m => m.Currency).HasConversion(c => c.Code, code => Currency.FromCode(code)).HasMaxLength(3); })` |
 | `Color` property | `OwnsOne(x => x.Color, y => y.Property(c => c.Value).HasColumnName("color").HasMaxLength(Color.MaxLength))` |
 | Enum property | `HasConversion<string>().HasMaxLength(40)` |
-| Computed property (`TotalAmount`) | `builder.Ignore(x => x.TotalAmount)` |
+| Computed property (`{Computed}`) | `builder.Ignore(x => x.{Computed})` |
 | `UserId` on a new aggregate root | `builder.HasIndex(x => x.UserId)`, since every query filters on it (existing tables have none yet) |
 
 ## Notes

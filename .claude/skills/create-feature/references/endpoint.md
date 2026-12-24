@@ -10,12 +10,12 @@ The endpoint binds the request, dispatches, and maps the `Result`. Nothing else.
 |---|---|---|---|
 | Create | `Create{Entity}` | POST | 201 Created |
 | Update | `Update{Entity}` | PUT | 202 Accepted |
-| Delete (soft) | `Delete{Entity}` | DELETE | 202 Accepted |
+| Archive / reactivate | `Archive{Entity}`, `Reactivate{Entity}` | PUT on its own segment | 202 Accepted |
 | State change | `{Verb}{Entity}` (`PayTransaction`, `SetDefaultPaymentMethod`) | PUT on its own segment | 202 Accepted |
 | Get by id | `Get{Entity}ById` | GET | 200 OK |
 | Get all | `Get{Entities}` | GET | 200 OK |
 
-Routes are lowercase plural (`wallets/{id}`, `wallets/{id}/assign/savings`, `methods/{id}/default`). The endpoint declares only the resource segment; the `aurora/coinly/` prefix is applied centrally by the route group in `Program.cs`.
+Routes are lowercase plural (`wallets/{id}`, `wallets/{id}/archive`, `methods/{id}/default`). The endpoint declares only the resource segment; the `aurora/coinly/` prefix is applied centrally by the route group in `Program.cs`.
 
 ## Create — POST
 
@@ -119,23 +119,23 @@ public sealed class Update{Entity} : IBaseEndpoint
 
 The id comes from the route, never from the body — that removes any route/body mismatch.
 
-## Delete — DELETE
+## Archive — PUT
 
-Deletes are soft: the command calls `{entity}.Delete(dateTimeService.UtcNow)`, which sets `IsDeleted`/`DeletedOnUtc`.
+Nothing is deleted: the command calls `{entity}.Archive(dateTimeService.UtcNow)`, which sets `IsArchived`/`ArchivedOnUtc`. `Reactivate{Entity}` is the same endpoint on the `reactivate` segment.
 
 ```csharp
-public sealed class Delete{Entity} : IBaseEndpoint
+public sealed class Archive{Entity} : IBaseEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapDelete(
-            "{feature}/{id}",
+        app.MapPut(
+            "{feature}/{id}/archive",
             async (
                 Guid id,
-                ICommandHandler<Delete{Entity}Command> handler,
+                ICommandHandler<Archive{Entity}Command> handler,
                 CancellationToken cancellationToken) =>
             {
-                var command = new Delete{Entity}Command(id);
+                var command = new Archive{Entity}Command(id);
 
                 Result result = await handler.Handle(command, cancellationToken);
 
@@ -144,7 +144,7 @@ public sealed class Delete{Entity} : IBaseEndpoint
                     ApiResponses.Problem);
             })
             .RequireAuthorization()
-            .WithName("Delete{Entity}")
+            .WithName("Archive{Entity}")
             .WithTags(EndpointTags.{Feature})
             .Produces(StatusCodes.Status202Accepted)
             .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
@@ -200,11 +200,11 @@ public sealed class Get{Entities} : IBaseEndpoint
         app.MapGet(
             "{feature}",
             async (
-                [FromQuery(Name = "deleted")] bool showDeleted,
                 IQueryHandler<Get{Entity}ListQuery, IReadOnlyCollection<{Entity}SummaryResponse>> handler,
-                CancellationToken cancellationToken) =>
+                CancellationToken cancellationToken,
+                [FromQuery(Name = "archived")] bool showArchived = false) =>
             {
-                var query = new Get{Entity}ListQuery(showDeleted);
+                var query = new Get{Entity}ListQuery(showArchived);
 
                 Result<IReadOnlyCollection<{Entity}SummaryResponse>> result = await handler.Handle(query, cancellationToken);
 

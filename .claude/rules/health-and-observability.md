@@ -22,6 +22,7 @@ paths:
 - `LoggingBehavior` (Application) logs each command and query: `Information` on start and success; on failure, the error code and message at `Warning` for expected outcomes (validation, not found, conflict, unauthorized) and at `Error` only for `BaseErrorType.Failure`. It logs only the request's type name (`RequestName`), never its contents, so commands carrying passwords or tokens need no redacted `ToString()`. Keep it that way: logging the request object would put those secrets in Seq.
 - `PerformanceBehavior` (Application) logs a `Warning` "Long-running request {RequestName} ({ElapsedMilliseconds} milliseconds)" for any command or query over 500 ms, including one that ends in an exception. Search Seq by `RequestName`, the same property `LoggingBehavior` uses.
 - Unexpected exceptions go through `ValidationExceptionHandler` and `GlobalExceptionHandler` (`Api/Middlewares/`), registered with `AddExceptionHandler`; `AddProblemDetails` adds a `requestId` (the trace identifier) to every ProblemDetails. A 500 never carries the exception message.
+- A body or parameter that can't be read (malformed JSON, an enum value that doesn't exist) is a 400 in every environment: `AddErrorHandling` sets `RouteHandlerOptions.ThrowOnBadRequest = false`. With the default, Development throws and the answer is a 500.
 
 ## Swagger
 

@@ -32,6 +32,6 @@ Value objects are selected by the marker they declare, not by inference, and `Re
 
 Value objects need a private constructor and a `public static Create` returning `Result<T>`, with two exceptions listed at the top of `DomainLayerTests`: `Money` (`PositionalValueObjects`) is a positional record built with `new`, so it skips both checks, and `Currency` (`CatalogValueObjects`) is a closed catalog resolved through `FromCode`, so it skips the `Create` check. A new exception goes in one of those arrays with its reason.
 
-Domain events keep the namespace of their aggregate (`XxxDomainEvents.cs`); only `Users` uses a `.Events` namespace, and no test enforces either. Moving an event to another namespace changes the `$type` stored in `outbox_messages`, so pending rows of that event can no longer be deserialized.
+Domain events go in the `Events/` folder and namespace of their aggregate, as in `Users`; `Transactions` and `Budgets` still keep the namespace of the aggregate, and no test enforces either. Moving an event to another namespace changes the `$type` stored in `outbox_messages`, so pending rows of that event can no longer be deserialized.
 
 `*Errors` classes expose `static readonly BaseError` fields whose code starts with `{Aggregate}.` (`WalletErrors.NotFound` → `Wallet.NotFound`). A parameterized error is a `public static` method returning `BaseError` (`TransactionErrors.InvalidPaymentDate(DateOnly)`); its code isn't checked, because the method would have to be invoked.
