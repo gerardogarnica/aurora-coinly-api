@@ -3,7 +3,9 @@
 @categoryId = <id de una categoría de gasto>
 @subcategoryId = <id de una subcategoría de esa categoría>
 @targetCategoryId = <id de otra categoría de gasto>
-@walletId = <id de un wallet>
+@walletId = <id de un wallet de uso diario>
+@savingsWalletId = <id de un wallet de ahorro>
+@today = <fecha de hoy en UTC, YYYY-MM-DD>
 @methodId = <id de un método de pago>
 @transactionId = <id de una transacción>
 
@@ -103,6 +105,103 @@ Authorization: Bearer {{token}}
 
 ### Transactions of a subcategory this month
 GET {{host}}/transactions?from=2026-12-01&to=2026-12-31&sid={{subcategoryId}}
+Authorization: Bearer {{token}}
+
+### Create a daily wallet
+POST {{host}}/wallets
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Banco",
+  "currencyCode": "USD",
+  "amount": 500,
+  "type": "Daily",
+  "purpose": null,
+  "allowNegative": false,
+  "icon": "landmark",
+  "color": "#1E88E5",
+  "notes": null,
+  "openedOn": "2026-12-01"
+}
+
+### Create a savings wallet
+POST {{host}}/wallets
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Emergencia",
+  "currencyCode": "USD",
+  "amount": 100,
+  "type": "Savings",
+  "purpose": "EmergencyFund",
+  "allowNegative": false,
+  "icon": "piggy-bank",
+  "color": "#10B981",
+  "notes": null,
+  "openedOn": "2026-12-01"
+}
+
+### List active wallets
+GET {{host}}/wallets
+Authorization: Bearer {{token}}
+
+### List wallets, archived included
+GET {{host}}/wallets?archived=true
+Authorization: Bearer {{token}}
+
+### Get a wallet
+GET {{host}}/wallets/{{walletId}}
+Authorization: Bearer {{token}}
+
+### Update a savings wallet
+PUT {{host}}/wallets/{{savingsWalletId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Fondo de emergencia",
+  "purpose": "EmergencyFund",
+  "allowNegative": false,
+  "icon": "piggy-bank",
+  "color": "#10B981",
+  "notes": null
+}
+
+### Transfer between wallets
+POST {{host}}/wallets/transfer
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "sourceWalletId": "{{walletId}}",
+  "destinationWalletId": "{{savingsWalletId}}",
+  "amount": 200,
+  "transferredOn": "2026-12-10"
+}
+
+### Adjust a wallet balance (adjustedOn must be today or yesterday, in UTC)
+PUT {{host}}/wallets/{{walletId}}/balance
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "balance": 285,
+  "adjustedOn": "{{today}}",
+  "notes": "Gastos menores sin registrar"
+}
+
+### Wallet history
+GET {{host}}/wallets/{{walletId}}/history?dateFrom=2026-12-01&dateTo=2026-12-31
+Authorization: Bearer {{token}}
+
+### Archive a wallet
+PUT {{host}}/wallets/{{walletId}}/archive
+Authorization: Bearer {{token}}
+
+### Reactivate a wallet
+PUT {{host}}/wallets/{{walletId}}/reactivate
 Authorization: Bearer {{token}}
 
 ### Create an immediate payment method

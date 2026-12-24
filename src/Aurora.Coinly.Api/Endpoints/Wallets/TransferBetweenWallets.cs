@@ -17,7 +17,7 @@ public sealed class TransferBetweenWallets : IBaseEndpoint
                     request.SourceWalletId,
                     request.DestinationWalletId,
                     request.Amount,
-                    request.TransferedOn);
+                    request.TransferredOn);
 
                 Result result = await handler.Handle(command, cancellationToken);
 
@@ -30,6 +30,7 @@ public sealed class TransferBetweenWallets : IBaseEndpoint
             .WithTags(EndpointTags.Wallets)
             .Produces(StatusCodes.Status201Created)
             .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
+            .Produces<ProblemDetails>(StatusCodes.Status404NotFound)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     }
 
@@ -37,5 +38,5 @@ public sealed class TransferBetweenWallets : IBaseEndpoint
         Guid SourceWalletId,
         Guid DestinationWalletId,
         decimal Amount,
-        DateOnly TransferedOn);
+        DateOnly TransferredOn);
 }

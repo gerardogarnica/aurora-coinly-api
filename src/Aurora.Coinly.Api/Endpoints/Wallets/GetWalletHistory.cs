@@ -1,5 +1,4 @@
-﻿using Aurora.Coinly.Application.Wallets;
-using Aurora.Coinly.Application.Wallets.GetHistory;
+﻿using Aurora.Coinly.Application.Wallets.GetHistory;
 
 namespace Aurora.Coinly.Api.Endpoints.Wallets;
 
@@ -13,19 +12,21 @@ public sealed class GetWalletHistory : IBaseEndpoint
                 Guid id,
                 [FromQuery] DateOnly dateFrom,
                 [FromQuery] DateOnly dateTo,
-                IQueryHandler<GetWalletHistoryQuery, WalletModel> handler,
+                IQueryHandler<GetWalletHistoryQuery, IReadOnlyCollection<WalletOperationResponse>> handler,
                 CancellationToken cancellationToken) =>
             {
                 var query = new GetWalletHistoryQuery(id, dateFrom, dateTo);
 
-                Result<WalletModel> result = await handler.Handle(query, cancellationToken);
+                Result<IReadOnlyCollection<WalletOperationResponse>> result = await handler.Handle(query, cancellationToken);
 
                 return result.Match(Results.Ok, ApiResponses.Problem);
             })
             .RequireAuthorization()
             .WithName("GetWalletHistory")
             .WithTags(EndpointTags.Wallets)
-            .Produces<WalletModel>(StatusCodes.Status200OK)
+            .Produces<IReadOnlyCollection<WalletOperationResponse>>(StatusCodes.Status200OK)
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
+            .Produces<ProblemDetails>(StatusCodes.Status404NotFound)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     }
 }

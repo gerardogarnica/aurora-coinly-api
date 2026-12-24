@@ -1,19 +1,19 @@
-﻿using Aurora.Coinly.Application.Wallets.Delete;
+using Aurora.Coinly.Application.Wallets.Reactivate;
 
 namespace Aurora.Coinly.Api.Endpoints.Wallets;
 
-public sealed class DeleteWallet : IBaseEndpoint
+public sealed class ReactivateWallet : IBaseEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapDelete(
-            "wallets/{id}",
+        app.MapPut(
+            "wallets/{id}/reactivate",
             async (
                 Guid id,
-                ICommandHandler<DeleteWalletCommand> handler,
+                ICommandHandler<ReactivateWalletCommand> handler,
                 CancellationToken cancellationToken) =>
             {
-                var command = new DeleteWalletCommand(id);
+                var command = new ReactivateWalletCommand(id);
 
                 Result result = await handler.Handle(command, cancellationToken);
 
@@ -22,10 +22,11 @@ public sealed class DeleteWallet : IBaseEndpoint
                     ApiResponses.Problem);
             })
             .RequireAuthorization()
-            .WithName("DeleteWallet")
+            .WithName("ReactivateWallet")
             .WithTags(EndpointTags.Wallets)
             .Produces(StatusCodes.Status202Accepted)
             .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
+            .Produces<ProblemDetails>(StatusCodes.Status404NotFound)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     }
 }

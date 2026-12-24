@@ -5500,7 +5500,7 @@ git commit -m "Map the wallet balance, purpose and icon"
 
 La solución completa vuelve a compilar, y corren otra vez los tests de arquitectura. Todavía no arranques la API: falta la migración.
 
-- [ ] Implementar
+- [x] Implementar
 
 Se borran:
 
@@ -5964,9 +5964,9 @@ public sealed class ReactivateWallet : IBaseEndpoint
  }
 ```
 
-- [ ] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 483 tests, 0 fallos (43 son de arquitectura)
+- [x] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 483 tests, 0 fallos (43 son de arquitectura)
 
-- [ ] Commit: `Expose wallet types, transfers, adjustments and archiving in the API` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Expose wallet types, transfers, adjustments and archiving in the API` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 # Los borrados ya están preparados con git rm
