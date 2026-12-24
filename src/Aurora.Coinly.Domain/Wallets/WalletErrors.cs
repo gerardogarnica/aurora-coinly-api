@@ -46,6 +46,10 @@ public static class WalletErrors
         "Wallet.InsufficientFunds",
         "The wallet does not have sufficient funds to perform this operation");
 
+    public static readonly BaseError BalanceUnchanged = BaseError.Validation(
+        "Wallet.BalanceUnchanged",
+        "The wallet already has that balance");
+
     public static readonly BaseError BalanceNotZero = BaseError.Validation(
         "Wallet.BalanceNotZero",
         "The wallet balance must be zero to archive it");

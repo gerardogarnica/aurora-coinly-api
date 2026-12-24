@@ -10,6 +10,7 @@ public sealed class Wallet : BaseEntity
 
     private const string InitialBalanceDescription = "Initial balance";
     private const string TransferDescription = "Transfer";
+    private const string AdjustmentDescription = "Balance adjustment";
 
     private readonly List<WalletHistory> _operations = [];
     private readonly List<PaymentMethod> _methods = [];
@@ -209,6 +210,30 @@ public sealed class Wallet : BaseEntity
         return this;
     }
 
+    public Result<Wallet> AdjustBalance(
+        Money balance,
+        string? notes,
+        DateOnly adjustedOn,
+        DateTime updatedOnUtc)
+    {
+        BaseError? error = ValidateAdjustment(balance);
+        if (error is not null)
+        {
+            return Result.Fail<Wallet>(error);
+        }
+
+        ApplyOperation(
+            WalletHistoryType.Adjustment,
+            string.IsNullOrWhiteSpace(notes) ? AdjustmentDescription : notes.Trim(),
+            balance.Amount - Balance.Amount,
+            adjustedOn,
+            updatedOnUtc);
+
+        UpdatedOnUtc = updatedOnUtc;
+
+        return this;
+    }
+
     // Methods must be loaded: an active method would lose the wallet it pays from
     public Result<Wallet> Archive(DateTime archivedOnUtc)
     {
@@ -340,6 +365,26 @@ public sealed class Wallet : BaseEntity
         }
 
         return HasSufficientFunds(amount) ? null : WalletErrors.InsufficientFunds;
+    }
+
+    private BaseError? ValidateAdjustment(Money balance)
+    {
+        if (IsArchived)
+        {
+            return WalletErrors.IsArchived;
+        }
+
+        if (balance.Currency != Balance.Currency)
+        {
+            return WalletErrors.CurrenciesNotMatch;
+        }
+
+        if (balance == Balance)
+        {
+            return WalletErrors.BalanceUnchanged;
+        }
+
+        return balance.Amount < 0 && !AllowNegative ? WalletErrors.NegativeBalanceNotAllowed : null;
     }
 
     private BaseError? ValidateArchiving()

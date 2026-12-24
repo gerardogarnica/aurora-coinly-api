@@ -488,6 +488,107 @@ public class WalletTests : BaseTest
         AssertTransferFails(source, WalletData.GetArchivedWallet(), new Money(10.0m, Currency.Usd), WalletErrors.IsArchived);
     }
 
+    [Theory]
+    [InlineData(WalletType.Daily, 85.0)]
+    [InlineData(WalletType.Daily, 0.0)]
+    [InlineData(WalletType.Savings, 130.5)]
+    public void AdjustBalance_Should_SetBalanceAndRecordDifference(WalletType type, double balance)
+    {
+        // Arrange
+        var wallet = GetWallet(type);
+        var newBalance = new Money((decimal)balance, Currency.Usd);
+
+        // Act
+        var result = wallet.AdjustBalance(newBalance, "  Gastos menores  ", OperationDate, WalletData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        wallet.Balance.Should().Be(newBalance);
+        wallet.LastOperationOn.Should().Be(OperationDate);
+        wallet.UpdatedOnUtc.Should().Be(WalletData.UpdatedOnUtc);
+        wallet.DomainEvents.Should().BeEmpty();
+
+        var operation = wallet.Operations.Last();
+        operation.Type.Should().Be(WalletHistoryType.Adjustment);
+        operation.Amount.Should().Be(newBalance - WalletData.InitialBalance);
+        operation.Description.Should().Be("Gastos menores");
+        operation.Date.Should().Be(OperationDate);
+        operation.TransactionId.Should().BeNull();
+        operation.CounterpartWalletId.Should().BeNull();
+        AssertHistoryAddsUpToBalance(wallet);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("   ")]
+    public void AdjustBalance_Should_UseDefaultDescription_WhenThereAreNoNotes(string? notes)
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+
+        // Act
+        wallet.AdjustBalance(new Money(85.0m, Currency.Usd), notes, OperationDate, WalletData.UpdatedOnUtc);
+
+        // Assert
+        wallet.Operations.Last().Description.Should().Be("Balance adjustment");
+    }
+
+    [Fact]
+    public void AdjustBalance_Should_AcceptNegative_WhenWalletAllowsIt()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet(WalletData.InitialBalance, true);
+
+        // Act
+        var result = wallet.AdjustBalance(new Money(-50.0m, Currency.Usd), null, OperationDate, WalletData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        wallet.Balance.Should().Be(new Money(-50.0m, Currency.Usd));
+    }
+
+    [Theory]
+    [InlineData(WalletType.Daily)]
+    [InlineData(WalletType.Savings)]
+    public void AdjustBalance_Should_Fail_WhenNegativeIsNotAllowed(WalletType type)
+    {
+        // Arrange
+        var wallet = GetWallet(type);
+
+        // Act & Assert
+        AssertAdjustmentFails(wallet, new Money(-50.0m, Currency.Usd), WalletErrors.NegativeBalanceNotAllowed);
+    }
+
+    [Fact]
+    public void AdjustBalance_Should_Fail_WhenBalanceIsTheSame()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+
+        // Act & Assert
+        AssertAdjustmentFails(wallet, WalletData.InitialBalance, WalletErrors.BalanceUnchanged);
+    }
+
+    [Fact]
+    public void AdjustBalance_Should_Fail_WhenCurrencyIsDifferent()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+
+        // Act & Assert
+        AssertAdjustmentFails(wallet, new Money(85.0m, Currency.Eur), WalletErrors.CurrenciesNotMatch);
+    }
+
+    [Fact]
+    public void AdjustBalance_Should_Fail_WhenWalletIsArchived()
+    {
+        // Arrange
+        var wallet = WalletData.GetArchivedWallet();
+
+        // Act & Assert
+        AssertAdjustmentFails(wallet, new Money(85.0m, Currency.Usd), WalletErrors.IsArchived);
+    }
+
     [Fact]
     public void Archive_Should_SetProperties_WhenBalanceIsZero()
     {
@@ -652,6 +753,18 @@ public class WalletTests : BaseTest
         destination.Balance.Should().Be(destinationBalance);
         source.Operations.Should().ContainSingle();
         destination.Operations.Should().ContainSingle();
+    }
+
+    private static void AssertAdjustmentFails(Wallet wallet, Money balance, BaseError error)
+    {
+        Money previousBalance = wallet.Balance;
+
+        var result = wallet.AdjustBalance(balance, null, OperationDate, WalletData.UpdatedOnUtc);
+
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(error);
+        wallet.Balance.Should().Be(previousBalance);
+        wallet.Operations.Should().ContainSingle();
     }
 
     private static Transaction GetTransaction(TransactionType type) => TransactionData.CreateTransaction(

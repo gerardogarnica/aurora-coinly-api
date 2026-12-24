@@ -2733,7 +2733,7 @@ git commit -m "Transfer money between wallets in the domain"
 
 `AdjustBalance` recibe el saldo real y guarda la diferencia como operación (COI-11.1 a COI-11.4).
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Domain.UnitTests/Wallets/WalletTests.cs` (cambios):
 
@@ -2867,9 +2867,9 @@ git commit -m "Transfer money between wallets in the domain"
          null,
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → errores de compilación `CS1061` (`Wallet.AdjustBalance`) y `CS0117` (`BalanceUnchanged`)
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → errores de compilación `CS1061` (`Wallet.AdjustBalance`) y `CS0117` (`BalanceUnchanged`)
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Domain/Wallets/Wallet.cs` (cambios):
 
@@ -2958,9 +2958,9 @@ git commit -m "Transfer money between wallets in the domain"
          "The wallet balance must be zero to archive it");
 ```
 
-- [ ] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → 300 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → 300 tests, 0 fallos
 
-- [ ] Commit: `Adjust a wallet balance to the real one in the domain` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Adjust a wallet balance to the real one in the domain` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Domain/Wallets/Wallet.cs
