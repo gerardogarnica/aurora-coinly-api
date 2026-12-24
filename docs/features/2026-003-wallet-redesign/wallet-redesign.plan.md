@@ -6379,7 +6379,7 @@ git commit -m "Add RedesignWallets migration"
 
 Sin este cambio, un propósito que no existe devuelve 500 en Development: ASP.NET Core lanza una excepción al leer el cuerpo y `GlobalExceptionHandler` la convierte en un 500. En staging y producción ya es un 400 (supuesto 24, COI-9.2). No hay tests de integración, así que se comprueba por HTTP.
 
-- [ ] Arrancar la API en Development contra la base desechable de la tarea 14, en un puerto propio. En una terminal de Git Bash, desde la raíz del repo, después de `dotnet build "Aurora Coinly.slnx"`:
+- [x] Arrancar la API en Development contra la base desechable de la tarea 14, en un puerto propio. En una terminal de Git Bash, desde la raíz del repo, después de `dotnet build "Aurora Coinly.slnx"`:
 
 ```bash
 export ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://localhost:5099 OTEL_SDK_DISABLED=true
@@ -6401,7 +6401,7 @@ const h=b({alg:"HS256",typ:"JWT"})+"."+b({sub:id,sid:id,iss:"check",aud:"check",
 console.log(h+"."+c.createHmac("sha256","disposable-key-for-local-check-only-0123456789").update(h).digest("base64url"))')
 ```
 
-- [ ] Verlo fallar → `500`:
+- [x] Verlo fallar → `500`:
 
 ```bash
 curl -s -w '\n%{http_code}\n' -X POST http://localhost:5099/aurora/coinly/wallets \
@@ -6411,7 +6411,7 @@ curl -s -w '\n%{http_code}\n' -X POST http://localhost:5099/aurora/coinly/wallet
 
 Detén la API que arrancaste antes de compilar otra vez.
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Api/DependencyInjection.cs` (cambios):
 
@@ -6428,11 +6428,11 @@ Detén la API que arrancaste antes de compilar otra vez.
  
 ```
 
-- [ ] Ver pasar toda la suite: `dotnet test "Aurora Coinly.slnx"` → 483 tests, 0 fallos
+- [x] Ver pasar toda la suite: `dotnet test "Aurora Coinly.slnx"` → 483 tests, 0 fallos
 
-- [ ] Repetir la petición del primer paso con la API reiniciada → 400 con un ProblemDetails, y no se crea ningún wallet
+- [x] Repetir la petición del primer paso con la API reiniciada → 400 con un ProblemDetails, y no se crea ningún wallet
 
-- [ ] Commit: `Return 400 for an unreadable request body in every environment` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Return 400 for an unreadable request body in every environment` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Api/DependencyInjection.cs
