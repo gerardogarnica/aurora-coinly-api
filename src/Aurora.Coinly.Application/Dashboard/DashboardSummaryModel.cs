@@ -63,4 +63,7 @@ public sealed record DashboardWalletModel(
     string Name,
     string CurrencyCode,
     decimal Balance,
+    [property: JsonConverter(typeof(JsonStringEnumConverter))]
+    WalletType Type,
+    string Icon,
     string Color);

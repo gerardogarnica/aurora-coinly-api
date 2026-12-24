@@ -17,5 +17,6 @@ public sealed record PaymentMethodWalletResponse(
     string Name,
     [property: JsonConverter(typeof(JsonStringEnumConverter))]
     WalletType Type,
+    string Icon,
     string Color,
     string CurrencyCode);

@@ -5127,7 +5127,7 @@ git commit -m "Give each wallet query its own response"
 
 Dashboard, métodos de pago y transacciones. En las proyecciones de EF se usa `x.Wallet.Icon.Value`: EF no traduce la conversión implícita a `string`.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Dashboard/GetSummary/GetDashboardSummaryHandlerTests.cs` (cambios):
 
@@ -5212,9 +5212,9 @@ Dashboard, métodos de pago y transacciones. En las proyecciones de EF se usa `x
      [Fact]
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → errores de compilación `CS1061` (`Icon` en `PaymentMethodWalletResponse`, `PaymentMethodWalletSummaryResponse` y `DashboardWalletModel`, y `Type` en `DashboardWalletModel`)
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → errores de compilación `CS1061` (`Icon` en `PaymentMethodWalletResponse`, `PaymentMethodWalletSummaryResponse` y `DashboardWalletModel`, y `Type` en `DashboardWalletModel`)
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Dashboard/DashboardSummaryModel.cs` (cambios):
 
@@ -5330,9 +5330,9 @@ Dashboard, métodos de pago y transacciones. En las proyecciones de EF se usa `x
      string Color);
 ```
 
-- [ ] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 140 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 140 tests, 0 fallos
 
-- [ ] Commit: `Show the wallet icon and type wherever a wallet appears` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Show the wallet icon and type wherever a wallet appears` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/Dashboard/DashboardSummaryModel.cs

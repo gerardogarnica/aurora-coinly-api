@@ -1,6 +1,7 @@
 using Aurora.Coinly.Application.Dashboard;
 using Aurora.Coinly.Application.Dashboard.GetSummary;
 using Aurora.Coinly.Application.UnitTests.Categories;
+using Aurora.Coinly.Application.UnitTests.Wallets;
 
 namespace Aurora.Coinly.Application.UnitTests.Dashboard.GetSummary;
 
@@ -11,6 +12,7 @@ public sealed class GetDashboardSummaryHandlerTests
     private readonly IDateTimeService _dateTimeService = Substitute.For<IDateTimeService>();
     private readonly List<Transaction> _transactions = [];
     private readonly List<Subcategory> _subcategories = [];
+    private readonly List<Wallet> _wallets = [];
     private readonly GetDashboardSummaryHandler _handler;
 
     public GetDashboardSummaryHandlerTests()
@@ -132,13 +134,34 @@ public sealed class GetDashboardSummaryHandlerTests
         expense.Amount.Should().Be(10m);
     }
 
+    [Fact]
+    public async Task Should_ShowSingleBalancePerWallet_When_ThereAreArchivedWallets()
+    {
+        // Arrange
+        Wallet archived = WalletCommandData.GetSavingsWallet(CategoryCommandData.UserId, 0m, "Viaje");
+        archived.Archive(CategoryCommandData.UtcNow);
+        _wallets.Add(archived);
+        _wallets.Add(WalletCommandData.GetDailyWallet(CategoryCommandData.UserId, 500m));
+        _wallets.Add(WalletCommandData.GetSavingsWallet(CategoryCommandData.UserId, 200m));
+
+        // Act
+        Result<DashboardSummaryModel> result = await _handler.Handle(new GetDashboardSummaryQuery(), CancellationToken.None);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        result.Value.TotalBalance.Should().Be(700m);
+        result.Value.Wallets.Select(x => (x.Name, x.Balance, x.Type, x.Icon)).Should().Equal(
+            ("Banco", 500m, WalletType.Daily, WalletCommandData.IconValue),
+            ("Emergencia", 200m, WalletType.Savings, WalletCommandData.IconValue));
+    }
+
     private ICoinlyDbContext CreateDbContext()
     {
         ICoinlyDbContext dbContext = Substitute.For<ICoinlyDbContext>();
         dbContext.Seed(c => c.Transactions, _transactions);
         dbContext.Seed(c => c.Subcategories, _subcategories);
         dbContext.Seed(c => c.MonthlySummaries);
-        dbContext.Seed(c => c.Wallets);
+        dbContext.Seed(c => c.Wallets, _wallets);
 
         return dbContext;
     }

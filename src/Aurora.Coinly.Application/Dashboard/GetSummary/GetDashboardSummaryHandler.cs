@@ -296,6 +296,8 @@ internal sealed class GetDashboardSummaryHandler(
                 x.Name,
                 x.Balance.Currency.Code,
                 x.Balance.Amount,
+                x.Type,
+                x.Icon.Value,
                 x.Color.Value))
             .ToListAsync(cancellationToken);
     }
