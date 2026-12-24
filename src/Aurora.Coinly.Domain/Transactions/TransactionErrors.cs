@@ -26,6 +26,10 @@ public static class TransactionErrors
         "Transaction.NotPaid",
         "The transaction is not in paid status");
 
+    public static readonly BaseError ImmediatePaymentNotReversible = BaseError.Validation(
+        "Transaction.ImmediatePaymentNotReversible",
+        "The payment of an expense made with an immediate payment method cannot be undone");
+
     public static readonly BaseError NotPending = BaseError.Validation(
         "Transaction.NotPending",
         "The transaction is not in pending status");

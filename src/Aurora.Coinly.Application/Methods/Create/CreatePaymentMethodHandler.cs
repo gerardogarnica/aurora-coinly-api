@@ -6,67 +6,71 @@ internal sealed class CreatePaymentMethodHandler(
     IDateTimeService dateTimeService) : ICommandHandler<CreatePaymentMethodCommand, Guid>
 {
     public async Task<Result<Guid>> Handle(
-        CreatePaymentMethodCommand request,
+        CreatePaymentMethodCommand command,
         CancellationToken cancellationToken)
     {
         // Get wallet
-        Wallet? wallet = await dbContext
-            .Wallets
-            .Include(x => x.Methods)
-            .SingleOrDefaultAsync(x => x.Id == request.WalletId && x.UserId == userContext.UserId, cancellationToken);
-
-        if (wallet is null)
+        Wallet? wallet = null;
+        if (command.WalletId is not null)
         {
-            return Result.Fail<Guid>(WalletErrors.NotFound);
+            wallet = await dbContext
+                .Wallets
+                .SingleOrDefaultAsync(x => x.Id == command.WalletId.Value && x.UserId == userContext.UserId, cancellationToken);
+
+            if (wallet is null)
+            {
+                return Result.Fail<Guid>(WalletErrors.NotFound);
+            }
         }
 
-        if (wallet.IsDeleted)
+        // Get billing cycle
+        BillingCycle? billingCycle = null;
+        if (command.StatementCutoffDay is int statementCutoffDay && command.SuggestedPaymentDay is int suggestedPaymentDay)
         {
-            return Result.Fail<Guid>(WalletErrors.IsDeleted);
+            Result<BillingCycle> billingCycleResult = BillingCycle.Create(statementCutoffDay, suggestedPaymentDay);
+            if (!billingCycleResult.IsSuccessful)
+            {
+                return Result.Fail<Guid>(billingCycleResult.Error);
+            }
+
+            billingCycle = billingCycleResult.Value;
         }
 
-        // Get other payment methods
-        var markAsDefault = await IsSetAsDefault(request.IsDefault, cancellationToken);
-
-        // Create payment method
-        var paymentMethod = PaymentMethod.Create(
-            userContext.UserId,
-            request.Name,
-            markAsDefault,
-            request.AllowRecurring,
-            request.AutoMarkAsPaid,
-            wallet,
-            request.MaxDaysToReverse,
-            request.SuggestedPaymentDay,
-            request.StatementCutoffDay,
-            request.Notes,
-            dateTimeService.UtcNow);
-
-        dbContext.PaymentMethods.Add(paymentMethod);
-
-        await dbContext.SaveChangesAsync(cancellationToken);
-
-        return paymentMethod.Id;
-    }
-
-    private async Task<bool> IsSetAsDefault(bool isDefault, CancellationToken cancellationToken)
-    {
+        // Get other payment methods: the first one a user creates is the default
         List<PaymentMethod> methods = await dbContext
             .PaymentMethods
             .Where(x => x.UserId == userContext.UserId)
             .ToListAsync(cancellationToken);
 
-        if (!methods.Any())
+        bool isDefault = command.IsDefault || methods.Count == 0;
+
+        // Create payment method
+        Result<PaymentMethod> result = PaymentMethod.Create(
+            userContext.UserId,
+            command.Name,
+            isDefault,
+            command.Type!.Value,
+            wallet,
+            billingCycle,
+            command.Notes,
+            dateTimeService.UtcNow);
+
+        if (!result.IsSuccessful)
         {
-            return true;
+            return Result.Fail<Guid>(result.Error);
         }
 
-        if (methods.Any(x => x.IsDefault) && isDefault)
+        if (isDefault)
         {
-            var defaultMethod = methods.First(x => x.IsDefault);
-            defaultMethod.SetAsNotDefault(dateTimeService.UtcNow);
+            // Rows deleted before archiving existed can still carry the default mark
+            PaymentMethod? defaultMethod = methods.Find(x => x.IsDefault && !x.IsArchived);
+            defaultMethod?.SetAsNotDefault(dateTimeService.UtcNow);
         }
 
-        return isDefault;
+        dbContext.PaymentMethods.Add(result.Value);
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        return result.Value.Id;
     }
 }

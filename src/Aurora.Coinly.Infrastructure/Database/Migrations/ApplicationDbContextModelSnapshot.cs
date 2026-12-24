@@ -223,33 +223,21 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<bool>("AllowRecurring")
-                        .HasColumnType("boolean")
-                        .HasColumnName("allow_recurring");
-
-                    b.Property<bool>("AutoMarkAsPaid")
-                        .HasColumnType("boolean")
-                        .HasColumnName("auto_mark_as_paid");
+                    b.Property<DateTime?>("ArchivedOnUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("archived_on_utc");
 
                     b.Property<DateTime>("CreatedOnUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_on_utc");
 
-                    b.Property<DateTime?>("DeletedOnUtc")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("deleted_on_utc");
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_archived");
 
                     b.Property<bool>("IsDefault")
                         .HasColumnType("boolean")
                         .HasColumnName("is_default");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean")
-                        .HasColumnName("is_deleted");
-
-                    b.Property<int>("MaxDaysToReverse")
-                        .HasColumnType("integer")
-                        .HasColumnName("max_days_to_reverse");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -262,13 +250,11 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                         .HasColumnType("character varying(1000)")
                         .HasColumnName("notes");
 
-                    b.Property<int?>("StatementCutoffDay")
-                        .HasColumnType("integer")
-                        .HasColumnName("statement_cutoff_day");
-
-                    b.Property<int?>("SuggestedPaymentDay")
-                        .HasColumnType("integer")
-                        .HasColumnName("suggested_payment_day");
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("type");
 
                     b.Property<DateTime?>("UpdatedOnUtc")
                         .HasColumnType("timestamp with time zone")
@@ -278,12 +264,15 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("user_id");
 
-                    b.Property<Guid>("WalletId")
+                    b.Property<Guid?>("WalletId")
                         .HasColumnType("uuid")
                         .HasColumnName("wallet_id");
 
                     b.HasKey("Id")
                         .HasName("pk_payment_methods");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_payment_methods_user_id");
 
                     b.HasIndex("WalletId")
                         .HasDatabaseName("ix_payment_methods_wallet_id");
@@ -845,9 +834,32 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                     b.HasOne("Aurora.Coinly.Domain.Wallets.Wallet", "Wallet")
                         .WithMany("Methods")
                         .HasForeignKey("WalletId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
                         .HasConstraintName("fk_payment_methods_wallets_wallet_id");
+
+                    b.OwnsOne("Aurora.Coinly.Domain.Methods.BillingCycle", "BillingCycle", b1 =>
+                        {
+                            b1.Property<Guid>("PaymentMethodId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<int>("StatementCutoffDay")
+                                .HasColumnType("integer")
+                                .HasColumnName("statement_cutoff_day");
+
+                            b1.Property<int>("SuggestedPaymentDay")
+                                .HasColumnType("integer")
+                                .HasColumnName("suggested_payment_day");
+
+                            b1.HasKey("PaymentMethodId");
+
+                            b1.ToTable("payment_methods", "coinly");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PaymentMethodId")
+                                .HasConstraintName("fk_payment_methods_payment_methods_id");
+                        });
+
+                    b.Navigation("BillingCycle");
 
                     b.Navigation("Wallet");
                 });

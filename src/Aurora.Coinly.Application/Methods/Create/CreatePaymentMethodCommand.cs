@@ -3,10 +3,8 @@
 public sealed record CreatePaymentMethodCommand(
     string Name,
     bool IsDefault,
-    bool AllowRecurring,
-    bool AutoMarkAsPaid,
-    Guid WalletId,
-    int MaxDaysToReverse,
-    int? SuggestedPaymentDay,
+    PaymentMethodType? Type,
+    Guid? WalletId,
     int? StatementCutoffDay,
+    int? SuggestedPaymentDay,
     string? Notes) : ICommand<Guid>;

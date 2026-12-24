@@ -76,7 +76,8 @@ internal sealed class GetTransactionListHandler(
                     ? null
                     : new TransactionPaymentMethodModel(
                         x.PaymentMethod.Id,
-                        x.PaymentMethod.Name),
+                        x.PaymentMethod.Name,
+                        x.PaymentMethod.Type),
                 x.Wallet == null
                     ? null
                     : new TransactionWalletModel(

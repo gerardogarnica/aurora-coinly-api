@@ -12,7 +12,7 @@ public static class WalletErrors
 
     public static readonly BaseError CurrenciesNotMatch = BaseError.Validation(
         "Wallet.CurrenciesNotMatch",
-        "The currencies of the wallets do not match");
+        "The currencies do not match");
 
     public static readonly BaseError HasActivePaymentMethods = BaseError.Validation(
         "Wallet.HasActivePaymentMethods",

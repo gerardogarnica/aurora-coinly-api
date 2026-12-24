@@ -6,20 +6,21 @@ internal sealed class DeleteWalletHandler(
     IDateTimeService dateTimeService) : ICommandHandler<DeleteWalletCommand>
 {
     public async Task<Result> Handle(
-        DeleteWalletCommand request,
+        DeleteWalletCommand command,
         CancellationToken cancellationToken)
     {
         // Get wallet
         Wallet? wallet = await dbContext
             .Wallets
-            .SingleOrDefaultAsync(x => x.Id == request.Id && x.UserId == userContext.UserId, cancellationToken);
+            .Include(x => x.Methods)
+            .SingleOrDefaultAsync(x => x.Id == command.Id && x.UserId == userContext.UserId, cancellationToken);
 
         if (wallet is null)
         {
             return Result.Fail(WalletErrors.NotFound);
         }
 
-        // Update wallet
+        // Delete wallet
         var result = wallet.Delete(dateTimeService.UtcNow);
 
         if (!result.IsSuccessful)

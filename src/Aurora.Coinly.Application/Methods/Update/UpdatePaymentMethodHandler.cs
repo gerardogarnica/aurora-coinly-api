@@ -6,40 +6,52 @@ internal sealed class UpdatePaymentMethodHandler(
     IDateTimeService dateTimeService) : ICommandHandler<UpdatePaymentMethodCommand>
 {
     public async Task<Result> Handle(
-        UpdatePaymentMethodCommand request,
+        UpdatePaymentMethodCommand command,
         CancellationToken cancellationToken)
     {
         // Get payment method
         PaymentMethod? paymentMethod = await dbContext
             .PaymentMethods
-            .SingleOrDefaultAsync(x => x.Id == request.Id && x.UserId == userContext.UserId, cancellationToken);
+            .SingleOrDefaultAsync(x => x.Id == command.Id && x.UserId == userContext.UserId, cancellationToken);
 
         if (paymentMethod is null)
         {
-            return Result.Fail<Guid>(PaymentMethodErrors.NotFound);
+            return Result.Fail(PaymentMethodErrors.NotFound);
         }
 
         // Get wallet
-        Wallet? wallet = await dbContext
-            .Wallets
-            .Include(x => x.Methods)
-            .SingleOrDefaultAsync(x => x.Id == request.WalletId && x.UserId == userContext.UserId, cancellationToken);
-
-        if (wallet is null)
+        Wallet? wallet = null;
+        if (command.WalletId is not null)
         {
-            return Result.Fail<Guid>(WalletErrors.NotFound);
+            wallet = await dbContext
+                .Wallets
+                .SingleOrDefaultAsync(x => x.Id == command.WalletId.Value && x.UserId == userContext.UserId, cancellationToken);
+
+            if (wallet is null)
+            {
+                return Result.Fail(WalletErrors.NotFound);
+            }
+        }
+
+        // Get billing cycle
+        BillingCycle? billingCycle = null;
+        if (command.StatementCutoffDay is int statementCutoffDay && command.SuggestedPaymentDay is int suggestedPaymentDay)
+        {
+            Result<BillingCycle> billingCycleResult = BillingCycle.Create(statementCutoffDay, suggestedPaymentDay);
+            if (!billingCycleResult.IsSuccessful)
+            {
+                return Result.Fail(billingCycleResult.Error);
+            }
+
+            billingCycle = billingCycleResult.Value;
         }
 
         // Update payment method
-        var result = paymentMethod.Update(
-            request.Name,
-            request.AllowRecurring,
-            request.AutoMarkAsPaid,
+        Result<PaymentMethod> result = paymentMethod.Update(
+            command.Name,
             wallet,
-            request.MaxDaysToReverse,
-            request.SuggestedPaymentDay,
-            request.StatementCutoffDay,
-            request.Notes,
+            billingCycle,
+            command.Notes,
             dateTimeService.UtcNow);
 
         if (!result.IsSuccessful)

@@ -54,6 +54,11 @@ public sealed class Transaction : BaseEntity
             return Result.Fail<Transaction>(CategoryErrors.SubcategoryIsArchived);
         }
 
+        if (paymentMethod?.IsArchived is true)
+        {
+            return Result.Fail<Transaction>(PaymentMethodErrors.IsArchived);
+        }
+
         var transaction = new Transaction
         {
             UserId = userId,
@@ -85,6 +90,11 @@ public sealed class Transaction : BaseEntity
         if (wallet.IsDeleted)
         {
             return Result.Fail<Transaction>(WalletErrors.IsDeleted);
+        }
+
+        if (wallet.AvailableAmount.Currency != Amount.Currency)
+        {
+            return Result.Fail<Transaction>(WalletErrors.CurrenciesNotMatch);
         }
 
         if (!WalletIsAvailableForPayment(wallet))
@@ -135,21 +145,21 @@ public sealed class Transaction : BaseEntity
         return this;
     }
 
-    public Result<Transaction> UndoPayment(DateTime unpaidOnUtc, DateOnly today)
+    public Result<Transaction> UndoPayment(DateTime unpaidOnUtc)
     {
         if (Status != TransactionStatus.Paid)
         {
             return Result.Fail<Transaction>(TransactionErrors.NotPaid);
         }
 
+        if (PaymentMethod?.Type is PaymentMethodType.Immediate)
+        {
+            return Result.Fail<Transaction>(TransactionErrors.ImmediatePaymentNotReversible);
+        }
+
         if (!WalletIsAvailableForUndoPayment())
         {
             return Result.Fail<Transaction>(WalletErrors.InsufficientFunds);
-        }
-
-        if (!PaymentMethodIsAvailableToReverse(today))
-        {
-            return Result.Fail<Transaction>(PaymentMethodErrors.IsUnavailableToReverse);
         }
 
         var paymentDate = PaymentDate!.Value;
@@ -183,16 +193,5 @@ public sealed class Transaction : BaseEntity
             TransactionType.Expense => true,
             _ => false
         };
-    }
-
-    private bool PaymentMethodIsAvailableToReverse(DateOnly today)
-    {
-        // Income transactions do not have a payment method to reverse
-        if (Type is TransactionType.Income)
-        {
-            return true;
-        }
-
-        return PaymentMethod?.IsAvailableToReverse(PaymentDate!.Value, today) ?? false;
     }
 }

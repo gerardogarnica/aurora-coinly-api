@@ -3,6 +3,9 @@
 @categoryId = <id de una categoría de gasto>
 @subcategoryId = <id de una subcategoría de esa categoría>
 @targetCategoryId = <id de otra categoría de gasto>
+@walletId = <id de un wallet>
+@methodId = <id de un método de pago>
+@transactionId = <id de una transacción>
 
 ### Login
 POST {{host}}/auth/login
@@ -100,6 +103,112 @@ Authorization: Bearer {{token}}
 
 ### Transactions of a subcategory this month
 GET {{host}}/transactions?from=2026-12-01&to=2026-12-31&sid={{subcategoryId}}
+Authorization: Bearer {{token}}
+
+### Create an immediate payment method
+POST {{host}}/methods
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Débito",
+  "isDefault": true,
+  "type": "Immediate",
+  "walletId": "{{walletId}}",
+  "statementCutoffDay": null,
+  "suggestedPaymentDay": null,
+  "notes": null
+}
+
+### Create a credit payment method
+POST {{host}}/methods
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Visa",
+  "isDefault": false,
+  "type": "Credit",
+  "walletId": null,
+  "statementCutoffDay": 20,
+  "suggestedPaymentDay": 5,
+  "notes": null
+}
+
+### List active payment methods
+GET {{host}}/methods
+Authorization: Bearer {{token}}
+
+### List payment methods, archived included
+GET {{host}}/methods?archived=true
+Authorization: Bearer {{token}}
+
+### Get a payment method
+GET {{host}}/methods/{{methodId}}
+Authorization: Bearer {{token}}
+
+### Update a credit payment method
+PUT {{host}}/methods/{{methodId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Visa Oro",
+  "walletId": null,
+  "statementCutoffDay": 10,
+  "suggestedPaymentDay": 25,
+  "notes": null
+}
+
+### Set the default payment method
+PUT {{host}}/methods/{{methodId}}/default
+Authorization: Bearer {{token}}
+
+### Archive a payment method
+PUT {{host}}/methods/{{methodId}}/archive
+Authorization: Bearer {{token}}
+
+### Reactivate a payment method
+PUT {{host}}/methods/{{methodId}}/reactivate
+Authorization: Bearer {{token}}
+
+### Reactivate a payment method with another wallet
+PUT {{host}}/methods/{{methodId}}/reactivate
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "walletId": "{{walletId}}"
+}
+
+### Record an expense (paid at once or left pending, depending on the method)
+POST {{host}}/transactions/expense
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "subcategoryId": "{{subcategoryId}}",
+  "paymentMethodId": "{{methodId}}",
+  "description": "Gasolina",
+  "transactionDate": "2026-12-10",
+  "currencyCode": "USD",
+  "amount": 30,
+  "notes": null
+}
+
+### Pay a credit expense
+PUT {{host}}/transactions/pay
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "transactionIds": ["{{transactionId}}"],
+  "walletId": "{{walletId}}",
+  "paymentDate": "2026-12-20"
+}
+
+### Undo a payment (400 for an immediate expense)
+PUT {{host}}/transactions/{{transactionId}}/undopayment
 Authorization: Bearer {{token}}
 
 ### Dashboard

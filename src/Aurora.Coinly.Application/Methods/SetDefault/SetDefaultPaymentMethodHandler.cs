@@ -6,23 +6,23 @@ internal sealed class SetDefaultPaymentMethodHandler(
     IDateTimeService dateTimeService) : ICommandHandler<SetDefaultPaymentMethodCommand>
 {
     public async Task<Result> Handle(
-        SetDefaultPaymentMethodCommand request,
+        SetDefaultPaymentMethodCommand command,
         CancellationToken cancellationToken)
     {
         // Get payment method
         PaymentMethod? paymentMethod = await dbContext
             .PaymentMethods
-            .SingleOrDefaultAsync(x => x.Id == request.Id && x.UserId == userContext.UserId, cancellationToken);
+            .SingleOrDefaultAsync(x => x.Id == command.Id && x.UserId == userContext.UserId, cancellationToken);
 
         if (paymentMethod is null)
         {
-            return Result.Fail<Guid>(PaymentMethodErrors.NotFound);
+            return Result.Fail(PaymentMethodErrors.NotFound);
         }
 
         // Get existing default method
         var defaultMethod = await dbContext
             .PaymentMethods
-            .SingleOrDefaultAsync(x => x.UserId == userContext.UserId && x.IsDefault && !x.IsDeleted, cancellationToken);
+            .SingleOrDefaultAsync(x => x.UserId == userContext.UserId && x.IsDefault && !x.IsArchived, cancellationToken);
 
         if (defaultMethod is not null && defaultMethod.Id != paymentMethod.Id)
         {

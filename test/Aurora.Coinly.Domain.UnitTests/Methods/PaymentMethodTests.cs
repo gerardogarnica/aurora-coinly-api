@@ -1,136 +1,409 @@
-﻿using Aurora.Coinly.Domain.UnitTests.Users;
-using Aurora.Coinly.Domain.UnitTests.Wallets;
+﻿using Aurora.Coinly.Domain.UnitTests.Wallets;
+using Aurora.Coinly.Domain.Wallets;
 
 namespace Aurora.Coinly.Domain.UnitTests.Methods;
 
 public class PaymentMethodTests : BaseTest
 {
     [Fact]
-    public void Create_Should_SetProperties()
+    public void Create_Should_SetProperties_WhenTypeIsImmediate()
     {
         // Arrange
         var wallet = WalletData.GetWallet();
 
         // Act
-        var paymentMethod = PaymentMethod.Create(
-            UserData.GetUser().Id,
-            PaymentMethodData.Name,
-            PaymentMethodData.IsDefault,
-            PaymentMethodData.AllowRecurring,
-            PaymentMethodData.AutoMarkAsPaid,
-            wallet,
-            PaymentMethodData.MaxDaysToReverse,
-            PaymentMethodData.SuggestedPaymentDay,
-            PaymentMethodData.StatementCutoffDay,
-            PaymentMethodData.Notes,
-            DateTime.UtcNow);
-
-        // Assert
-        paymentMethod.Name.Should().Be(PaymentMethodData.Name);
-        paymentMethod.IsDefault.Should().Be(PaymentMethodData.IsDefault);
-        paymentMethod.AllowRecurring.Should().Be(PaymentMethodData.AllowRecurring);
-        paymentMethod.AutoMarkAsPaid.Should().Be(PaymentMethodData.AutoMarkAsPaid);
-        paymentMethod.WalletId.Should().Be(wallet.Id);
-        paymentMethod.SuggestedPaymentDay.Should().Be(PaymentMethodData.SuggestedPaymentDay);
-        paymentMethod.Notes.Should().Be(PaymentMethodData.Notes);
-        paymentMethod.IsDeleted.Should().Be(false);
-    }
-
-    [Fact]
-    public void Update_Should_SetProperties()
-    {
-        // Arrange
-        var paymentMethod = PaymentMethodData.GetPaymentMethod();
-        var updatedName = "Updated Name";
-        var updatedWallet = WalletData.GetWallet();
-        var updatedMaxDaysToReverse = 15;
-        var updatedSuggestedPaymentDay = 20;
-        var updatedStatementCutoffDay = 25;
-        var updatedNotes = "Updated Notes";
-
-        // Act
-        var result = paymentMethod.Update(
-            updatedName,
-            PaymentMethodData.AllowRecurring,
-            PaymentMethodData.AutoMarkAsPaid,
-            updatedWallet,
-            updatedMaxDaysToReverse,
-            updatedSuggestedPaymentDay,
-            updatedStatementCutoffDay,
-            updatedNotes,
-            DateTime.UtcNow);
+        var result = PaymentMethodData.CreatePaymentMethod(PaymentMethodType.Immediate, wallet, null);
 
         // Assert
         result.IsSuccessful.Should().BeTrue();
-        paymentMethod.Name.Should().Be(updatedName);
-        paymentMethod.AllowRecurring.Should().Be(PaymentMethodData.AllowRecurring);
-        paymentMethod.AutoMarkAsPaid.Should().Be(PaymentMethodData.AutoMarkAsPaid);
+        result.Value.Name.Should().Be(PaymentMethodData.Name);
+        result.Value.IsDefault.Should().Be(PaymentMethodData.IsDefault);
+        result.Value.Type.Should().Be(PaymentMethodType.Immediate);
+        result.Value.WalletId.Should().Be(wallet.Id);
+        result.Value.Wallet.Should().Be(wallet);
+        result.Value.BillingCycle.Should().BeNull();
+        result.Value.Notes.Should().Be(PaymentMethodData.Notes);
+        result.Value.IsArchived.Should().BeFalse();
+        result.Value.CreatedOnUtc.Should().Be(PaymentMethodData.CreatedOnUtc);
+    }
+
+    [Fact]
+    public void Create_Should_SetProperties_WhenTypeIsCredit()
+    {
+        // Arrange
+
+        // Act
+        var result = PaymentMethodData.CreatePaymentMethod(
+            PaymentMethodType.Credit,
+            null,
+            PaymentMethodData.BillingCycle);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        result.Value.Type.Should().Be(PaymentMethodType.Credit);
+        result.Value.WalletId.Should().BeNull();
+        result.Value.Wallet.Should().BeNull();
+        result.Value.BillingCycle.Should().Be(PaymentMethodData.BillingCycle);
+    }
+
+    [Fact]
+    public void Create_Should_TrimName()
+    {
+        // Arrange
+
+        // Act
+        var result = PaymentMethodData.CreatePaymentMethod(
+            PaymentMethodType.Credit,
+            null,
+            PaymentMethodData.BillingCycle,
+            "  Visa  ");
+
+        // Assert
+        result.Value.Name.Should().Be("Visa");
+    }
+
+    [Fact]
+    public void Create_Should_Fail_WhenNameIsEmpty()
+    {
+        // Arrange
+
+        // Act
+        var result = PaymentMethodData.CreatePaymentMethod(
+            PaymentMethodType.Credit,
+            null,
+            PaymentMethodData.BillingCycle,
+            "   ");
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(PaymentMethodErrors.NameRequired);
+    }
+
+    [Fact]
+    public void Create_Should_Fail_WhenNameIsTooLong()
+    {
+        // Arrange
+        string name = new('a', PaymentMethod.MaxNameLength + 1);
+
+        // Act
+        var result = PaymentMethodData.CreatePaymentMethod(
+            PaymentMethodType.Credit,
+            null,
+            PaymentMethodData.BillingCycle,
+            name);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(PaymentMethodErrors.NameTooLong);
+    }
+
+    [Fact]
+    public void Create_Should_Fail_WhenImmediateHasNoWallet()
+    {
+        // Arrange
+
+        // Act
+        var result = PaymentMethodData.CreatePaymentMethod(PaymentMethodType.Immediate, null, null);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(PaymentMethodErrors.WalletRequired);
+    }
+
+    [Fact]
+    public void Create_Should_Fail_WhenImmediateHasDeletedWallet()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+        wallet.Delete(PaymentMethodData.CreatedOnUtc);
+
+        // Act
+        var result = PaymentMethodData.CreatePaymentMethod(PaymentMethodType.Immediate, wallet, null);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(WalletErrors.IsDeleted);
+    }
+
+    [Fact]
+    public void Create_Should_Fail_WhenImmediateHasBillingCycle()
+    {
+        // Arrange
+
+        // Act
+        var result = PaymentMethodData.CreatePaymentMethod(
+            PaymentMethodType.Immediate,
+            WalletData.GetWallet(),
+            PaymentMethodData.BillingCycle);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(PaymentMethodErrors.BillingCycleNotAllowed);
+    }
+
+    [Fact]
+    public void Create_Should_Fail_WhenCreditHasWallet()
+    {
+        // Arrange
+
+        // Act
+        var result = PaymentMethodData.CreatePaymentMethod(
+            PaymentMethodType.Credit,
+            WalletData.GetWallet(),
+            PaymentMethodData.BillingCycle);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(PaymentMethodErrors.WalletNotAllowed);
+    }
+
+    [Fact]
+    public void Create_Should_Fail_WhenCreditHasNoBillingCycle()
+    {
+        // Arrange
+
+        // Act
+        var result = PaymentMethodData.CreatePaymentMethod(PaymentMethodType.Credit, null, null);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(PaymentMethodErrors.BillingCycleRequired);
+    }
+
+    [Fact]
+    public void Update_Should_ReplaceWallet_WhenTypeIsImmediate()
+    {
+        // Arrange
+        var paymentMethod = PaymentMethodData.GetImmediatePaymentMethod();
+        var updatedWallet = WalletData.GetWallet();
+
+        // Act
+        var result = paymentMethod.Update(
+            "Updated Name",
+            updatedWallet,
+            null,
+            "Updated Notes",
+            PaymentMethodData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        paymentMethod.Name.Should().Be("Updated Name");
+        paymentMethod.Type.Should().Be(PaymentMethodType.Immediate);
         paymentMethod.WalletId.Should().Be(updatedWallet.Id);
-        paymentMethod.SuggestedPaymentDay.Should().Be(updatedSuggestedPaymentDay);
-        paymentMethod.StatementCutoffDay.Should().Be(updatedStatementCutoffDay);
-        paymentMethod.Notes.Should().Be(updatedNotes);
-        paymentMethod.UpdatedOnUtc.Should().NotBeNull();
+        paymentMethod.Wallet.Should().Be(updatedWallet);
+        paymentMethod.Notes.Should().Be("Updated Notes");
+        paymentMethod.UpdatedOnUtc.Should().Be(PaymentMethodData.UpdatedOnUtc);
     }
 
     [Fact]
-    public void Update_Should_Fail_WhenIsDeleted()
+    public void Update_Should_ReplaceBillingCycle_WhenTypeIsCredit()
     {
         // Arrange
         var paymentMethod = PaymentMethodData.GetPaymentMethod();
-        var updatedName = "Updated Name";
-        var updatedWallet = WalletData.GetWallet();
-        var updatedMaxDaysToReverse = 15;
-        var updatedSuggestedPaymentDay = 20;
-        var updatedStatementCutoffDay = 25;
-        var updatedNotes = "Updated Notes";
-
-        paymentMethod.Delete(DateTime.UtcNow);
+        BillingCycle updatedBillingCycle = BillingCycle.Create(10, 25).Value;
 
         // Act
         var result = paymentMethod.Update(
-            updatedName,
-            PaymentMethodData.AllowRecurring,
-            PaymentMethodData.AutoMarkAsPaid,
-            updatedWallet,
-            updatedMaxDaysToReverse,
-            updatedSuggestedPaymentDay,
-            updatedStatementCutoffDay,
-            updatedNotes,
-            DateTime.UtcNow);
-
-        // Assert
-        result.IsSuccessful.Should().BeFalse();
-        result.Error.Should().Be(PaymentMethodErrors.IsDeleted);
-    }
-
-    [Fact]
-    public void Delete_Should_SetProperties()
-    {
-        // Arrange
-        var paymentMethod = PaymentMethodData.GetPaymentMethod();
-
-        // Act
-        var result = paymentMethod.Delete(DateTime.UtcNow);
+            "Updated Name",
+            null,
+            updatedBillingCycle,
+            null,
+            PaymentMethodData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeTrue();
-        paymentMethod.IsDeleted.Should().BeTrue();
-        paymentMethod.DeletedOnUtc.Should().NotBeNull();
+        paymentMethod.Type.Should().Be(PaymentMethodType.Credit);
+        paymentMethod.BillingCycle.Should().Be(updatedBillingCycle);
+        paymentMethod.WalletId.Should().BeNull();
     }
 
     [Fact]
-    public void Delete_Should_Fail_WhenIsDeleted()
+    public void Update_Should_Fail_WhenImmediateHasNoWallet()
     {
         // Arrange
-        var paymentMethod = PaymentMethodData.GetPaymentMethod();
-        paymentMethod.Delete(DateTime.UtcNow);
+        var paymentMethod = PaymentMethodData.GetImmediatePaymentMethod();
 
         // Act
-        var result = paymentMethod.Delete(DateTime.UtcNow);
+        var result = paymentMethod.Update("Updated Name", null, null, null, PaymentMethodData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeFalse();
-        result.Error.Should().Be(PaymentMethodErrors.IsDeleted);
+        result.Error.Should().Be(PaymentMethodErrors.WalletRequired);
+        paymentMethod.Name.Should().Be(PaymentMethodData.Name);
+    }
+
+    [Fact]
+    public void Update_Should_Fail_WhenCreditHasWallet()
+    {
+        // Arrange
+        var paymentMethod = PaymentMethodData.GetPaymentMethod();
+
+        // Act
+        var result = paymentMethod.Update(
+            "Updated Name",
+            WalletData.GetWallet(),
+            PaymentMethodData.BillingCycle,
+            null,
+            PaymentMethodData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(PaymentMethodErrors.WalletNotAllowed);
+    }
+
+    [Fact]
+    public void Update_Should_Fail_WhenIsArchived()
+    {
+        // Arrange
+        var paymentMethod = PaymentMethodData.GetPaymentMethod();
+        paymentMethod.Archive(PaymentMethodData.UpdatedOnUtc);
+
+        // Act
+        var result = paymentMethod.Update(
+            "Updated Name",
+            null,
+            PaymentMethodData.BillingCycle,
+            null,
+            PaymentMethodData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(PaymentMethodErrors.IsArchived);
+    }
+
+    [Fact]
+    public void Archive_Should_ArchiveAndRemoveDefaultMark()
+    {
+        // Arrange
+        var paymentMethod = PaymentMethodData.GetPaymentMethod();
+        paymentMethod.SetAsDefault(PaymentMethodData.CreatedOnUtc);
+
+        // Act
+        var result = paymentMethod.Archive(PaymentMethodData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        paymentMethod.IsArchived.Should().BeTrue();
+        paymentMethod.IsDefault.Should().BeFalse();
+        paymentMethod.ArchivedOnUtc.Should().Be(PaymentMethodData.UpdatedOnUtc);
+    }
+
+    [Fact]
+    public void Archive_Should_Fail_WhenIsArchived()
+    {
+        // Arrange
+        var paymentMethod = PaymentMethodData.GetPaymentMethod();
+        paymentMethod.Archive(PaymentMethodData.UpdatedOnUtc);
+
+        // Act
+        var result = paymentMethod.Archive(PaymentMethodData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(PaymentMethodErrors.IsArchived);
+    }
+
+    [Fact]
+    public void Reactivate_Should_KeepWalletAndNotRestoreDefaultMark()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+        var paymentMethod = PaymentMethodData.GetImmediatePaymentMethod(wallet);
+        paymentMethod.SetAsDefault(PaymentMethodData.CreatedOnUtc);
+        paymentMethod.Archive(PaymentMethodData.CreatedOnUtc);
+
+        // Act
+        var result = paymentMethod.Reactivate(null, PaymentMethodData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        paymentMethod.IsArchived.Should().BeFalse();
+        paymentMethod.ArchivedOnUtc.Should().BeNull();
+        paymentMethod.IsDefault.Should().BeFalse();
+        paymentMethod.WalletId.Should().Be(wallet.Id);
+        paymentMethod.UpdatedOnUtc.Should().Be(PaymentMethodData.UpdatedOnUtc);
+    }
+
+    [Fact]
+    public void Reactivate_Should_Succeed_WhenTypeIsCredit()
+    {
+        // Arrange
+        var paymentMethod = PaymentMethodData.GetPaymentMethod();
+        paymentMethod.Archive(PaymentMethodData.CreatedOnUtc);
+
+        // Act
+        var result = paymentMethod.Reactivate(null, PaymentMethodData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        paymentMethod.IsArchived.Should().BeFalse();
+        paymentMethod.BillingCycle.Should().Be(PaymentMethodData.BillingCycle);
+    }
+
+    [Fact]
+    public void Reactivate_Should_Fail_WhenWalletIsDeleted()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+        var paymentMethod = PaymentMethodData.GetImmediatePaymentMethod(wallet);
+        paymentMethod.Archive(PaymentMethodData.CreatedOnUtc);
+        wallet.Delete(PaymentMethodData.CreatedOnUtc);
+
+        // Act
+        var result = paymentMethod.Reactivate(null, PaymentMethodData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(WalletErrors.IsDeleted);
+        paymentMethod.IsArchived.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Reactivate_Should_ReplaceWallet_WhenWalletIsGiven()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+        var paymentMethod = PaymentMethodData.GetImmediatePaymentMethod(wallet);
+        paymentMethod.Archive(PaymentMethodData.CreatedOnUtc);
+        wallet.Delete(PaymentMethodData.CreatedOnUtc);
+        var newWallet = WalletData.GetWallet();
+
+        // Act
+        var result = paymentMethod.Reactivate(newWallet, PaymentMethodData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        paymentMethod.IsArchived.Should().BeFalse();
+        paymentMethod.WalletId.Should().Be(newWallet.Id);
+    }
+
+    [Fact]
+    public void Reactivate_Should_Fail_WhenCreditGetsWallet()
+    {
+        // Arrange
+        var paymentMethod = PaymentMethodData.GetPaymentMethod();
+        paymentMethod.Archive(PaymentMethodData.CreatedOnUtc);
+
+        // Act
+        var result = paymentMethod.Reactivate(WalletData.GetWallet(), PaymentMethodData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(PaymentMethodErrors.WalletNotAllowed);
+    }
+
+    [Fact]
+    public void Reactivate_Should_Fail_WhenIsNotArchived()
+    {
+        // Arrange
+        var paymentMethod = PaymentMethodData.GetPaymentMethod();
+
+        // Act
+        var result = paymentMethod.Reactivate(null, PaymentMethodData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(PaymentMethodErrors.IsNotArchived);
     }
 
     [Fact]
@@ -140,27 +413,27 @@ public class PaymentMethodTests : BaseTest
         var paymentMethod = PaymentMethodData.GetPaymentMethod();
 
         // Act
-        var result = paymentMethod.SetAsDefault(DateTime.UtcNow);
+        var result = paymentMethod.SetAsDefault(PaymentMethodData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeTrue();
         paymentMethod.IsDefault.Should().BeTrue();
-        paymentMethod.UpdatedOnUtc.Should().NotBeNull();
+        paymentMethod.UpdatedOnUtc.Should().Be(PaymentMethodData.UpdatedOnUtc);
     }
 
     [Fact]
-    public void SetAsDefault_Should_Fail_WhenIsDeleted()
+    public void SetAsDefault_Should_Fail_WhenIsArchived()
     {
         // Arrange
         var paymentMethod = PaymentMethodData.GetPaymentMethod();
-        paymentMethod.Delete(DateTime.UtcNow);
+        paymentMethod.Archive(PaymentMethodData.CreatedOnUtc);
 
         // Act
-        var result = paymentMethod.SetAsDefault(DateTime.UtcNow);
+        var result = paymentMethod.SetAsDefault(PaymentMethodData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeFalse();
-        result.Error.Should().Be(PaymentMethodErrors.IsDeleted);
+        result.Error.Should().Be(PaymentMethodErrors.IsArchived);
     }
 
     [Fact]
@@ -168,30 +441,56 @@ public class PaymentMethodTests : BaseTest
     {
         // Arrange
         var paymentMethod = PaymentMethodData.GetPaymentMethod();
-        paymentMethod.SetAsDefault(DateTime.UtcNow);
+        paymentMethod.SetAsDefault(PaymentMethodData.CreatedOnUtc);
 
         // Act
-        var result = paymentMethod.SetAsNotDefault(DateTime.UtcNow);
+        var result = paymentMethod.SetAsNotDefault(PaymentMethodData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeTrue();
         paymentMethod.IsDefault.Should().BeFalse();
-        paymentMethod.UpdatedOnUtc.Should().NotBeNull();
+        paymentMethod.UpdatedOnUtc.Should().Be(PaymentMethodData.UpdatedOnUtc);
     }
 
     [Fact]
-    public void SetAsNotDefault_Should_Fail_WhenIsDeleted()
+    public void SetAsNotDefault_Should_Fail_WhenIsArchived()
     {
         // Arrange
         var paymentMethod = PaymentMethodData.GetPaymentMethod();
-        paymentMethod.Delete(DateTime.UtcNow);
-        paymentMethod.SetAsDefault(DateTime.UtcNow);
+        paymentMethod.Archive(PaymentMethodData.CreatedOnUtc);
 
         // Act
-        var result = paymentMethod.SetAsNotDefault(DateTime.UtcNow);
+        var result = paymentMethod.SetAsNotDefault(PaymentMethodData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeFalse();
-        result.Error.Should().Be(PaymentMethodErrors.IsDeleted);
+        result.Error.Should().Be(PaymentMethodErrors.IsArchived);
+    }
+
+    [Fact]
+    public void GetMaxPaymentDate_Should_UseBillingCycle_WhenTypeIsCredit()
+    {
+        // Arrange
+        var paymentMethod = PaymentMethodData.GetPaymentMethod();
+
+        // Act
+        DateOnly maxPaymentDate = paymentMethod.GetMaxPaymentDate(new DateOnly(2026, 3, 10));
+
+        // Assert
+        maxPaymentDate.Should().Be(new DateOnly(2026, 4, 5));
+    }
+
+    [Fact]
+    public void GetMaxPaymentDate_Should_ReturnTransactionDate_WhenTypeIsImmediate()
+    {
+        // Arrange
+        var paymentMethod = PaymentMethodData.GetImmediatePaymentMethod();
+        var transactionDate = new DateOnly(2026, 3, 10);
+
+        // Act
+        DateOnly maxPaymentDate = paymentMethod.GetMaxPaymentDate(transactionDate);
+
+        // Assert
+        maxPaymentDate.Should().Be(transactionDate);
     }
 }

@@ -26,6 +26,7 @@ public sealed class SetDefaultPaymentMethod : IBaseEndpoint
             .WithTags(EndpointTags.PaymentMethods)
             .Produces(StatusCodes.Status202Accepted)
             .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
+            .Produces<ProblemDetails>(StatusCodes.Status404NotFound)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     }
 }

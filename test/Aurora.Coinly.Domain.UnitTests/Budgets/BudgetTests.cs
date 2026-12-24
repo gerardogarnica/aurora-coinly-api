@@ -180,7 +180,7 @@ public class BudgetTests : BaseTest
         budget.AssignTransaction(transaction);
         var period = budget.Periods.FirstOrDefault(x => x.Period.Contains(transaction.PaymentDate!.Value))!;
 
-        transaction.UndoPayment(DateTime.UtcNow, DateOnly.FromDateTime(DateTime.UtcNow));
+        transaction.UndoPayment(DateTime.UtcNow);
         var operationsCount = period.Transactions.Count;
 
         // Act

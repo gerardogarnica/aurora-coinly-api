@@ -35,7 +35,9 @@ public sealed record TransactionCategoryModel(
 
 public sealed record TransactionPaymentMethodModel(
     Guid PaymentMethodId,
-    string Name);
+    string Name,
+    [property: JsonConverter(typeof(JsonStringEnumConverter))]
+    PaymentMethodType Type);
 
 public sealed record TransactionWalletModel(
     Guid WalletId,

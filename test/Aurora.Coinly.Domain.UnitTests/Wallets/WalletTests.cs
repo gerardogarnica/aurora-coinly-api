@@ -554,6 +554,39 @@ public class WalletTests : BaseTest
     }
 
     [Fact]
+    public void Delete_Should_Fail_WhenHasActivePaymentMethod()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+        WalletData.AttachPaymentMethod(wallet, PaymentMethodData.GetImmediatePaymentMethod(wallet));
+
+        // Act
+        var result = wallet.Delete(PaymentMethodData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(WalletErrors.HasActivePaymentMethods);
+        wallet.IsDeleted.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Delete_Should_Succeed_WhenPaymentMethodsAreArchived()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+        var paymentMethod = PaymentMethodData.GetImmediatePaymentMethod(wallet);
+        paymentMethod.Archive(PaymentMethodData.CreatedOnUtc);
+        WalletData.AttachPaymentMethod(wallet, paymentMethod);
+
+        // Act
+        var result = wallet.Delete(PaymentMethodData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        wallet.IsDeleted.Should().BeTrue();
+    }
+
+    [Fact]
     public void RemoveTransaction_Should_SetProperties()
     {
         // Arrange
@@ -563,7 +596,7 @@ public class WalletTests : BaseTest
         var paymentDate = DateOnly.FromDateTime(DateTime.UtcNow);
         transaction.Pay(wallet, paymentDate, DateTime.UtcNow);
         
-        transaction.UndoPayment(DateTime.UtcNow, DateOnly.FromDateTime(DateTime.UtcNow));
+        transaction.UndoPayment(DateTime.UtcNow);
 
         // Act
         var result = wallet.RemoveTransaction(transaction);
@@ -585,7 +618,7 @@ public class WalletTests : BaseTest
         wallet.Withdraw(transaction, DateTime.UtcNow);
         wallet.ClearDomainEvents();
 
-        transaction.UndoPayment(DateTime.UtcNow, DateOnly.FromDateTime(DateTime.UtcNow));
+        transaction.UndoPayment(DateTime.UtcNow);
 
         // Act
         var result = wallet.RemoveTransaction(transaction);
@@ -609,7 +642,7 @@ public class WalletTests : BaseTest
         transaction.Pay(wallet, paymentDate, DateTime.UtcNow);
         wallet.Withdraw(transaction, DateTime.UtcNow);
 
-        transaction.UndoPayment(DateTime.UtcNow, DateOnly.FromDateTime(DateTime.UtcNow));
+        transaction.UndoPayment(DateTime.UtcNow);
 
         wallet.Delete(DateTime.UtcNow);
 

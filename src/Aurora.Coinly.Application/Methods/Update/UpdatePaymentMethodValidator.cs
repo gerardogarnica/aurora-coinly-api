@@ -4,32 +4,25 @@ internal sealed class UpdatePaymentMethodValidator : AbstractValidator<UpdatePay
 {
     public UpdatePaymentMethodValidator()
     {
-        RuleFor(x => x.Name)
-            .NotEmpty()
-            .MinimumLength(3)
-            .MaximumLength(PaymentMethod.MaxNameLength);
+        RuleFor(x => x.Name).MustBeValidName(PaymentMethod.MaxNameLength);
 
-        RuleFor(x => x.MaxDaysToReverse)
-            .NotEmpty()
-            .InclusiveBetween(0, 15);
-
-        RuleFor(x => x.SuggestedPaymentDay)
-            .Null()
-            .When(x => x.AutoMarkAsPaid);
-
-        RuleFor(x => x.SuggestedPaymentDay)
-            .NotNull()
-            .InclusiveBetween(1, 31)
-            .When(x => !x.AutoMarkAsPaid);
+        RuleFor(x => x.WalletId)
+            .NotEqual(Guid.Empty)
+            .When(x => x.WalletId is not null);
 
         RuleFor(x => x.StatementCutoffDay)
-            .Null()
-            .When(x => x.AutoMarkAsPaid);
+            .InclusiveBetween(BillingCycle.MinDay, BillingCycle.MaxDay);
 
         RuleFor(x => x.StatementCutoffDay)
             .NotNull()
-            .InclusiveBetween(1, 31)
-            .When(x => !x.AutoMarkAsPaid);
+            .When(x => x.SuggestedPaymentDay is not null);
+
+        RuleFor(x => x.SuggestedPaymentDay)
+            .InclusiveBetween(BillingCycle.MinDay, BillingCycle.MaxDay);
+
+        RuleFor(x => x.SuggestedPaymentDay)
+            .NotNull()
+            .When(x => x.StatementCutoffDay is not null);
 
         RuleFor(x => x.Notes).MaximumLength(PaymentMethod.MaxNotesLength);
     }
