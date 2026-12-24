@@ -1,7 +1,7 @@
 # Registrar un gasto a crédito que queda pendiente — Historia
 
 **Fecha:** 2026-12-23
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-8
 **Feature:** `docs/features/2026-002-payment-method-redesign/feature.md`
 **Spec:** `docs/features/2026-002-payment-method-redesign/payment-method-redesign.design.md`

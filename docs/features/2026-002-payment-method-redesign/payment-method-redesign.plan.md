@@ -1,9 +1,9 @@
 # Métodos de pago de contado y de crédito — Plan de implementación
 
 **Fecha:** 2026-12-23
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-5, COI-6, COI-7, COI-8
-**Rama:** `feature/payment-method-redesign` · **PR:** —
+**Rama:** `feature/payment-method-redesign` · **PR:** #14
 **Spec:** `docs/features/2026-002-payment-method-redesign/payment-method-redesign.design.md`
 
 **Objetivo:** que el método de pago diga cuándo sale el dinero, y que un gasto nazca pagado o pendiente según ese método.
@@ -4562,10 +4562,10 @@ Esperado: 397 tests en verde.
 
 ## Verificación final
 
-- [ ] `dotnet test "Aurora Coinly.slnx"` sale con 0.
-- [ ] `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` no informa cambios.
-- [ ] Agente `code-reviewer` con la lista de ficheros de este plan, el spec y lo que queda fuera de alcance (anular gastos de contado, el error de "deshacer pago" en crédito e ingresos, cuotas, multimoneda y concurrencia en `Wallet`).
-- [ ] Migración, sobre una base **desechable** en la versión `RedesignCategories` con dos métodos, uno de ellos con `is_deleted = true`:
+- [x] `dotnet test "Aurora Coinly.slnx"` sale con 0.
+- [x] `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` no informa cambios.
+- [x] Agente `code-reviewer` con la lista de ficheros de este plan, el spec y lo que queda fuera de alcance (anular gastos de contado, el error de "deshacer pago" en crédito e ingresos, cuotas, multimoneda y concurrencia en `Wallet`).
+- [x] Migración, sobre una base **desechable** en la versión `RedesignCategories` con dos métodos, uno de ellos con `is_deleted = true`:
   - `dotnet ef database update` → los dos quedan con `type = 'Immediate'`, y el eliminado con `is_archived = true` y su `archived_on_utc`:
 
     ```sql

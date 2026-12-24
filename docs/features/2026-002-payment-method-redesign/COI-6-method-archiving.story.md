@@ -1,7 +1,7 @@
 # Archivar y reactivar métodos de pago sin perder el historial — Historia
 
 **Fecha:** 2026-12-23
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-6
 **Feature:** `docs/features/2026-002-payment-method-redesign/feature.md`
 **Spec:** `docs/features/2026-002-payment-method-redesign/payment-method-redesign.design.md`

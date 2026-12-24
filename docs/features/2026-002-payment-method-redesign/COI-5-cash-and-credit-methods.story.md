@@ -1,7 +1,7 @@
 # Definir mis métodos de pago de contado y de crédito — Historia
 
 **Fecha:** 2026-12-23
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-5
 **Feature:** `docs/features/2026-002-payment-method-redesign/feature.md`
 **Spec:** `docs/features/2026-002-payment-method-redesign/payment-method-redesign.design.md`

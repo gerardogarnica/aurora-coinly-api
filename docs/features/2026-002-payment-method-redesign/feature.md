@@ -1,7 +1,7 @@
 # Reingeniería de métodos de pago (Coinly 2.0) — Feature
 
 **Fecha:** 2026-12-23
-**Estado:** Aprobado
+**Estado:** Implementado
 **Milestone:** Reingeniería de Métodos de Pago
 **Historias:** `docs/features/2026-002-payment-method-redesign/COI-5-cash-and-credit-methods.story.md`, `docs/features/2026-002-payment-method-redesign/COI-6-method-archiving.story.md`, `docs/features/2026-002-payment-method-redesign/COI-7-cash-expense.story.md`, `docs/features/2026-002-payment-method-redesign/COI-8-credit-expense.story.md`
 

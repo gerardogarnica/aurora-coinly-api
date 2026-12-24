@@ -1,9 +1,9 @@
 # Métodos de pago de contado y de crédito — Diseño
 
 **Fecha:** 2026-12-23
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-5, COI-6, COI-7, COI-8
-**Rama:** `feature/payment-method-redesign` · **PR:** —
+**Rama:** `feature/payment-method-redesign` · **PR:** #14
 **Plan:** `docs/features/2026-002-payment-method-redesign/payment-method-redesign.plan.md`
 
 ## 1. Contexto y problema
