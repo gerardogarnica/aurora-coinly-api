@@ -363,6 +363,63 @@ public class TransactionTests : BaseTest
     }
 
     [Fact]
+    public void Pay_Should_Fail_WhenExpenseIsPaidFromSavingsWallet()
+    {
+        // Arrange
+        var transaction = GetExpense(PaymentMethodData.GetPaymentMethod());
+        var wallet = WalletData.GetSavingsWallet();
+
+        // Act
+        var result = transaction.Pay(wallet, TransactionDate, PaymentMethodData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(WalletErrors.SavingsCannotPay);
+        transaction.Status.Should().Be(TransactionStatus.Pending);
+        transaction.WalletId.Should().BeNull();
+        wallet.Balance.Should().Be(WalletData.InitialBalance);
+        wallet.Operations.Should().ContainSingle();
+    }
+
+    [Theory]
+    [InlineData(TransactionType.Income)]
+    [InlineData(TransactionType.Expense)]
+    public void Pay_Should_Fail_WhenWalletIsArchived(TransactionType type)
+    {
+        // Arrange
+        var transaction = TransactionData.CreateTransaction(
+            CategoryData.GetCategory(type).Subcategories.First(),
+            null,
+            TransactionDate).Value;
+        var wallet = WalletData.GetArchivedWallet();
+
+        // Act
+        var result = transaction.Pay(wallet, TransactionDate, PaymentMethodData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(WalletErrors.IsArchived);
+        transaction.Status.Should().Be(TransactionStatus.Pending);
+        wallet.Operations.Should().ContainSingle();
+    }
+
+    [Fact]
+    public void Pay_Should_ChangeNothing_WhenPaymentDateIsBeforeTransactionDate()
+    {
+        // Arrange
+        var transaction = GetExpense(PaymentMethodData.GetPaymentMethod());
+        var wallet = WalletData.GetWallet();
+
+        // Act
+        var result = transaction.Pay(wallet, TransactionDate.AddDays(-1), PaymentMethodData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        transaction.Status.Should().Be(TransactionStatus.Pending);
+        wallet.Balance.Should().Be(WalletData.InitialBalance);
+    }
+
+    [Fact]
     public void UndoPayment_Should_Fail_WhenPaymentMethodIsImmediate()
     {
         // Arrange

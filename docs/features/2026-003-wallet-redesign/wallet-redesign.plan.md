@@ -2144,7 +2144,7 @@ git commit -m "Give wallets a single balance, a type and archiving"
 
 `Transaction.Pay` pregunta al wallet si admite el movimiento antes de cambiar nada, y `PaymentMethod` rechaza un wallet archivado o de ahorro (COI-9.4, COI-12.3).
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Domain.UnitTests/Methods/PaymentMethodTests.cs` (cambios):
 
@@ -2298,9 +2298,9 @@ git commit -m "Give wallets a single balance, a type and archiving"
      {
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → compila, con 4 fallos de 275: `Pay_Should_Fail_WhenExpenseIsPaidFromSavingsWallet`, `Create_Should_Fail_WhenImmediateHasSavingsWallet`, `Update_Should_Fail_WhenNewWalletIsSavings` y `Reactivate_Should_Fail_WhenNewWalletIsSavings`. Los demás tests nuevos ya pasan: fijan las reglas del wallet archivado, que ya se cumplían
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → compila, con 4 fallos de 275: `Pay_Should_Fail_WhenExpenseIsPaidFromSavingsWallet`, `Create_Should_Fail_WhenImmediateHasSavingsWallet`, `Update_Should_Fail_WhenNewWalletIsSavings` y `Reactivate_Should_Fail_WhenNewWalletIsSavings`. Los demás tests nuevos ya pasan: fijan las reglas del wallet archivado, que ya se cumplían
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Domain/Methods/PaymentMethod.cs` (cambios):
 
@@ -2368,9 +2368,9 @@ git commit -m "Give wallets a single balance, a type and archiving"
          return Type switch
 ```
 
-- [ ] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → 275 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → 275 tests, 0 fallos
 
-- [ ] Commit: `Let only daily wallets pay expenses` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Let only daily wallets pay expenses` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Domain/Methods/PaymentMethod.cs

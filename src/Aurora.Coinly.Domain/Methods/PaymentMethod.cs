@@ -200,7 +200,12 @@ public sealed class PaymentMethod : BaseEntity
             return PaymentMethodErrors.WalletRequired;
         }
 
-        return wallet.IsArchived ? WalletErrors.IsArchived : null;
+        if (wallet.IsArchived)
+        {
+            return WalletErrors.IsArchived;
+        }
+
+        return wallet.Type is WalletType.Savings ? WalletErrors.SavingsCannotPay : null;
     }
 
     private static BaseError? ValidateBillingCycle(PaymentMethodType type, BillingCycle? billingCycle)

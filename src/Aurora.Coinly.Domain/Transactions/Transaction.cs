@@ -87,19 +87,13 @@ public sealed class Transaction : BaseEntity
             return Result.Fail<Transaction>(TransactionErrors.NotPending);
         }
 
-        if (wallet.IsArchived)
-        {
-            return Result.Fail<Transaction>(WalletErrors.IsArchived);
-        }
+        BaseError? walletError = Type is TransactionType.Income
+            ? wallet.ValidateDeposit(Amount)
+            : wallet.ValidateWithdrawal(Amount);
 
-        if (wallet.Balance.Currency != Amount.Currency)
+        if (walletError is not null)
         {
-            return Result.Fail<Transaction>(WalletErrors.CurrenciesNotMatch);
-        }
-
-        if (!WalletIsAvailableForPayment(wallet))
-        {
-            return Result.Fail<Transaction>(WalletErrors.InsufficientFunds);
+            return Result.Fail<Transaction>(walletError);
         }
 
         if (paymentDate < TransactionDate)
@@ -173,16 +167,6 @@ public sealed class Transaction : BaseEntity
         AddDomainEvent(new TransactionUnpaidEvent(Id, paymentDate));
 
         return this;
-    }
-
-    private bool WalletIsAvailableForPayment(Wallet wallet)
-    {
-        return Type switch
-        {
-            TransactionType.Expense => wallet.HasSufficientFunds(Amount),
-            TransactionType.Income => true,
-            _ => false
-        };
     }
 
     private bool WalletIsAvailableForUndoPayment()
