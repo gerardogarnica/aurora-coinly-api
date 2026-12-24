@@ -12,31 +12,26 @@ internal sealed class WalletConfiguration : IEntityTypeConfiguration<Wallet>
 
         builder.Property(x => x.Name).HasMaxLength(Wallet.MaxNameLength);
 
-        builder.OwnsOne(x => x.AvailableAmount, y =>
+        builder.OwnsOne(x => x.Balance, y =>
         {
             y.Property(x => x.Amount)
-                .HasColumnName("available_amount")
+                .HasColumnName("balance")
                 .HasMoneyColumnType();
 
             y.Property(x => x.Currency)
                 .HasConversion(x => x.Code, code => Currency.FromCode(code))
                 .HasMaxLength(3);
         });
-
-        builder.OwnsOne(x => x.SavingsAmount, y =>
-        {
-            y.Property(x => x.Amount)
-                .HasColumnName("savings_amount")
-                .HasMoneyColumnType();
-
-            y.Property(x => x.Currency)
-                .HasConversion(x => x.Code, code => Currency.FromCode(code))
-                .HasMaxLength(3);
-        });
-
-        builder.Ignore(x => x.TotalAmount);
 
         builder.Property(x => x.Type).HasConversion<string>().HasMaxLength(40);
+
+        // Optional: only savings wallets have it
+        builder.Property(x => x.Purpose).HasConversion<string>().HasMaxLength(40);
+
+        builder.OwnsOne(x => x.Icon, y =>
+        {
+            y.Property(x => x.Value).HasColumnName("icon").HasMaxLength(Icon.MaxLength);
+        });
 
         builder.OwnsOne(x => x.Color, y =>
         {
@@ -44,5 +39,7 @@ internal sealed class WalletConfiguration : IEntityTypeConfiguration<Wallet>
         });
 
         builder.Property(x => x.Notes).HasMaxLength(Wallet.MaxNotesLength);
+
+        builder.HasIndex(x => x.UserId);
     }
 }

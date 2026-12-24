@@ -5361,7 +5361,7 @@ git commit -m "Show the wallet icon and type wherever a wallet appears"
 
 La relación `CounterpartWallet` es opcional y usa `Restrict`. No hay proyecto de tests de Infrastructure: se comprueba que compila, y la migración de la tarea 14 comprueba el mapeo.
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Infrastructure/Configurations/WalletConfiguration.cs` (cambios):
 
@@ -5470,9 +5470,9 @@ internal sealed class WalletHistoryConfiguration : IEntityTypeConfiguration<Wall
 }
 ```
 
-- [ ] Verlo compilar: `dotnet build src/Aurora.Coinly.Infrastructure` → 0 errores y 0 warnings
+- [x] Verlo compilar: `dotnet build src/Aurora.Coinly.Infrastructure` → 0 errores y 0 warnings
 
-- [ ] Commit: `Map the wallet balance, purpose and icon` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Map the wallet balance, purpose and icon` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Infrastructure/Configurations/WalletConfiguration.cs
