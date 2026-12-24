@@ -87,12 +87,12 @@ public sealed class Transaction : BaseEntity
             return Result.Fail<Transaction>(TransactionErrors.NotPending);
         }
 
-        if (wallet.IsDeleted)
+        if (wallet.IsArchived)
         {
-            return Result.Fail<Transaction>(WalletErrors.IsDeleted);
+            return Result.Fail<Transaction>(WalletErrors.IsArchived);
         }
 
-        if (wallet.AvailableAmount.Currency != Amount.Currency)
+        if (wallet.Balance.Currency != Amount.Currency)
         {
             return Result.Fail<Transaction>(WalletErrors.CurrenciesNotMatch);
         }
@@ -179,7 +179,7 @@ public sealed class Transaction : BaseEntity
     {
         return Type switch
         {
-            TransactionType.Expense => wallet.IsAvailableForWithdrawal(Amount),
+            TransactionType.Expense => wallet.HasSufficientFunds(Amount),
             TransactionType.Income => true,
             _ => false
         };
@@ -189,7 +189,7 @@ public sealed class Transaction : BaseEntity
     {
         return Type switch
         {
-            TransactionType.Income => Wallet?.IsAvailableForWithdrawal(Amount) ?? false,
+            TransactionType.Income => Wallet?.HasSufficientFunds(Amount) ?? false,
             TransactionType.Expense => true,
             _ => false
         };

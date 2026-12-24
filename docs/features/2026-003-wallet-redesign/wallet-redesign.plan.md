@@ -862,7 +862,7 @@ git commit -m "Remove savings assignment and savings figures"
 
 Reescribe el agregado con la forma de dos constructores. Todo cambio de saldo pasa por `ApplyOperation`, que añade la operación al historial: así la suma del historial es siempre el saldo. `PaymentMethod` y `Transaction` solo se adaptan a los nombres nuevos; sus reglas cambian en la tarea 5. **La solución deja de compilar aquí** y vuelve a hacerlo en la tarea 13.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Domain.UnitTests/Methods/PaymentMethodTests.cs` (cambios):
 
@@ -1538,9 +1538,9 @@ public class WalletTests : BaseTest
 }
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → errores de compilación `CS0246` y `CS0103` (`SavingsPurpose`) y `CS0117` (`WalletType.Daily`, `WalletType.Savings`)
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → errores de compilación `CS0246` y `CS0103` (`SavingsPurpose`) y `CS0117` (`WalletType.Daily`, `WalletType.Savings`)
 
-- [ ] Implementar
+- [x] Implementar
 
 Se borran:
 
@@ -2110,9 +2110,9 @@ public enum WalletType
 }
 ```
 
-- [ ] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → 267 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → 267 tests, 0 fallos
 
-- [ ] Commit: `Give wallets a single balance, a type and archiving` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Give wallets a single balance, a type and archiving` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 # Los borrados ya están preparados con git rm

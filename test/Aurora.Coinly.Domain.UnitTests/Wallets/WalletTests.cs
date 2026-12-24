@@ -1,315 +1,301 @@
 ﻿using Aurora.Coinly.Domain.UnitTests.Categories;
 using Aurora.Coinly.Domain.UnitTests.Methods;
 using Aurora.Coinly.Domain.UnitTests.Transactions;
-using Aurora.Coinly.Domain.UnitTests.Users;
 using Aurora.Coinly.Domain.Wallets;
 
 namespace Aurora.Coinly.Domain.UnitTests.Wallets;
 
 public class WalletTests : BaseTest
 {
-    [Fact]
-    public void Create_Should_SetProperties()
+    private static readonly DateOnly OperationDate = new(2026, 3, 10);
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Create_Should_SetProperties_WhenTypeIsDaily(bool allowNegative)
     {
         // Arrange
 
         // Act
-        var wallet = Wallet.Create(
-            UserData.GetUser().Id,
-            WalletData.Name,
-            WalletData.AvailableAmount,
-            WalletData.Type,
-            WalletData.AllowNegative,
-            WalletData.Color,
-            WalletData.Notes,
-            DateOnly.FromDateTime(DateTime.Now),
-            DateTime.Now);
-
-        // Assert
-        wallet.Name.Should().Be(WalletData.Name);
-        wallet.AvailableAmount.Should().Be(WalletData.AvailableAmount);
-        wallet.SavingsAmount.Should().Be(Money.Zero(WalletData.AvailableAmount.Currency));
-        wallet.Type.Should().Be(WalletData.Type);
-        wallet.Notes.Should().Be(WalletData.Notes);
-        wallet.IsDeleted.Should().BeFalse();
-    }
-
-    [Fact]
-    public void Create_Should_SetCreatedOperation()
-    {
-        // Arrange
-
-        // Act
-        var wallet = Wallet.Create(
-            UserData.GetUser().Id,
-            WalletData.Name,
-            WalletData.AvailableAmount,
-            WalletData.Type,
-            WalletData.AllowNegative,
-            WalletData.Color,
-            WalletData.Notes,
-            DateOnly.FromDateTime(DateTime.Now),
-            DateTime.Now);
-
-        // Assert
-        wallet.Operations.Should().HaveCount(1);
-        wallet.Operations.First().Type.Should().Be(WalletHistoryType.Created);
-        wallet.Operations.First().Amount.Should().Be(WalletData.AvailableAmount);
-    }
-
-    [Fact]
-    public void Update_Should_SetProperties()
-    {
-        // Arrange
-        var wallet = WalletData.GetWallet();
-        var updatedName = "Updated Name";
-        var updatedAllowNegative = true;
-        var updatedColor = Color.Create("#FF5733").Value;
-        var updatedNotes = "Updated Notes";
-
-        // Act
-        var result = wallet.Update(
-            updatedName,
-            updatedAllowNegative,
-            updatedColor,
-            updatedNotes,
-            DateTime.UtcNow);
+        var result = WalletData.CreateWallet(WalletType.Daily, null, WalletData.InitialBalance, allowNegative);
 
         // Assert
         result.IsSuccessful.Should().BeTrue();
-        wallet.Name.Should().Be(updatedName);
-        wallet.Notes.Should().Be(updatedNotes);
-        wallet.UpdatedOnUtc.Should().NotBeNull();
+        result.Value.Id.Should().NotBeEmpty();
+        result.Value.Name.Should().Be(WalletData.Name);
+        result.Value.Balance.Should().Be(WalletData.InitialBalance);
+        result.Value.Type.Should().Be(WalletType.Daily);
+        result.Value.Purpose.Should().BeNull();
+        result.Value.AllowNegative.Should().Be(allowNegative);
+        result.Value.Icon.Should().Be(WalletData.Icon);
+        result.Value.Color.Should().Be(WalletData.Color);
+        result.Value.Notes.Should().Be(WalletData.Notes);
+        result.Value.OpenedOn.Should().Be(WalletData.OpenedOn);
+        result.Value.LastOperationOn.Should().Be(WalletData.OpenedOn);
+        result.Value.CreatedOnUtc.Should().Be(WalletData.CreatedOnUtc);
+        result.Value.UpdatedOnUtc.Should().BeNull();
+        result.Value.IsArchived.Should().BeFalse();
+        result.Value.ArchivedOnUtc.Should().BeNull();
     }
 
     [Fact]
-    public void Update_Should_Fail_WhenIsDeleted()
+    public void Create_Should_SetPurpose_WhenTypeIsSavings()
     {
         // Arrange
-        var wallet = WalletData.GetWallet();
-        var updatedName = "Updated Name";
-        var updatedAllowNegative = true;
-        var updatedColor = Color.Create("#FF5733").Value;
-        var updatedNotes = "Updated Notes";
-        wallet.Delete(DateTime.UtcNow);
 
         // Act
-        var result = wallet.Update(
-            updatedName,
-            updatedAllowNegative,
-            updatedColor,
-            updatedNotes,
-            DateTime.UtcNow);
+        var result = WalletData.CreateWallet(WalletType.Savings, SavingsPurpose.SpecificGoal, WalletData.InitialBalance, false);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        result.Value.Type.Should().Be(WalletType.Savings);
+        result.Value.Purpose.Should().Be(SavingsPurpose.SpecificGoal);
+        result.Value.AllowNegative.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Create_Should_AddInitialBalanceOperation()
+    {
+        // Arrange
+
+        // Act
+        var wallet = WalletData.GetWallet();
+
+        // Assert
+        var operation = wallet.Operations.Should().ContainSingle().Subject;
+        operation.WalletId.Should().Be(wallet.Id);
+        operation.Type.Should().Be(WalletHistoryType.InitialBalance);
+        operation.Amount.Should().Be(WalletData.InitialBalance);
+        operation.Description.Should().Be("Initial balance");
+        operation.Date.Should().Be(WalletData.OpenedOn);
+        operation.TransactionId.Should().BeNull();
+        operation.CounterpartWalletId.Should().BeNull();
+    }
+
+    [Fact]
+    public void Create_Should_TrimName()
+    {
+        // Arrange
+
+        // Act
+        var result = WalletData.CreateWallet(WalletType.Daily, null, WalletData.InitialBalance, false, "  Banco  ");
+
+        // Assert
+        result.Value.Name.Should().Be("Banco");
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Create_Should_Fail_WhenNameIsEmpty(string name)
+    {
+        // Arrange
+
+        // Act
+        var result = WalletData.CreateWallet(WalletType.Daily, null, WalletData.InitialBalance, false, name);
 
         // Assert
         result.IsSuccessful.Should().BeFalse();
-        result.Error.Should().Be(WalletErrors.IsDeleted);
+        result.Error.Should().Be(WalletErrors.NameRequired);
     }
 
     [Fact]
-    public void DepositTransaction_Should_SetProperties()
+    public void Create_Should_Fail_WhenNameIsTooLong()
     {
         // Arrange
-        var wallet = WalletData.GetWallet();
-        var transaction = TransactionData.GetTransaction(CategoryData.GetCategory(TransactionType.Income), PaymentMethodData.GetPaymentMethod());
-        var expectedAvailableAmount = wallet.AvailableAmount + transaction.Amount;
-        var paymentDate = DateOnly.FromDateTime(DateTime.UtcNow);
+        string name = new('a', Wallet.MaxNameLength + 1);
 
         // Act
-        var result = transaction.Pay(wallet, paymentDate, DateTime.UtcNow);
-
-        transaction = result.Value;
-
-        // Assert
-        result.IsSuccessful.Should().BeTrue();
-        transaction.Status.Should().Be(TransactionStatus.Paid);
-        wallet.AvailableAmount.Should().Be(expectedAvailableAmount);
-        wallet.UpdatedOnUtc.Should().NotBeNull();
-    }
-
-    [Fact]
-    public void DepositTransaction_Should_RaiseWalletBalanceUpdatedEvent()
-    {
-        // Arrange
-        var wallet = WalletData.GetWallet();
-        var transaction = TransactionData.GetTransaction(CategoryData.GetCategory(), PaymentMethodData.GetPaymentMethod());
-        transaction.Pay(wallet, DateOnly.FromDateTime(DateTime.UtcNow), DateTime.UtcNow);
-        wallet.ClearDomainEvents();
-
-        // Act
-        var result = wallet.Deposit(transaction, DateTime.UtcNow);
-
-        // Assert
-        result.IsSuccessful.Should().BeTrue();
-        var domainEvent = AssertDomainEventWasPublished<WalletBalanceUpdatedEvent>(wallet);
-        domainEvent.Should().NotBeNull();
-        domainEvent.WalletId.Should().Be(wallet.Id);
-    }
-
-    [Fact]
-    public void DepositTransaction_Should_AddDepositOperation()
-    {
-        // Arrange
-        var wallet = WalletData.GetWallet();
-        var transaction = TransactionData.GetTransaction(CategoryData.GetCategory(), PaymentMethodData.GetPaymentMethod());
-        transaction.Pay(wallet, DateOnly.FromDateTime(DateTime.UtcNow), DateTime.UtcNow);
-
-        // Act
-        var result = wallet.Deposit(transaction, DateTime.UtcNow);
-
-        // Assert
-        result.IsSuccessful.Should().BeTrue();
-        wallet.Operations.LastOrDefault()!.Type.Should().Be(WalletHistoryType.Deposit);
-        wallet.Operations.LastOrDefault()!.Amount.Should().Be(transaction.Amount);
-    }
-
-    [Fact]
-    public void DepositTransaction_Should_Fail_WhenTransactionIsNotPaid()
-    {
-        // Arrange
-        var wallet = WalletData.GetWallet();
-        var transaction = TransactionData.GetTransaction(CategoryData.GetCategory(), PaymentMethodData.GetPaymentMethod());
-
-        // Act
-        var result = wallet.Deposit(transaction, DateTime.UtcNow);
+        var result = WalletData.CreateWallet(WalletType.Daily, null, WalletData.InitialBalance, false, name);
 
         // Assert
         result.IsSuccessful.Should().BeFalse();
-        result.Error.Should().Be(TransactionErrors.NotPaid);
+        result.Error.Should().Be(WalletErrors.NameTooLong);
     }
 
     [Fact]
-    public void DepositOperation_Should_SetProperties()
+    public void Create_Should_Fail_WhenDailyHasPurpose()
+    {
+        // Arrange
+
+        // Act
+        var result = WalletData.CreateWallet(WalletType.Daily, WalletData.Purpose, WalletData.InitialBalance, false);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(WalletErrors.PurposeNotAllowed);
+    }
+
+    [Fact]
+    public void Create_Should_Fail_WhenSavingsHasNoPurpose()
+    {
+        // Arrange
+
+        // Act
+        var result = WalletData.CreateWallet(WalletType.Savings, null, WalletData.InitialBalance, false);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(WalletErrors.PurposeRequired);
+    }
+
+    [Fact]
+    public void Create_Should_Fail_WhenSavingsAllowsNegative()
+    {
+        // Arrange
+
+        // Act
+        var result = WalletData.CreateWallet(WalletType.Savings, WalletData.Purpose, WalletData.InitialBalance, true);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(WalletErrors.NegativeBalanceNotAllowed);
+    }
+
+    [Fact]
+    public void Create_Should_Fail_WhenInitialBalanceIsNegative()
+    {
+        // Arrange
+
+        // Act
+        var result = WalletData.CreateWallet(WalletType.Daily, null, new Money(-1.0m, Currency.Usd), true);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(WalletErrors.NegativeBalanceNotAllowed);
+    }
+
+    [Fact]
+    public void Update_Should_SetProperties_WhenTypeIsDaily()
     {
         // Arrange
         var wallet = WalletData.GetWallet();
-        var operationAmount = new Money(15.0m, Currency.Usd);
-        var operationDescription = "Deposit operation";
-        var expectedAvailableAmount = wallet.AvailableAmount + operationAmount;
+        var icon = Icon.Create("landmark").Value;
+        var color = Color.Create("#FF5733").Value;
 
         // Act
-        var result = wallet.Deposit(
-            operationAmount,
-            operationDescription,
-            DateOnly.FromDateTime(DateTime.UtcNow),
-            DateTime.UtcNow);
+        var result = wallet.Update("  Updated name  ", null, true, icon, color, "Updated notes", WalletData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeTrue();
-        wallet.AvailableAmount.Should().Be(expectedAvailableAmount);
-        wallet.UpdatedOnUtc.Should().NotBeNull();
+        wallet.Name.Should().Be("Updated name");
+        wallet.AllowNegative.Should().BeTrue();
+        wallet.Icon.Should().Be(icon);
+        wallet.Color.Should().Be(color);
+        wallet.Notes.Should().Be("Updated notes");
+        wallet.UpdatedOnUtc.Should().Be(WalletData.UpdatedOnUtc);
+        wallet.Type.Should().Be(WalletType.Daily);
+        wallet.Balance.Should().Be(WalletData.InitialBalance);
+        wallet.Operations.Should().ContainSingle();
     }
 
     [Fact]
-    public void DepositOperation_Should_RaiseWalletBalanceUpdatedEvent()
+    public void Update_Should_ChangePurpose_WhenTypeIsSavings()
     {
         // Arrange
-        var wallet = WalletData.GetWallet();
-        var operationAmount = new Money(15.0m, Currency.Usd);
-        var operationDescription = "Deposit operation";
-        wallet.ClearDomainEvents();
+        var wallet = WalletData.GetSavingsWallet();
 
         // Act
-        var result = wallet.Deposit(
-            operationAmount,
-            operationDescription,
-            DateOnly.FromDateTime(DateTime.UtcNow),
-            DateTime.UtcNow);
+        var result = Update(wallet, SavingsPurpose.LongTerm, false);
 
         // Assert
         result.IsSuccessful.Should().BeTrue();
-        var domainEvent = AssertDomainEventWasPublished<WalletBalanceUpdatedEvent>(wallet);
-        domainEvent.Should().NotBeNull();
-        domainEvent.WalletId.Should().Be(wallet.Id);
+        wallet.Purpose.Should().Be(SavingsPurpose.LongTerm);
     }
 
     [Fact]
-    public void DepositOperation_Should_AddDepositOperation()
+    public void Update_Should_Fail_WhenDailyHasPurpose()
     {
         // Arrange
         var wallet = WalletData.GetWallet();
-        var operationAmount = new Money(15.0m, Currency.Usd);
-        var operationDescription = "Deposit operation";
 
         // Act
-        var result = wallet.Deposit(
-            operationAmount,
-            operationDescription,
-            DateOnly.FromDateTime(DateTime.UtcNow),
-            DateTime.UtcNow);
+        var result = Update(wallet, WalletData.Purpose, false);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(WalletErrors.PurposeNotAllowed);
+        wallet.Purpose.Should().BeNull();
+    }
+
+    [Fact]
+    public void Update_Should_Fail_WhenSavingsHasNoPurpose()
+    {
+        // Arrange
+        var wallet = WalletData.GetSavingsWallet();
+
+        // Act
+        var result = Update(wallet, null, false);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(WalletErrors.PurposeRequired);
+        wallet.Purpose.Should().Be(WalletData.Purpose);
+    }
+
+    [Fact]
+    public void Update_Should_Fail_WhenSavingsAllowsNegative()
+    {
+        // Arrange
+        var wallet = WalletData.GetSavingsWallet();
+
+        // Act
+        var result = Update(wallet, WalletData.Purpose, true);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(WalletErrors.NegativeBalanceNotAllowed);
+        wallet.AllowNegative.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Update_Should_Fail_WhenWalletIsArchived()
+    {
+        // Arrange
+        var wallet = WalletData.GetArchivedWallet();
+
+        // Act
+        var result = Update(wallet, null, false);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(WalletErrors.IsArchived);
+    }
+
+    [Theory]
+    [InlineData(WalletType.Daily)]
+    [InlineData(WalletType.Savings)]
+    public void Deposit_Should_IncreaseBalance_WhenIncomeIsPaid(WalletType type)
+    {
+        // Arrange
+        var wallet = type is WalletType.Daily ? WalletData.GetWallet() : WalletData.GetSavingsWallet();
+        var income = GetTransaction(TransactionType.Income);
+
+        // Act
+        var result = income.Pay(wallet, OperationDate, WalletData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeTrue();
-        wallet.Operations.LastOrDefault()!.Type.Should().Be(WalletHistoryType.Deposit);
-        wallet.Operations.LastOrDefault()!.Amount.Should().Be(operationAmount);
+        wallet.Balance.Should().Be(new Money(110.0m, Currency.Usd));
+        wallet.UpdatedOnUtc.Should().Be(WalletData.UpdatedOnUtc);
+
+        var operation = wallet.Operations.Last();
+        operation.Type.Should().Be(WalletHistoryType.Income);
+        operation.Amount.Should().Be(new Money(10.0m, Currency.Usd));
+        operation.Description.Should().Be(TransactionData.Description);
+        operation.Date.Should().Be(OperationDate);
+        operation.TransactionId.Should().Be(income.Id);
+        AssertHistoryAddsUpToBalance(wallet);
     }
 
     [Fact]
-    public void WithdrawTransaction_Should_SetProperties()
+    public void Deposit_Should_Fail_WhenTransactionIsNotPaid()
     {
         // Arrange
         var wallet = WalletData.GetWallet();
-        var transaction = TransactionData.GetTransaction(CategoryData.GetCategory(TransactionType.Expense), PaymentMethodData.GetPaymentMethod());
-        var expectedAvailableAmount = wallet.AvailableAmount - transaction.Amount;
-        var paymentDate = DateOnly.FromDateTime(DateTime.UtcNow);
 
         // Act
-        var result = transaction.Pay(wallet, paymentDate, DateTime.UtcNow);
-
-        transaction = result.Value;
-
-        // Assert
-        result.IsSuccessful.Should().BeTrue();
-        transaction.Status.Should().Be(TransactionStatus.Paid);
-        wallet.AvailableAmount.Should().Be(expectedAvailableAmount);
-        wallet.UpdatedOnUtc.Should().NotBeNull();
-    }
-
-    [Fact]
-    public void WithdrawTransaction_Should_RaiseWalletBalanceUpdatedEvent()
-    {
-        // Arrange
-        var wallet = WalletData.GetWallet();
-        var transaction = TransactionData.GetTransaction(CategoryData.GetCategory(), PaymentMethodData.GetPaymentMethod());
-        transaction.Pay(wallet, DateOnly.FromDateTime(DateTime.UtcNow), DateTime.UtcNow);
-        wallet.ClearDomainEvents();
-
-        // Act
-        var result = wallet.Withdraw(transaction, DateTime.UtcNow);
-
-        // Assert
-        result.IsSuccessful.Should().BeTrue();
-        var domainEvent = AssertDomainEventWasPublished<WalletBalanceUpdatedEvent>(wallet);
-        domainEvent.Should().NotBeNull();
-        domainEvent.WalletId.Should().Be(wallet.Id);
-    }
-
-    [Fact]
-    public void WithdrawTransaction_Should_AddWithdrawalOperation()
-    {
-        // Arrange
-        var wallet = WalletData.GetWallet();
-        var transaction = TransactionData.GetTransaction(CategoryData.GetCategory(), PaymentMethodData.GetPaymentMethod());
-        transaction.Pay(wallet, DateOnly.FromDateTime(DateTime.UtcNow), DateTime.UtcNow);
-
-        // Act
-        var result = wallet.Withdraw(transaction, DateTime.UtcNow);
-
-        // Assert
-        result.IsSuccessful.Should().BeTrue();
-        wallet.Operations.LastOrDefault()!.Type.Should().Be(WalletHistoryType.Withdrawal);
-        wallet.Operations.LastOrDefault()!.Amount.Should().Be(transaction.Amount);
-    }
-
-    [Fact]
-    public void WithdrawTransaction_Should_Fail_WhenTransactionIsNotPaid()
-    {
-        // Arrange
-        var wallet = WalletData.GetWallet();
-        var transaction = TransactionData.GetTransaction(CategoryData.GetCategory(), PaymentMethodData.GetPaymentMethod());
-
-        // Act
-        var result = wallet.Withdraw(transaction, DateTime.UtcNow);
+        var result = wallet.Deposit(GetTransaction(TransactionType.Income), WalletData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeFalse();
@@ -317,237 +303,208 @@ public class WalletTests : BaseTest
     }
 
     [Fact]
-    public void WithdrawOperation_Should_SetProperties()
+    public void Withdraw_Should_DecreaseBalance_WhenExpenseIsPaid()
     {
         // Arrange
         var wallet = WalletData.GetWallet();
-        var operationAmount = new Money(15.0m, Currency.Usd);
-        var operationDescription = "Withdraw operation";
-        var expectedAvailableAmount = wallet.AvailableAmount - operationAmount;
+        var expense = GetTransaction(TransactionType.Expense);
 
         // Act
-        var result = wallet.Withdraw(
-            operationAmount,
-            operationDescription,
-            DateOnly.FromDateTime(DateTime.UtcNow),
-            DateTime.UtcNow);
+        var result = expense.Pay(wallet, OperationDate, WalletData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeTrue();
-        wallet.AvailableAmount.Should().Be(expectedAvailableAmount);
-        wallet.UpdatedOnUtc.Should().NotBeNull();
+        wallet.Balance.Should().Be(new Money(90.0m, Currency.Usd));
+
+        var operation = wallet.Operations.Last();
+        operation.Type.Should().Be(WalletHistoryType.Expense);
+        operation.Amount.Should().Be(new Money(-10.0m, Currency.Usd));
+        operation.TransactionId.Should().Be(expense.Id);
+        AssertHistoryAddsUpToBalance(wallet);
     }
 
     [Fact]
-    public void WithdrawOperation_Should_RaiseWalletBalanceUpdatedEvent()
-    {
-        // Arrange
-        var wallet = WalletData.GetWallet();
-        var operationAmount = new Money(15.0m, Currency.Usd);
-        var operationDescription = "Withdraw operation";
-        wallet.ClearDomainEvents();
-
-        // Act
-        var result = wallet.Withdraw(
-            operationAmount,
-            operationDescription,
-            DateOnly.FromDateTime(DateTime.UtcNow),
-            DateTime.UtcNow);
-
-        // Assert
-        result.IsSuccessful.Should().BeTrue();
-        var domainEvent = AssertDomainEventWasPublished<WalletBalanceUpdatedEvent>(wallet);
-        domainEvent.Should().NotBeNull();
-        domainEvent.WalletId.Should().Be(wallet.Id);
-    }
-
-    [Fact]
-    public void WithdrawOperation_Should_AddWithdrawalOperation()
-    {
-        // Arrange
-        var wallet = WalletData.GetWallet();
-        var operationAmount = new Money(15.0m, Currency.Usd);
-        var operationDescription = "Withdraw operation";
-
-        // Act
-        var result = wallet.Withdraw(
-            operationAmount,
-            operationDescription,
-            DateOnly.FromDateTime(DateTime.UtcNow),
-            DateTime.UtcNow);
-
-        // Assert
-        result.IsSuccessful.Should().BeTrue();
-        wallet.Operations.LastOrDefault()!.Type.Should().Be(WalletHistoryType.Withdrawal);
-        wallet.Operations.LastOrDefault()!.Amount.Should().Be(operationAmount);
-    }
-
-    [Fact]
-    public void Delete_Should_SetProperties()
+    public void Withdraw_Should_Fail_WhenTransactionIsNotPaid()
     {
         // Arrange
         var wallet = WalletData.GetWallet();
 
         // Act
-        var result = wallet.Delete(DateTime.UtcNow);
-
-        // Assert
-        result.IsSuccessful.Should().BeTrue();
-        wallet.IsDeleted.Should().BeTrue();
-        wallet.DeletedOnUtc.Should().NotBeNull();
-    }
-
-    [Fact]
-    public void Delete_Should_Fail_WhenIsDeleted()
-    {
-        // Arrange
-        var wallet = WalletData.GetWallet();
-        wallet.Delete(DateTime.UtcNow);
-
-        // Act
-        var result = wallet.Delete(DateTime.UtcNow);
+        var result = wallet.Withdraw(GetTransaction(TransactionType.Expense), WalletData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeFalse();
-        result.Error.Should().Be(WalletErrors.IsDeleted);
+        result.Error.Should().Be(TransactionErrors.NotPaid);
     }
 
     [Fact]
-    public void Delete_Should_Fail_WhenHasActivePaymentMethod()
+    public void LastOperationOn_Should_NotGoBack_WhenOperationIsOlder()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+        GetTransaction(TransactionType.Income).Pay(wallet, OperationDate.AddDays(5), WalletData.UpdatedOnUtc);
+
+        // Act
+        GetTransaction(TransactionType.Income).Pay(wallet, OperationDate, WalletData.UpdatedOnUtc);
+
+        // Assert
+        wallet.Operations.Last().Date.Should().Be(OperationDate);
+        wallet.LastOperationOn.Should().Be(OperationDate.AddDays(5));
+    }
+
+    [Fact]
+    public void Archive_Should_SetProperties_WhenBalanceIsZero()
+    {
+        // Arrange
+        var wallet = WalletData.GetEmptyWallet();
+
+        // Act
+        bool canBeArchived = wallet.CanBeArchived();
+        var result = wallet.Archive(WalletData.UpdatedOnUtc);
+
+        // Assert
+        canBeArchived.Should().BeTrue();
+        result.IsSuccessful.Should().BeTrue();
+        wallet.IsArchived.Should().BeTrue();
+        wallet.ArchivedOnUtc.Should().Be(WalletData.UpdatedOnUtc);
+        wallet.Operations.Should().ContainSingle();
+    }
+
+    [Theory]
+    [InlineData(5.0)]
+    [InlineData(-5.0)]
+    public void Archive_Should_Fail_WhenBalanceIsNotZero(double balance)
+    {
+        // Arrange: a payment leaves the wallet with the given balance
+        var wallet = WalletData.GetWallet(new Money((decimal)balance + TransactionData.Amount.Amount, Currency.Usd), true);
+        GetTransaction(TransactionType.Expense).Pay(wallet, OperationDate, WalletData.CreatedOnUtc);
+
+        // Act
+        bool canBeArchived = wallet.CanBeArchived();
+        var result = wallet.Archive(WalletData.UpdatedOnUtc);
+
+        // Assert
+        canBeArchived.Should().BeFalse();
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(WalletErrors.BalanceNotZero);
+        wallet.IsArchived.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Archive_Should_Fail_WhenHasActivePaymentMethod()
+    {
+        // Arrange
+        var wallet = WalletData.GetEmptyWallet();
+        WalletData.AttachPaymentMethod(wallet, PaymentMethodData.GetImmediatePaymentMethod(wallet));
+
+        // Act
+        bool canBeArchived = wallet.CanBeArchived();
+        var result = wallet.Archive(WalletData.UpdatedOnUtc);
+
+        // Assert
+        canBeArchived.Should().BeFalse();
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(WalletErrors.HasActivePaymentMethods);
+        wallet.IsArchived.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Archive_Should_ReportBalanceFirst_WhenBothConditionsFail()
     {
         // Arrange
         var wallet = WalletData.GetWallet();
         WalletData.AttachPaymentMethod(wallet, PaymentMethodData.GetImmediatePaymentMethod(wallet));
 
         // Act
-        var result = wallet.Delete(PaymentMethodData.UpdatedOnUtc);
+        var result = wallet.Archive(WalletData.UpdatedOnUtc);
 
         // Assert
-        result.IsSuccessful.Should().BeFalse();
-        result.Error.Should().Be(WalletErrors.HasActivePaymentMethods);
-        wallet.IsDeleted.Should().BeFalse();
+        result.Error.Should().Be(WalletErrors.BalanceNotZero);
     }
 
     [Fact]
-    public void Delete_Should_Succeed_WhenPaymentMethodsAreArchived()
+    public void Archive_Should_Succeed_WhenPaymentMethodsAreArchived()
     {
         // Arrange
-        var wallet = WalletData.GetWallet();
+        var wallet = WalletData.GetEmptyWallet();
         var paymentMethod = PaymentMethodData.GetImmediatePaymentMethod(wallet);
-        paymentMethod.Archive(PaymentMethodData.CreatedOnUtc);
+        paymentMethod.Archive(WalletData.CreatedOnUtc);
         WalletData.AttachPaymentMethod(wallet, paymentMethod);
 
         // Act
-        var result = wallet.Delete(PaymentMethodData.UpdatedOnUtc);
+        var result = wallet.Archive(WalletData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeTrue();
-        wallet.IsDeleted.Should().BeTrue();
+        wallet.IsArchived.Should().BeTrue();
     }
 
     [Fact]
-    public void RemoveTransaction_Should_SetProperties()
+    public void Archive_Should_Fail_WhenWalletIsArchived()
     {
         // Arrange
-        var wallet = WalletData.GetWallet();
-        var transaction = TransactionData.GetTransaction(CategoryData.GetCategory(), PaymentMethodData.GetPaymentMethod());
-
-        var paymentDate = DateOnly.FromDateTime(DateTime.UtcNow);
-        transaction.Pay(wallet, paymentDate, DateTime.UtcNow);
-        
-        transaction.UndoPayment(DateTime.UtcNow);
+        var wallet = WalletData.GetArchivedWallet();
 
         // Act
-        var result = wallet.RemoveTransaction(transaction);
+        var result = wallet.Archive(WalletData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(WalletErrors.IsArchived);
+        wallet.ArchivedOnUtc.Should().Be(WalletData.CreatedOnUtc);
+    }
+
+    [Fact]
+    public void Reactivate_Should_KeepDataAndPaymentMethodsArchived()
+    {
+        // Arrange
+        var wallet = WalletData.GetEmptyWallet();
+        var paymentMethod = PaymentMethodData.GetImmediatePaymentMethod(wallet);
+        paymentMethod.Archive(WalletData.CreatedOnUtc);
+        WalletData.AttachPaymentMethod(wallet, paymentMethod);
+        wallet.Archive(WalletData.CreatedOnUtc);
+
+        // Act
+        var result = wallet.Reactivate(WalletData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeTrue();
-        wallet.Operations.Any(o => o.TransactionId == transaction.Id).Should().BeFalse();
+        wallet.IsArchived.Should().BeFalse();
+        wallet.ArchivedOnUtc.Should().BeNull();
+        wallet.UpdatedOnUtc.Should().Be(WalletData.UpdatedOnUtc);
+        wallet.Name.Should().Be(WalletData.Name);
+        wallet.Balance.Should().Be(Money.Zero(Currency.Usd));
+        paymentMethod.IsArchived.Should().BeTrue();
     }
 
     [Fact]
-    public void RemoveTransaction_Should_RaiseWalletBalanceUpdatedEvent()
+    public void Reactivate_Should_Fail_WhenWalletIsActive()
     {
         // Arrange
         var wallet = WalletData.GetWallet();
-        var transaction = TransactionData.GetTransaction(CategoryData.GetCategory(), PaymentMethodData.GetPaymentMethod());
-
-        var paymentDate = DateOnly.FromDateTime(DateTime.UtcNow);
-        transaction.Pay(wallet, paymentDate, DateTime.UtcNow);
-        wallet.Withdraw(transaction, DateTime.UtcNow);
-        wallet.ClearDomainEvents();
-
-        transaction.UndoPayment(DateTime.UtcNow);
 
         // Act
-        var result = wallet.RemoveTransaction(transaction);
-        wallet = result.Value;
-
-        // Assert
-        result.IsSuccessful.Should().BeTrue();
-        var domainEvent = AssertDomainEventWasPublished<WalletBalanceUpdatedEvent>(wallet);
-        domainEvent.Should().NotBeNull();
-        domainEvent.WalletId.Should().Be(wallet.Id);
-    }
-
-    [Fact]
-    public void RemoveTransaction_Should_Fail_WhenWalletIsDeleted()
-    {
-        // Arrange
-        var wallet = WalletData.GetWallet();
-        var transaction = TransactionData.GetTransaction(CategoryData.GetCategory(), PaymentMethodData.GetPaymentMethod());
-
-        var paymentDate = DateOnly.FromDateTime(DateTime.UtcNow);
-        transaction.Pay(wallet, paymentDate, DateTime.UtcNow);
-        wallet.Withdraw(transaction, DateTime.UtcNow);
-
-        transaction.UndoPayment(DateTime.UtcNow);
-
-        wallet.Delete(DateTime.UtcNow);
-
-        // Act
-        var result = wallet.RemoveTransaction(transaction);
+        var result = wallet.Reactivate(WalletData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeFalse();
-        result.Error.Should().Be(WalletErrors.IsDeleted);
+        result.Error.Should().Be(WalletErrors.IsNotArchived);
     }
 
-    [Fact]
-    public void RemoveTransaction_Should_Fail_WhenTransactionNotBelongs()
-    {
-        // Arrange
-        var wallet = WalletData.GetWallet();
-        var transaction = TransactionData.GetTransaction(CategoryData.GetCategory(), PaymentMethodData.GetPaymentMethod());
+    private static Result<Wallet> Update(Wallet wallet, SavingsPurpose? purpose, bool allowNegative) => wallet.Update(
+        WalletData.Name,
+        purpose,
+        allowNegative,
+        WalletData.Icon,
+        WalletData.Color,
+        WalletData.Notes,
+        WalletData.UpdatedOnUtc);
 
-        transaction.Pay(wallet, DateOnly.FromDateTime(DateTime.UtcNow), DateTime.UtcNow);
-        wallet.Withdraw(transaction, DateTime.UtcNow);
+    private static Transaction GetTransaction(TransactionType type) => TransactionData.CreateTransaction(
+        CategoryData.GetCategory(type).Subcategories.First(),
+        null,
+        WalletData.OpenedOn).Value;
 
-        var newTransaction = TransactionData.GetTransaction(CategoryData.GetCategory(), PaymentMethodData.GetPaymentMethod());
-
-        // Act
-        var result = wallet.RemoveTransaction(newTransaction);
-
-        // Assert
-        result.IsSuccessful.Should().BeFalse();
-        result.Error.Should().Be(WalletErrors.TransactionNotBelongs);
-    }
-
-    [Fact]
-    public void RemoveTransaction_Should_Fail_WhenIsAlreadyPaid()
-    {
-        // Arrange
-        var wallet = WalletData.GetWallet();
-        var transaction = TransactionData.GetTransaction(CategoryData.GetCategory(), PaymentMethodData.GetPaymentMethod());
-
-        transaction.Pay(wallet, DateOnly.FromDateTime(DateTime.UtcNow), DateTime.UtcNow);
-        wallet.Withdraw(transaction, DateTime.UtcNow);
-
-        // Act
-        var result = wallet.RemoveTransaction(transaction);
-
-        // Assert
-        result.IsSuccessful.Should().BeFalse();
-        result.Error.Should().Be(TransactionErrors.AlreadyPaid);
-    }
+    private static void AssertHistoryAddsUpToBalance(Wallet wallet) =>
+        wallet.Operations.Sum(x => x.Amount.Amount).Should().Be(wallet.Balance.Amount);
 }

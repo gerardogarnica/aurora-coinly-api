@@ -344,7 +344,7 @@ public class TransactionTests : BaseTest
         // Assert
         result.IsSuccessful.Should().BeFalse();
         result.Error.Should().Be(WalletErrors.InsufficientFunds);
-        wallet.AvailableAmount.Should().Be(new Money(5.0m, Currency.Usd));
+        wallet.Balance.Should().Be(new Money(5.0m, Currency.Usd));
     }
 
     [Fact]
@@ -359,7 +359,7 @@ public class TransactionTests : BaseTest
 
         // Assert
         result.IsSuccessful.Should().BeTrue();
-        wallet.AvailableAmount.Should().Be(new Money(-5.0m, Currency.Usd));
+        wallet.Balance.Should().Be(new Money(-5.0m, Currency.Usd));
     }
 
     [Fact]

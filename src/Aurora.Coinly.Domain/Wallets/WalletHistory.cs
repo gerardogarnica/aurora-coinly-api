@@ -2,43 +2,61 @@
 
 public sealed class WalletHistory
 {
-    public Guid Id { get; set; }
-    public Guid WalletId { get; set; }
-    public Guid? TransactionId { get; set; }
+    public const int MaxDescriptionLength = 100;
+
+    public Guid Id { get; private set; }
+    public Guid WalletId { get; private set; }
+    public Guid? TransactionId { get; private set; }
+    public Guid? CounterpartWalletId { get; private set; }
     public WalletHistoryType Type { get; private set; }
     public string Description { get; private set; }
     public DateOnly Date { get; private set; }
     public Money Amount { get; private set; }
-    public Money AvailableBalance { get; private set; }
-    public Money SavingsBalance { get; private set; }
-    public bool IsIncrement => Type is WalletHistoryType.Created or WalletHistoryType.Deposit;
     public DateTime CreatedOnUtc { get; private set; }
+    public Wallet? CounterpartWallet { get; private set; }
 
-    private WalletHistory() { }
+    private WalletHistory() { } // EF Core
 
-    internal static WalletHistory Create(
+    private WalletHistory(
+        Guid id,
         Guid walletId,
         Guid? transactionId,
+        Wallet? counterpartWallet,
         WalletHistoryType type,
         string description,
         DateOnly date,
         Money amount,
-        Money availableBalance,
-        Money savingsBalance,
-        DateTime createdOn)
+        DateTime createdOnUtc)
     {
-        return new WalletHistory
-        {
-            Id = Guid.NewGuid(),
-            WalletId = walletId,
-            TransactionId = transactionId,
-            Type = type,
-            Description = description,
-            Date = date,
-            Amount = amount,
-            AvailableBalance = availableBalance,
-            SavingsBalance = savingsBalance,
-            CreatedOnUtc = createdOn
-        };
+        Id = id;
+        WalletId = walletId;
+        TransactionId = transactionId;
+        CounterpartWalletId = counterpartWallet?.Id;
+        CounterpartWallet = counterpartWallet;
+        Type = type;
+        Description = description;
+        Date = date;
+        Amount = amount;
+        CreatedOnUtc = createdOnUtc;
     }
+
+    // The amount is signed: positive when the money enters the wallet, negative when it leaves
+    internal static WalletHistory Create(
+        Guid walletId,
+        Guid? transactionId,
+        Wallet? counterpartWallet,
+        WalletHistoryType type,
+        string description,
+        DateOnly date,
+        Money amount,
+        DateTime createdOnUtc) => new(
+            Guid.NewGuid(),
+            walletId,
+            transactionId,
+            counterpartWallet,
+            type,
+            description,
+            date,
+            amount,
+            createdOnUtc);
 }
