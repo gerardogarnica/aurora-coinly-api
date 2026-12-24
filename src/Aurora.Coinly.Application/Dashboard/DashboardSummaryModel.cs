@@ -62,7 +62,5 @@ public sealed record DashboardWalletModel(
     Guid WalletId,
     string Name,
     string CurrencyCode,
-    decimal AvailableAmount,
-    decimal SavingsAmount,
-    decimal TotalAmount,
+    decimal Balance,
     string Color);

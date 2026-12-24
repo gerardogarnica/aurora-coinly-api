@@ -6,13 +6,13 @@ internal sealed class TransferBetweenWalletsHandler(
     IDateTimeService dateTimeService) : ICommandHandler<TransferBetweenWalletsCommand>
 {
     public async Task<Result> Handle(
-        TransferBetweenWalletsCommand request,
+        TransferBetweenWalletsCommand command,
         CancellationToken cancellationToken)
     {
         // Get source wallet
         Wallet? sourceWallet = await dbContext
             .Wallets
-            .SingleOrDefaultAsync(x => x.Id == request.SourceWalletId && x.UserId == userContext.UserId, cancellationToken);
+            .SingleOrDefaultAsync(x => x.Id == command.SourceWalletId && x.UserId == userContext.UserId, cancellationToken);
 
         if (sourceWallet is null)
         {
@@ -22,41 +22,23 @@ internal sealed class TransferBetweenWalletsHandler(
         // Get destination wallet
         Wallet? destinationWallet = await dbContext
             .Wallets
-            .SingleOrDefaultAsync(x => x.Id == request.DestinationWalletId && x.UserId == userContext.UserId, cancellationToken);
+            .SingleOrDefaultAsync(x => x.Id == command.DestinationWalletId && x.UserId == userContext.UserId, cancellationToken);
 
         if (destinationWallet is null)
         {
             return Result.Fail(WalletErrors.NotFound);
         }
 
-        // Check if the currency wallets match
-        if (sourceWallet.TotalAmount.Currency != destinationWallet.TotalAmount.Currency)
-        {
-            return Result.Fail(WalletErrors.CurrenciesNotMatch);
-        }
-
-        // Withdraw from source wallet
-        var withdrawResult = sourceWallet.Withdraw(
-            new Money(request.Amount, sourceWallet.TotalAmount.Currency),
-            $"Transfer to {destinationWallet.Name}",
-            request.TransferedOn,
+        // Transfer the money
+        Result<Wallet> result = sourceWallet.TransferTo(
+            destinationWallet,
+            new Money(command.Amount, sourceWallet.Balance.Currency),
+            command.TransferredOn,
             dateTimeService.UtcNow);
 
-        if (!withdrawResult.IsSuccessful)
+        if (!result.IsSuccessful)
         {
-            return Result.Fail(withdrawResult.Error);
-        }
-
-        // Deposit to destination wallet
-        var depositResult = destinationWallet.Deposit(
-            new Money(request.Amount, destinationWallet.TotalAmount.Currency),
-            $"Transfer from {sourceWallet.Name}",
-            request.TransferedOn,
-            dateTimeService.UtcNow);
-
-        if (!depositResult.IsSuccessful)
-        {
-            return Result.Fail(depositResult.Error);
+            return Result.Fail(result.Error);
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);

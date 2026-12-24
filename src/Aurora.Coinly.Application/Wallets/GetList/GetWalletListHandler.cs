@@ -16,14 +16,14 @@ internal sealed class GetWalletListHandler(
             .AsNoTracking()
             .AsQueryable();
 
-        if (!request.ShowDeleted)
+        if (!request.ShowArchived)
         {
-            query = query.Where(x => !x.IsDeleted);
+            query = query.Where(x => !x.IsArchived);
         }
 
         List<Wallet> wallets = await query.OrderBy(x => x.Name).ToListAsync(cancellationToken);
 
         // Return wallet models
-        return wallets.Select(x => x.ToModel()).ToList();
+        return wallets.Select(x => x.ToModel([])).ToList();
     }
 }

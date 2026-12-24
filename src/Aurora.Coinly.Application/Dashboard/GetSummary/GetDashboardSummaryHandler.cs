@@ -77,11 +77,11 @@ internal sealed class GetDashboardSummaryHandler(
 
         List<Wallet> wallets = await dbContext
             .Wallets
-            .Where(x => x.UserId == userContext.UserId && !x.IsDeleted)
+            .Where(x => x.UserId == userContext.UserId && !x.IsArchived)
             .AsNoTracking()
             .ToListAsync(cancellationToken);
 
-        return wallets.Sum(x => x.TotalAmount.Amount);
+        return wallets.Sum(x => x.Balance.Amount);
     }
 
     private async Task<MonthlySummary> GetMonthlySummary(DateOnly date, CancellationToken cancellationToken)
@@ -289,15 +289,13 @@ internal sealed class GetDashboardSummaryHandler(
         return await dbContext
             .Wallets
             .AsNoTracking()
-            .Where(x => x.UserId == userContext.UserId && !x.IsDeleted)
+            .Where(x => x.UserId == userContext.UserId && !x.IsArchived)
             .OrderBy(x => x.Name)
             .Select(x => new DashboardWalletModel(
                 x.Id,
                 x.Name,
-                x.TotalAmount.Currency.Code,
-                x.AvailableAmount.Amount,
-                x.SavingsAmount.Amount,
-                x.TotalAmount.Amount,
+                x.Balance.Currency.Code,
+                x.Balance.Amount,
                 x.Color.Value))
             .ToListAsync(cancellationToken);
     }

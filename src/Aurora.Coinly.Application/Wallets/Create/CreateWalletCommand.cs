@@ -4,8 +4,10 @@ public sealed record CreateWalletCommand(
     string Name,
     string CurrencyCode,
     decimal Amount,
-    WalletType Type,
+    WalletType? Type,
+    SavingsPurpose? Purpose,
     bool AllowNegative,
+    string Icon,
     string Color,
     string? Notes,
     DateOnly OpenedOn) : ICommand<Guid>;

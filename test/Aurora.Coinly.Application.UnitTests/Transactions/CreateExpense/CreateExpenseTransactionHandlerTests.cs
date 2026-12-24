@@ -99,8 +99,8 @@ public sealed class CreateExpenseTransactionHandlerTests
             x.WalletId == wallet.Id &&
             x.PaymentDate == CategoryCommandData.Today &&
             x.MaxPaymentDate == CategoryCommandData.Today));
-        wallet.AvailableAmount.Should().Be(new Money(75m, Currency.Usd));
-        wallet.Operations.Should().Contain(x => x.Type == WalletHistoryType.Withdrawal);
+        wallet.Balance.Should().Be(new Money(75m, Currency.Usd));
+        wallet.Operations.Should().Contain(x => x.Type == WalletHistoryType.Expense);
         await _dbContext.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 

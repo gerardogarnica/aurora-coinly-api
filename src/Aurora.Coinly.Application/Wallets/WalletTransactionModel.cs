@@ -6,8 +6,6 @@ public sealed record WalletTransactionModel(
     WalletHistoryType Type,
     string Description,
     decimal Amount,
-    decimal AvailableBalance,
-    decimal SavingsBalance,
     DateOnly Date);
 
 internal static class WalletTransactionModelExtensions
@@ -16,8 +14,6 @@ internal static class WalletTransactionModelExtensions
         walletHistory.Id,
         walletHistory.Type,
         walletHistory.Description,
-        walletHistory.IsIncrement ? walletHistory.Amount.Amount : -walletHistory.Amount.Amount,
-        walletHistory.AvailableBalance.Amount,
-        walletHistory.SavingsBalance.Amount,
+        walletHistory.Amount.Amount,
         walletHistory.Date);
 }

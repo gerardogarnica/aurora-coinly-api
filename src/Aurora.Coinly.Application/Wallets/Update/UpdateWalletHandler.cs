@@ -6,31 +6,39 @@ internal sealed class UpdateWalletHandler(
     IDateTimeService dateTimeService) : ICommandHandler<UpdateWalletCommand>
 {
     public async Task<Result> Handle(
-        UpdateWalletCommand request,
+        UpdateWalletCommand command,
         CancellationToken cancellationToken)
     {
         // Get wallet
         Wallet? wallet = await dbContext
             .Wallets
-            .SingleOrDefaultAsync(x => x.Id == request.Id && x.UserId == userContext.UserId, cancellationToken);
+            .SingleOrDefaultAsync(x => x.Id == command.Id && x.UserId == userContext.UserId, cancellationToken);
 
         if (wallet is null)
         {
             return Result.Fail(WalletErrors.NotFound);
         }
 
-        Result<Color> color = Color.Create(request.Color);
+        Result<Icon> icon = Icon.Create(command.Icon);
+        if (!icon.IsSuccessful)
+        {
+            return Result.Fail(icon.Error);
+        }
+
+        Result<Color> color = Color.Create(command.Color);
         if (!color.IsSuccessful)
         {
             return Result.Fail(color.Error);
         }
 
         // Update wallet
-        var result = wallet.Update(
-            request.Name,
-            request.AllowNegative,
+        Result<Wallet> result = wallet.Update(
+            command.Name,
+            command.Purpose,
+            command.AllowNegative,
+            icon.Value,
             color.Value,
-            request.Notes,
+            command.Notes,
             dateTimeService.UtcNow);
 
         if (!result.IsSuccessful)

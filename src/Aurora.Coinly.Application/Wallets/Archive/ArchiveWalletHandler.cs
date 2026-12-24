@@ -1,15 +1,15 @@
-﻿namespace Aurora.Coinly.Application.Wallets.Delete;
+namespace Aurora.Coinly.Application.Wallets.Archive;
 
-internal sealed class DeleteWalletHandler(
+internal sealed class ArchiveWalletHandler(
     ICoinlyDbContext dbContext,
     IUserContext userContext,
-    IDateTimeService dateTimeService) : ICommandHandler<DeleteWalletCommand>
+    IDateTimeService dateTimeService) : ICommandHandler<ArchiveWalletCommand>
 {
     public async Task<Result> Handle(
-        DeleteWalletCommand command,
+        ArchiveWalletCommand command,
         CancellationToken cancellationToken)
     {
-        // Get wallet
+        // Get wallet with its methods: an active one prevents archiving it
         Wallet? wallet = await dbContext
             .Wallets
             .Include(x => x.Methods)
@@ -20,8 +20,8 @@ internal sealed class DeleteWalletHandler(
             return Result.Fail(WalletErrors.NotFound);
         }
 
-        // Delete wallet
-        var result = wallet.Delete(dateTimeService.UtcNow);
+        // Archive wallet
+        Result<Wallet> result = wallet.Archive(dateTimeService.UtcNow);
 
         if (!result.IsSuccessful)
         {

@@ -3012,7 +3012,7 @@ git commit -m "Adjust a wallet balance to the real one in the domain"
 
 Archivar sustituye a eliminar. `TransferBetweenWalletsHandler` pasa a usar `TransferTo`; sus tests van en la tarea 9. `WalletModel`, `WalletTransactionModel` y las consultas solo se adaptan para compilar: la tarea 10 las sustituye. Application vuelve a compilar aquí; Infrastructure y Api, todavía no.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Methods/PaymentMethodCommandData.cs` (cambios):
 
@@ -3520,9 +3520,9 @@ internal static class WalletCommandData
 }
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila `src/Aurora.Coinly.Application`, con errores como `CS1061` (`Wallet.TotalAmount`, `Wallet.IsDeleted`, `Wallet.AvailableAmount`) y `CS7036` en `Wallet.Create`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila `src/Aurora.Coinly.Application`, con errores como `CS1061` (`Wallet.TotalAmount`, `Wallet.IsDeleted`, `Wallet.AvailableAmount`) y `CS7036` en `Wallet.Create`
 
-- [ ] Implementar
+- [x] Implementar
 
 Se borran:
 
@@ -4096,9 +4096,9 @@ internal static class WalletModelExtensions
  }
 ```
 
-- [ ] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 106 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 106 tests, 0 fallos
 
-- [ ] Commit: `Create, edit, archive and reactivate wallets by type` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Create, edit, archive and reactivate wallets by type` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 # Los borrados ya están preparados con git rm

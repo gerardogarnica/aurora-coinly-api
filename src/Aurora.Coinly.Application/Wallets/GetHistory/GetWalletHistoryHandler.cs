@@ -35,9 +35,7 @@ internal sealed class GetWalletHistoryHandler(
             .ThenBy(x => x.CreatedOnUtc)
             .ToListAsync(cancellationToken);
 
-        wallet.SetOperations(operations);
-
         // Return wallet model
-        return wallet.ToModel();
+        return wallet.ToModel(operations);
     }
 }

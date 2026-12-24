@@ -20,6 +20,6 @@ internal sealed class GetWalletByIdHandler(
         }
 
         // Return wallet model
-        return wallet.ToModel();
+        return wallet.ToModel([]);
     }
 }

@@ -34,15 +34,15 @@ public sealed class ReactivatePaymentMethodHandlerTests
     }
 
     [Fact]
-    public async Task Should_ReplaceDeletedWallet_When_OtherWalletIsGiven()
+    public async Task Should_ReplaceArchivedWallet_When_OtherWalletIsGiven()
     {
         // Arrange
-        Wallet deletedWallet = PaymentMethodCommandData.GetWallet(PaymentMethodCommandData.UserId);
+        Wallet archivedWallet = PaymentMethodCommandData.GetWallet(PaymentMethodCommandData.UserId, 0m);
         Wallet newWallet = PaymentMethodCommandData.GetWallet(PaymentMethodCommandData.UserId);
-        PaymentMethod method = PaymentMethodCommandData.GetImmediateMethod(deletedWallet);
+        PaymentMethod method = PaymentMethodCommandData.GetImmediateMethod(archivedWallet);
         method.Archive(PaymentMethodCommandData.UtcNow);
-        deletedWallet.Delete(PaymentMethodCommandData.UtcNow);
-        _dbContext.Seed(c => c.Wallets, deletedWallet, newWallet);
+        archivedWallet.Archive(PaymentMethodCommandData.UtcNow);
+        _dbContext.Seed(c => c.Wallets, archivedWallet, newWallet);
         _dbContext.Seed(c => c.PaymentMethods, method);
 
         // Act
