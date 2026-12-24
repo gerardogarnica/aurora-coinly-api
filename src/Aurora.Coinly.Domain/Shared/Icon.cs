@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace Aurora.Coinly.Domain.Categories;
+namespace Aurora.Coinly.Domain.Shared;
 
 public sealed partial record Icon : IValueObject
 {

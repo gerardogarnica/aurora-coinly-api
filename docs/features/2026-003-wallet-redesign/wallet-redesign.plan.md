@@ -178,7 +178,7 @@
 
 `Icon` lo van a usar dos agregados: categorías y wallets. Es un movimiento sin cambio de comportamiento, así que no hay test que falle antes: los que existen tienen que seguir pasando. `Aurora.Coinly.Domain.Shared` ya está en los `GlobalUsings.cs` de cada proyecto.
 
-- [ ] Mover los tres ficheros
+- [x] Mover los tres ficheros
 
 ```bash
 mkdir -p test/Aurora.Coinly.Domain.UnitTests/Shared
@@ -187,7 +187,7 @@ git mv src/Aurora.Coinly.Domain/Categories/IconErrors.cs src/Aurora.Coinly.Domai
 git mv test/Aurora.Coinly.Domain.UnitTests/Categories/IconTests.cs test/Aurora.Coinly.Domain.UnitTests/Shared/IconTests.cs
 ```
 
-- [ ] Cambiar solo el namespace de cada uno
+- [x] Cambiar solo el namespace de cada uno
 
 `Icon.cs` e `IconErrors.cs`:
 
@@ -203,9 +203,9 @@ git mv test/Aurora.Coinly.Domain.UnitTests/Categories/IconTests.cs test/Aurora.C
 +namespace Aurora.Coinly.Domain.UnitTests.Shared;
 ```
 
-- [ ] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 397 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 397 tests, 0 fallos
 
-- [ ] Commit: `Move Icon to the shared domain folder` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Move Icon to the shared domain folder` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Domain/Shared/Icon.cs

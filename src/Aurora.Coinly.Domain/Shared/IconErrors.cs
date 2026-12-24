@@ -1,4 +1,4 @@
-namespace Aurora.Coinly.Domain.Categories;
+namespace Aurora.Coinly.Domain.Shared;
 
 public static class IconErrors
 {

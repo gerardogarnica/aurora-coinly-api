@@ -1,4 +1,4 @@
-namespace Aurora.Coinly.Domain.UnitTests.Categories;
+namespace Aurora.Coinly.Domain.UnitTests.Shared;
 
 public class IconTests
 {
