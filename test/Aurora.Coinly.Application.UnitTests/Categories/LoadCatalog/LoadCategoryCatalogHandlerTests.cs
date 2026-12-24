@@ -27,7 +27,7 @@ public sealed class LoadCategoryCatalogHandlerTests
 
         // Assert
         result.IsSuccessful.Should().BeTrue();
-        added.Should().HaveCount(17);
+        added.Should().HaveCount(16);
         added.Should().OnlyContain(x =>
             x.UserId == CategoryCommandData.UserId &&
             !x.IsArchived &&
@@ -93,7 +93,7 @@ public sealed class LoadCategoryCatalogHandlerTests
 
         // Assert
         result.IsSuccessful.Should().BeTrue();
-        added.Should().HaveCount(17);
+        added.Should().HaveCount(16);
         added.Should().OnlyContain(x => x.UserId == CategoryCommandData.UserId);
     }
 

@@ -226,7 +226,7 @@ git commit -m "Move Icon to the shared domain folder"
 
 Ahorrar deja de ser un gasto: es una transferencia a un wallet de ahorro. "Bienes raíces" pasa a "Finanzas e impuestos" (COI-9.5).
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Categories/LoadCatalog/LoadCategoryCatalogHandlerTests.cs` (cambios):
 
@@ -293,9 +293,9 @@ Ahorrar deja de ser un gasto: es una transferencia a un wallet de ahorro. "Biene
  }
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 5 fallos de 86: `Should_NotOfferSavingAsExpense_When_ListingExpenses`, `Should_HaveExpectedCounts_When_GroupedByType` (gasto, 13 y 69), `Should_GiveEachCategoryADistinctColor_When_ComparingAllEntries`, `Should_LoadCatalog_When_OnlyOtherUsersHaveCategories` y `Should_AddEveryCatalogCategory_When_UserHasNoCategories`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 5 fallos de 86: `Should_NotOfferSavingAsExpense_When_ListingExpenses`, `Should_HaveExpectedCounts_When_GroupedByType` (gasto, 13 y 69), `Should_GiveEachCategoryADistinctColor_When_ComparingAllEntries`, `Should_LoadCatalog_When_OnlyOtherUsersHaveCategories` y `Should_AddEveryCatalogCategory_When_UserHasNoCategories`
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Categories/LoadCatalog/StarterCategoryCatalog.cs` (cambios):
 
@@ -323,9 +323,9 @@ Ahorrar deja de ser un gasto: es una transferencia a un wallet de ahorro. "Biene
              TransactionType.Expense,
 ```
 
-- [ ] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 398 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 398 tests, 0 fallos
 
-- [ ] Commit: `Drop savings from the starter category catalog` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Drop savings from the starter category catalog` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/Categories/LoadCatalog/StarterCategoryCatalog.cs

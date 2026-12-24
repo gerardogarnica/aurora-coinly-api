@@ -33,7 +33,7 @@ public sealed class StarterCategoryCatalogTests
     }
 
     [Theory]
-    [InlineData(TransactionType.Expense, 14, 72)]
+    [InlineData(TransactionType.Expense, 13, 69)]
     [InlineData(TransactionType.Income, 3, 10)]
     public void Should_HaveExpectedCounts_When_GroupedByType(
         TransactionType type,
@@ -61,13 +61,25 @@ public sealed class StarterCategoryCatalogTests
     }
 
     [Fact]
+    public void Should_NotOfferSavingAsExpense_When_ListingExpenses()
+    {
+        // Act
+        var expenses = StarterCategoryCatalog.Categories.Where(x => x.Type is TransactionType.Expense).ToList();
+
+        // Assert
+        expenses.Should().NotContain(x => x.Name == "Ahorro e inversión");
+        expenses.SelectMany(x => x.Subcategories).Should().NotContain(["Ahorro", "Fondo de emergencia", "Inversiones"]);
+        expenses.Single(x => x.Subcategories.Contains("Bienes raíces")).Name.Should().Be("Finanzas e impuestos");
+    }
+
+    [Fact]
     public void Should_GiveEachCategoryADistinctColor_When_ComparingAllEntries()
     {
         // Act
         var colors = StarterCategoryCatalog.Categories.Select(x => x.Color.ToUpperInvariant()).ToList();
 
         // Assert
-        colors.Should().HaveCount(17);
+        colors.Should().HaveCount(16);
         colors.Should().OnlyHaveUniqueItems();
     }
 }
