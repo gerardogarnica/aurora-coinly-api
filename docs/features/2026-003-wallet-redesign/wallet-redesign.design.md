@@ -1,9 +1,9 @@
 # Reingeniería de wallets (Coinly 2.0) — Diseño
 
 **Fecha:** 2026-12-24
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-9, COI-10, COI-11, COI-12
-**Rama:** `feature/wallet-redesign` · **PR:** —
+**Rama:** `feature/wallet-redesign` · **PR:** #15
 **Plan:** `docs/features/2026-003-wallet-redesign/wallet-redesign.plan.md`
 
 ## 1. Contexto y problema

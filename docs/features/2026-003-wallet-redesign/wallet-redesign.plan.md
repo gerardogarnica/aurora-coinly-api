@@ -1,9 +1,9 @@
 # Wallets de uso diario y de ahorro — Plan de implementación
 
 **Fecha:** 2026-12-24
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-9, COI-10, COI-11, COI-12
-**Rama:** `feature/wallet-redesign` · **PR:** —
+**Rama:** `feature/wallet-redesign` · **PR:** #15
 **Spec:** `docs/features/2026-003-wallet-redesign/wallet-redesign.design.md`
 
 **Objetivo:** que cada wallet tenga un único saldo, un tipo con reglas propias y un historial cuyos montos sumen siempre ese saldo.
@@ -7392,9 +7392,9 @@ git commit -m "Document wallet types, transfers and archiving"
 
 ## Verificación final
 
-- [ ] `dotnet test "Aurora Coinly.slnx"` sale con 0.
-- [ ] `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` no informa cambios.
-- [ ] Agente `code-reviewer` con la lista de ficheros de este plan, el spec y lo que queda fuera de alcance (concurrencia en `Wallet`, "deshacer pago", balance total que suma USD y EUR, disponible y ahorrado en el dashboard, anular transferencias, mover los eventos de `Transactions` y `Budgets`).
+- [x] `dotnet test "Aurora Coinly.slnx"` sale con 0.
+- [x] `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` no informa cambios.
+- [x] Agente `code-reviewer` con la lista de ficheros de este plan, el spec y lo que queda fuera de alcance (concurrencia en `Wallet`, "deshacer pago", balance total que suma USD y EUR, disponible y ahorrado en el dashboard, anular transferencias, mover los eventos de `Transactions` y `Budgets`).
 - [ ] Verificación manual con la API y la base desechable de las tareas 14 y 15, y las peticiones de `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http` (con `@host = http://localhost:5099/aurora/coinly` y ese token; no commitees ese cambio). Con el `Outbox__IntervalInSeconds=5` de la tarea 15, los efectos en el resumen y los presupuestos tardan unos segundos:
   - **Datos migrados:** `GET wallets?archived=true` muestra "Banco", "Efectivo" y "Vieja" con su saldo, y el historial de cada uno se puede leer.
   - **COI-9.1:** crear "Banco" (`Daily`, 500) → 201, y aparece en `GET wallets` y en `GET dashboard` con un solo saldo. Con propósito → 400 `Wallet.PurposeNotAllowed`; sin tipo o sin icono → 400 de validación.
@@ -7412,7 +7412,7 @@ git commit -m "Document wallet types, transfers and archiving"
   - **COI-12.1:** archivar el método y luego el wallet → 202. Sale de `GET wallets` y del dashboard, y aparece con `?archived=true`. Su historial y sus transacciones se siguen viendo.
   - **COI-12.3:** editar, ajustar, transferir, registrar un ingreso, pagar un gasto a crédito, asociarlo a un método o archivarlo otra vez → 400 `Wallet.IsArchived`.
   - **COI-12.4:** reactivarlo → 202, con saldo cero y sus datos; su método sigue archivado. Reactivarlo otra vez → 400 `Wallet.IsNotArchived`.
-- [ ] Comprobar que el historial suma el saldo y que el outbox no tiene errores → la primera consulta sin filas, y `error` vacío en la segunda:
+- [x] Comprobar que el historial suma el saldo y que el outbox no tiene errores → la primera consulta sin filas, y `error` vacío en la segunda:
 
   ```sql
   SELECT w.name FROM coinly.wallets w
@@ -7421,5 +7421,5 @@ git commit -m "Document wallet types, transfers and archiving"
   SELECT type, is_processed, error FROM coinly.outbox_messages ORDER BY occurred_on_utc DESC;
   ```
 
-- [ ] Detener la API que arrancaste y borrar la base desechable: `docker stop coinly-plan-check`.
-- [ ] Avisar al usuario de que el front tiene que adaptarse a la vez: cambian rutas y campos de wallets y del dashboard, sin versionado.
+- [x] Detener la API que arrancaste y borrar la base desechable: `docker stop coinly-plan-check`.
+- [x] Avisar al usuario de que el front tiene que adaptarse a la vez: cambian rutas y campos de wallets y del dashboard, sin versionado.

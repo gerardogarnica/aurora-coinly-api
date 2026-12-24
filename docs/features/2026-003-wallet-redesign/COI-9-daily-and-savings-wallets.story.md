@@ -1,7 +1,7 @@
 # Definir mis wallets de uso diario y de ahorro — Historia
 
 **Fecha:** 2026-12-24
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-9
 **Feature:** `docs/features/2026-003-wallet-redesign/feature.md`
 **Spec:** `docs/features/2026-003-wallet-redesign/wallet-redesign.design.md`

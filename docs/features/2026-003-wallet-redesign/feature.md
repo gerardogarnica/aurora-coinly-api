@@ -1,7 +1,7 @@
 # Reingeniería de wallets (Coinly 2.0) — Feature
 
 **Fecha:** 2026-12-23
-**Estado:** Aprobado
+**Estado:** Implementado
 **Milestone:** Reingeniería de Wallets
 **Historias:** `docs/features/2026-003-wallet-redesign/COI-9-daily-and-savings-wallets.story.md`, `docs/features/2026-003-wallet-redesign/COI-10-wallet-transfers.story.md`, `docs/features/2026-003-wallet-redesign/COI-11-balance-adjustment.story.md`, `docs/features/2026-003-wallet-redesign/COI-12-wallet-archiving.story.md`
 
