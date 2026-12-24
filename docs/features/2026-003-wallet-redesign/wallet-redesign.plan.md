@@ -4605,7 +4605,7 @@ git commit -m "Validate transfers and adjust wallet balances"
 
 El historial comprueba primero que el wallet es de la persona y luego proyecta en SQL solo las columnas que muestra (COI-10.4, COI-10.5). El nombre del otro wallet se lee en cada consulta, así que es siempre el actual.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Wallets/GetById/GetWalletByIdHandlerTests.cs` (nuevo):
 
@@ -4828,9 +4828,9 @@ public sealed class GetWalletListHandlerTests
 }
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → errores de compilación `CS0246` (`WalletResponse`, `WalletSummaryResponse`, `WalletOperationResponse`)
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → errores de compilación `CS0246` (`WalletResponse`, `WalletSummaryResponse`, `WalletOperationResponse`)
 
-- [ ] Implementar
+- [x] Implementar
 
 Se borran:
 
@@ -5085,9 +5085,9 @@ public sealed record WalletSummaryResponse(
     DateOnly LastOperationOn);
 ```
 
-- [ ] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 139 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 139 tests, 0 fallos
 
-- [ ] Commit: `Give each wallet query its own response` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Give each wallet query its own response` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 # Los borrados ya están preparados con git rm

@@ -2,24 +2,39 @@
 
 internal sealed class GetWalletByIdHandler(
     ICoinlyDbContext dbContext,
-    IUserContext userContext) : IQueryHandler<GetWalletByIdQuery, WalletModel>
+    IUserContext userContext) : IQueryHandler<GetWalletByIdQuery, WalletResponse>
 {
-    public async Task<Result<WalletModel>> Handle(
-        GetWalletByIdQuery request,
+    public async Task<Result<WalletResponse>> Handle(
+        GetWalletByIdQuery query,
         CancellationToken cancellationToken)
     {
-        // Get wallet
+        // Get wallet with its methods: they decide whether it can be archived
         Wallet? wallet = await dbContext
             .Wallets
             .Include(x => x.Methods)
-            .SingleOrDefaultAsync(x => x.Id == request.Id && x.UserId == userContext.UserId, cancellationToken);
+            .AsNoTracking()
+            .SingleOrDefaultAsync(x => x.Id == query.Id && x.UserId == userContext.UserId, cancellationToken);
 
         if (wallet is null)
         {
-            return Result.Fail<WalletModel>(WalletErrors.NotFound);
+            return Result.Fail<WalletResponse>(WalletErrors.NotFound);
         }
 
-        // Return wallet model
-        return wallet.ToModel([]);
+        // Return wallet response
+        return new WalletResponse(
+            wallet.Id,
+            wallet.Name,
+            wallet.Balance.Currency.Code,
+            wallet.Balance.Amount,
+            wallet.Type,
+            wallet.Purpose,
+            wallet.AllowNegative,
+            wallet.Icon,
+            wallet.Color,
+            wallet.CanBeArchived(),
+            wallet.IsArchived,
+            wallet.Notes,
+            wallet.OpenedOn,
+            wallet.LastOperationOn);
     }
 }

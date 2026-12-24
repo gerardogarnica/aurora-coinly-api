@@ -3,4 +3,4 @@
 public sealed record GetWalletHistoryQuery(
     Guid Id,
     DateOnly DateFrom,
-    DateOnly DateTo) : IQuery<WalletModel>;
+    DateOnly DateTo) : IQuery<IReadOnlyCollection<WalletOperationResponse>>;

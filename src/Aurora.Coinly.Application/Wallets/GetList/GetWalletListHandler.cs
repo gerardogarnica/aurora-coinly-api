@@ -2,28 +2,45 @@
 
 internal sealed class GetWalletListHandler(
     ICoinlyDbContext dbContext,
-    IUserContext userContext) : IQueryHandler<GetWalletListQuery, IReadOnlyCollection<WalletModel>>
+    IUserContext userContext) : IQueryHandler<GetWalletListQuery, IReadOnlyCollection<WalletSummaryResponse>>
 {
-    public async Task<Result<IReadOnlyCollection<WalletModel>>> Handle(
-        GetWalletListQuery request,
+    public async Task<Result<IReadOnlyCollection<WalletSummaryResponse>>> Handle(
+        GetWalletListQuery query,
         CancellationToken cancellationToken)
     {
-        // Get wallets
-        var query = dbContext
+        // Get wallets with their methods: they decide whether each one can be archived
+        IQueryable<Wallet> walletsQuery = dbContext
             .Wallets
             .Include(x => x.Methods)
             .Where(x => x.UserId == userContext.UserId)
-            .AsNoTracking()
-            .AsQueryable();
+            .AsNoTracking();
 
-        if (!request.ShowArchived)
+        if (!query.ShowArchived)
         {
-            query = query.Where(x => !x.IsArchived);
+            walletsQuery = walletsQuery.Where(x => !x.IsArchived);
         }
 
-        List<Wallet> wallets = await query.OrderBy(x => x.Name).ToListAsync(cancellationToken);
+        List<Wallet> wallets = await walletsQuery
+            .OrderBy(x => x.Name)
+            .ToListAsync(cancellationToken);
 
-        // Return wallet models
-        return wallets.Select(x => x.ToModel([])).ToList();
+        // Return wallet summaries
+        return wallets.Select(ToResponse).ToList();
     }
+
+    private static WalletSummaryResponse ToResponse(Wallet wallet) => new(
+        wallet.Id,
+        wallet.Name,
+        wallet.Balance.Currency.Code,
+        wallet.Balance.Amount,
+        wallet.Type,
+        wallet.Purpose,
+        wallet.AllowNegative,
+        wallet.Icon,
+        wallet.Color,
+        wallet.CanBeArchived(),
+        wallet.IsArchived,
+        wallet.Notes,
+        wallet.OpenedOn,
+        wallet.LastOperationOn);
 }

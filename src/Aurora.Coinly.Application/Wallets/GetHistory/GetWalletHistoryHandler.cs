@@ -2,40 +2,49 @@
 
 internal sealed class GetWalletHistoryHandler(
     ICoinlyDbContext dbContext,
-    IUserContext userContext) : IQueryHandler<GetWalletHistoryQuery, WalletModel>
+    IUserContext userContext) : IQueryHandler<GetWalletHistoryQuery, IReadOnlyCollection<WalletOperationResponse>>
 {
-    public async Task<Result<WalletModel>> Handle(
-        GetWalletHistoryQuery request,
+    public async Task<Result<IReadOnlyCollection<WalletOperationResponse>>> Handle(
+        GetWalletHistoryQuery query,
         CancellationToken cancellationToken)
     {
-        // Get wallet
-        Wallet? wallet = await dbContext
+        // Check that the wallet belongs to the user
+        bool existsWallet = await dbContext
             .Wallets
-            .Include(x => x.Methods)
-            .SingleOrDefaultAsync(x => x.Id == request.Id && x.UserId == userContext.UserId, cancellationToken);
+            .AnyAsync(x => x.Id == query.Id && x.UserId == userContext.UserId, cancellationToken);
 
-        if (wallet is null)
+        if (!existsWallet)
         {
-            return Result.Fail<WalletModel>(WalletErrors.NotFound);
+            return Result.Fail<IReadOnlyCollection<WalletOperationResponse>>(WalletErrors.NotFound);
         }
 
-        // Get wallet history
-        Result<DateRange> dateRangeResult = DateRange.Create(request.DateFrom, request.DateTo);
+        Result<DateRange> dateRangeResult = DateRange.Create(query.DateFrom, query.DateTo);
         if (!dateRangeResult.IsSuccessful)
         {
-            return Result.Fail<WalletModel>(dateRangeResult.Error);
+            return Result.Fail<IReadOnlyCollection<WalletOperationResponse>>(dateRangeResult.Error);
         }
 
         DateRange dateRange = dateRangeResult.Value;
 
-        List<WalletHistory> operations = await dbContext
+        // Get the operations of the period
+        List<WalletOperationResponse> operations = await dbContext
             .WalletHistories
-            .Where(x => x.WalletId == wallet.Id && x.Date >= dateRange.Start && x.Date <= dateRange.End)
+            .AsNoTracking()
+            .Where(x => x.WalletId == query.Id && x.Date >= dateRange.Start && x.Date <= dateRange.End)
             .OrderBy(x => x.Date)
             .ThenBy(x => x.CreatedOnUtc)
+            .Select(x => new WalletOperationResponse(
+                x.Id,
+                x.Type,
+                x.Description,
+                x.Date,
+                x.Amount.Amount,
+                x.TransactionId,
+                x.CounterpartWallet == null
+                    ? null
+                    : new WalletOperationCounterpartResponse(x.CounterpartWallet.Id, x.CounterpartWallet.Name)))
             .ToListAsync(cancellationToken);
 
-        // Return wallet model
-        return wallet.ToModel(operations);
+        return operations;
     }
 }
