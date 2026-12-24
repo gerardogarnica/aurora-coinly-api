@@ -30,6 +30,14 @@ public static class WalletErrors
         "Wallet.SavingsCannotPay",
         "A savings wallet cannot pay expenses or be linked to a payment method");
 
+    public static readonly BaseError SameWalletTransfer = BaseError.Validation(
+        "Wallet.SameWalletTransfer",
+        "The source and destination wallets must be different");
+
+    public static readonly BaseError InvalidTransferAmount = BaseError.Validation(
+        "Wallet.InvalidTransferAmount",
+        "The transfer amount must be greater than zero");
+
     public static readonly BaseError CurrenciesNotMatch = BaseError.Validation(
         "Wallet.CurrenciesNotMatch",
         "The currencies do not match");

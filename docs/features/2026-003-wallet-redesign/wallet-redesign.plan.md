@@ -2392,7 +2392,7 @@ git commit -m "Let only daily wallets pay expenses"
 
 `TransferTo` comprueba todo antes de tocar ningún wallet, y luego cambia los dos y añade una operación a cada uno (COI-10.1 a COI-10.3).
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Domain.UnitTests/Wallets/WalletTests.cs` (cambios):
 
@@ -2576,9 +2576,9 @@ git commit -m "Let only daily wallets pay expenses"
          null,
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → errores de compilación `CS1061` (`Wallet.TransferTo`) y `CS0117` (`SameWalletTransfer`, `InvalidTransferAmount`)
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → errores de compilación `CS1061` (`Wallet.TransferTo`) y `CS0117` (`SameWalletTransfer`, `InvalidTransferAmount`)
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Domain/Wallets/Wallet.cs` (cambios):
 
@@ -2710,9 +2710,9 @@ git commit -m "Let only daily wallets pay expenses"
          "The currencies do not match");
 ```
 
-- [ ] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → 289 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → 289 tests, 0 fallos
 
-- [ ] Commit: `Transfer money between wallets in the domain` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Transfer money between wallets in the domain` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Domain/Wallets/Wallet.cs

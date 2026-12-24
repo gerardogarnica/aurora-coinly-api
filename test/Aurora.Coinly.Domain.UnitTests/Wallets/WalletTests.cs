@@ -268,7 +268,7 @@ public class WalletTests : BaseTest
     public void Deposit_Should_IncreaseBalance_WhenIncomeIsPaid(WalletType type)
     {
         // Arrange
-        var wallet = type is WalletType.Daily ? WalletData.GetWallet() : WalletData.GetSavingsWallet();
+        var wallet = GetWallet(type);
         var income = GetTransaction(TransactionType.Income);
 
         // Act
@@ -350,6 +350,142 @@ public class WalletTests : BaseTest
         // Assert
         wallet.Operations.Last().Date.Should().Be(OperationDate);
         wallet.LastOperationOn.Should().Be(OperationDate.AddDays(5));
+    }
+
+    [Theory]
+    [InlineData(WalletType.Daily, WalletType.Savings)]
+    [InlineData(WalletType.Savings, WalletType.Daily)]
+    [InlineData(WalletType.Daily, WalletType.Daily)]
+    [InlineData(WalletType.Savings, WalletType.Savings)]
+    public void TransferTo_Should_MoveMoneyBetweenWallets(WalletType sourceType, WalletType destinationType)
+    {
+        // Arrange
+        var source = GetWallet(sourceType);
+        var destination = GetWallet(destinationType);
+
+        // Act
+        var result = source.TransferTo(destination, new Money(40.0m, Currency.Usd), OperationDate, WalletData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        source.Balance.Should().Be(new Money(60.0m, Currency.Usd));
+        destination.Balance.Should().Be(new Money(140.0m, Currency.Usd));
+        source.LastOperationOn.Should().Be(OperationDate);
+        destination.LastOperationOn.Should().Be(OperationDate);
+        source.UpdatedOnUtc.Should().Be(WalletData.UpdatedOnUtc);
+        destination.UpdatedOnUtc.Should().Be(WalletData.UpdatedOnUtc);
+        source.DomainEvents.Should().BeEmpty();
+        destination.DomainEvents.Should().BeEmpty();
+        AssertHistoryAddsUpToBalance(source);
+        AssertHistoryAddsUpToBalance(destination);
+    }
+
+    [Fact]
+    public void TransferTo_Should_NameTheOtherWallet_WhenAddingOperations()
+    {
+        // Arrange
+        var source = WalletData.GetWallet();
+        var destination = WalletData.GetSavingsWallet();
+
+        // Act
+        source.TransferTo(destination, new Money(40.0m, Currency.Usd), OperationDate, WalletData.UpdatedOnUtc);
+
+        // Assert
+        var outgoing = source.Operations.Last();
+        outgoing.Type.Should().Be(WalletHistoryType.Transfer);
+        outgoing.Amount.Should().Be(new Money(-40.0m, Currency.Usd));
+        outgoing.Description.Should().Be("Transfer");
+        outgoing.Date.Should().Be(OperationDate);
+        outgoing.CounterpartWalletId.Should().Be(destination.Id);
+        outgoing.TransactionId.Should().BeNull();
+
+        var incoming = destination.Operations.Last();
+        incoming.Type.Should().Be(WalletHistoryType.Transfer);
+        incoming.Amount.Should().Be(new Money(40.0m, Currency.Usd));
+        incoming.CounterpartWalletId.Should().Be(source.Id);
+    }
+
+    [Fact]
+    public void TransferTo_Should_LeaveNegativeBalance_WhenSourceAllowsNegative()
+    {
+        // Arrange
+        var source = WalletData.GetWallet(WalletData.InitialBalance, true);
+
+        // Act
+        var result = source.TransferTo(
+            WalletData.GetSavingsWallet(),
+            new Money(150.0m, Currency.Usd),
+            OperationDate,
+            WalletData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        source.Balance.Should().Be(new Money(-50.0m, Currency.Usd));
+    }
+
+    [Theory]
+    [InlineData(WalletType.Daily)]
+    [InlineData(WalletType.Savings)]
+    public void TransferTo_Should_Fail_WhenSourceHasInsufficientFunds(WalletType sourceType)
+    {
+        // Arrange
+        var source = GetWallet(sourceType);
+
+        // Act & Assert
+        AssertTransferFails(source, WalletData.GetWallet(), new Money(100.01m, Currency.Usd), WalletErrors.InsufficientFunds);
+    }
+
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(-10.0)]
+    public void TransferTo_Should_Fail_WhenAmountIsNotPositive(double amount)
+    {
+        // Arrange
+        var source = WalletData.GetWallet();
+
+        // Act & Assert
+        AssertTransferFails(source, WalletData.GetWallet(), new Money((decimal)amount, Currency.Usd), WalletErrors.InvalidTransferAmount);
+    }
+
+    [Fact]
+    public void TransferTo_Should_Fail_WhenWalletsAreTheSame()
+    {
+        // Arrange
+        var source = WalletData.GetWallet();
+
+        // Act & Assert
+        AssertTransferFails(source, source, new Money(10.0m, Currency.Usd), WalletErrors.SameWalletTransfer);
+    }
+
+    [Fact]
+    public void TransferTo_Should_Fail_WhenCurrenciesAreDifferent()
+    {
+        // Arrange
+        var source = WalletData.GetWallet();
+        var destination = WalletData.GetWallet(new Money(100.0m, Currency.Eur), false);
+
+        // Act & Assert
+        AssertTransferFails(source, destination, new Money(10.0m, Currency.Usd), WalletErrors.CurrenciesNotMatch);
+    }
+
+    [Fact]
+    public void TransferTo_Should_Fail_WhenSourceIsArchived()
+    {
+        // Arrange
+        var source = WalletData.GetArchivedWallet();
+
+        // Act & Assert
+        AssertTransferFails(source, WalletData.GetWallet(), new Money(10.0m, Currency.Usd), WalletErrors.IsArchived);
+    }
+
+    [Fact]
+    public void TransferTo_Should_Fail_WhenDestinationIsArchived()
+    {
+        // Arrange
+        var source = WalletData.GetWallet();
+
+        // Act & Assert
+        AssertTransferFails(source, WalletData.GetArchivedWallet(), new Money(10.0m, Currency.Usd), WalletErrors.IsArchived);
     }
 
     [Fact]
@@ -499,6 +635,24 @@ public class WalletTests : BaseTest
         WalletData.Color,
         WalletData.Notes,
         WalletData.UpdatedOnUtc);
+
+    private static Wallet GetWallet(WalletType type) =>
+        type is WalletType.Daily ? WalletData.GetWallet() : WalletData.GetSavingsWallet();
+
+    private static void AssertTransferFails(Wallet source, Wallet destination, Money amount, BaseError error)
+    {
+        Money sourceBalance = source.Balance;
+        Money destinationBalance = destination.Balance;
+
+        var result = source.TransferTo(destination, amount, OperationDate, WalletData.UpdatedOnUtc);
+
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(error);
+        source.Balance.Should().Be(sourceBalance);
+        destination.Balance.Should().Be(destinationBalance);
+        source.Operations.Should().ContainSingle();
+        destination.Operations.Should().ContainSingle();
+    }
 
     private static Transaction GetTransaction(TransactionType type) => TransactionData.CreateTransaction(
         CategoryData.GetCategory(type).Subcategories.First(),

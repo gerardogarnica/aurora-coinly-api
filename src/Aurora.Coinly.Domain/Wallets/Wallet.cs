@@ -9,6 +9,7 @@ public sealed class Wallet : BaseEntity
     public const int MaxNotesLength = 1000;
 
     private const string InitialBalanceDescription = "Initial balance";
+    private const string TransferDescription = "Transfer";
 
     private readonly List<WalletHistory> _operations = [];
     private readonly List<PaymentMethod> _methods = [];
@@ -189,6 +190,25 @@ public sealed class Wallet : BaseEntity
         return this;
     }
 
+    // Changes both wallets, so a transfer can't be left halfway
+    public Result<Wallet> TransferTo(
+        Wallet destination,
+        Money amount,
+        DateOnly transferredOn,
+        DateTime updatedOnUtc)
+    {
+        BaseError? error = ValidateTransfer(destination, amount);
+        if (error is not null)
+        {
+            return Result.Fail<Wallet>(error);
+        }
+
+        ApplyTransfer(destination, -amount.Amount, transferredOn, updatedOnUtc);
+        destination.ApplyTransfer(this, amount.Amount, transferredOn, updatedOnUtc);
+
+        return this;
+    }
+
     // Methods must be loaded: an active method would lose the wallet it pays from
     public Result<Wallet> Archive(DateTime archivedOnUtc)
     {
@@ -253,6 +273,19 @@ public sealed class Wallet : BaseEntity
 
     internal bool HasSufficientFunds(Money amount) => AllowNegative || Balance >= amount;
 
+    private void ApplyTransfer(Wallet counterpart, decimal signedAmount, DateOnly date, DateTime updatedOnUtc)
+    {
+        ApplyOperation(
+            WalletHistoryType.Transfer,
+            TransferDescription,
+            signedAmount,
+            date,
+            updatedOnUtc,
+            counterpartWallet: counterpart);
+
+        UpdatedOnUtc = updatedOnUtc;
+    }
+
     // Every balance change goes through here, so the history always adds up to the balance
     private void ApplyOperation(
         WalletHistoryType type,
@@ -260,7 +293,8 @@ public sealed class Wallet : BaseEntity
         decimal signedAmount,
         DateOnly date,
         DateTime createdOnUtc,
-        Guid? transactionId = null)
+        Guid? transactionId = null,
+        Wallet? counterpartWallet = null)
     {
         // A new instance: EF Core doesn't let two entities share an owned value
         Money amount = new(signedAmount, Balance.Currency);
@@ -275,12 +309,37 @@ public sealed class Wallet : BaseEntity
         _operations.Add(WalletHistory.Create(
             Id,
             transactionId,
-            null,
+            counterpartWallet,
             type,
             description,
             date,
             amount,
             createdOnUtc));
+    }
+
+    private BaseError? ValidateTransfer(Wallet destination, Money amount)
+    {
+        if (amount.Amount <= 0)
+        {
+            return WalletErrors.InvalidTransferAmount;
+        }
+
+        if (destination.Id == Id)
+        {
+            return WalletErrors.SameWalletTransfer;
+        }
+
+        if (IsArchived || destination.IsArchived)
+        {
+            return WalletErrors.IsArchived;
+        }
+
+        if (amount.Currency != Balance.Currency || destination.Balance.Currency != Balance.Currency)
+        {
+            return WalletErrors.CurrenciesNotMatch;
+        }
+
+        return HasSufficientFunds(amount) ? null : WalletErrors.InsufficientFunds;
     }
 
     private BaseError? ValidateArchiving()
