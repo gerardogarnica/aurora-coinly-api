@@ -296,10 +296,6 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("month");
 
-                    b.Property<decimal>("Savings")
-                        .HasColumnType("numeric(9, 2)")
-                        .HasColumnName("savings");
-
                     b.Property<decimal>("TotalExpense")
                         .HasColumnType("numeric(9, 2)")
                         .HasColumnName("total_expense");
@@ -517,17 +513,17 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("allow_negative");
 
+                    b.Property<DateTime?>("ArchivedOnUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("archived_on_utc");
+
                     b.Property<DateTime>("CreatedOnUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_on_utc");
 
-                    b.Property<DateTime?>("DeletedOnUtc")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("deleted_on_utc");
-
-                    b.Property<bool>("IsDeleted")
+                    b.Property<bool>("IsArchived")
                         .HasColumnType("boolean")
-                        .HasColumnName("is_deleted");
+                        .HasColumnName("is_archived");
 
                     b.Property<DateOnly>("LastOperationOn")
                         .HasColumnType("date")
@@ -548,6 +544,11 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                         .HasColumnType("date")
                         .HasColumnName("opened_on");
 
+                    b.Property<string>("Purpose")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("purpose");
+
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasMaxLength(40)
@@ -565,6 +566,9 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                     b.HasKey("Id")
                         .HasName("pk_wallets");
 
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_wallets_user_id");
+
                     b.ToTable("wallets", "coinly");
                 });
 
@@ -573,6 +577,10 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<Guid?>("CounterpartWalletId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("counterpart_wallet_id");
 
                     b.Property<DateTime>("CreatedOnUtc")
                         .HasColumnType("timestamp with time zone")
@@ -604,6 +612,9 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_wallet_history");
+
+                    b.HasIndex("CounterpartWalletId")
+                        .HasDatabaseName("ix_wallet_history_counterpart_wallet_id");
 
                     b.HasIndex("WalletId")
                         .HasDatabaseName("ix_wallet_history_wallet_id");
@@ -789,7 +800,7 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                                 .HasConstraintName("fk_categories_categories_id");
                         });
 
-                    b.OwnsOne("Aurora.Coinly.Domain.Categories.Icon", "Icon", b1 =>
+                    b.OwnsOne("Aurora.Coinly.Domain.Shared.Icon", "Icon", b1 =>
                         {
                             b1.Property<Guid>("CategoryId")
                                 .HasColumnType("uuid")
@@ -1010,7 +1021,7 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
 
             modelBuilder.Entity("Aurora.Coinly.Domain.Wallets.Wallet", b =>
                 {
-                    b.OwnsOne("Aurora.Coinly.Domain.Shared.Money", "AvailableAmount", b1 =>
+                    b.OwnsOne("Aurora.Coinly.Domain.Shared.Money", "Balance", b1 =>
                         {
                             b1.Property<Guid>("WalletId")
                                 .HasColumnType("uuid")
@@ -1018,13 +1029,13 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
 
                             b1.Property<decimal>("Amount")
                                 .HasColumnType("numeric(9, 2)")
-                                .HasColumnName("available_amount");
+                                .HasColumnName("balance");
 
                             b1.Property<string>("Currency")
                                 .IsRequired()
                                 .HasMaxLength(3)
                                 .HasColumnType("character varying(3)")
-                                .HasColumnName("available_amount_currency");
+                                .HasColumnName("balance_currency");
 
                             b1.HasKey("WalletId");
 
@@ -1056,21 +1067,17 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                                 .HasConstraintName("fk_wallets_wallets_id");
                         });
 
-                    b.OwnsOne("Aurora.Coinly.Domain.Shared.Money", "SavingsAmount", b1 =>
+                    b.OwnsOne("Aurora.Coinly.Domain.Shared.Icon", "Icon", b1 =>
                         {
                             b1.Property<Guid>("WalletId")
                                 .HasColumnType("uuid")
                                 .HasColumnName("id");
 
-                            b1.Property<decimal>("Amount")
-                                .HasColumnType("numeric(9, 2)")
-                                .HasColumnName("savings_amount");
-
-                            b1.Property<string>("Currency")
+                            b1.Property<string>("Value")
                                 .IsRequired()
-                                .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("savings_amount_currency");
+                                .HasMaxLength(50)
+                                .HasColumnType("character varying(50)")
+                                .HasColumnName("icon");
 
                             b1.HasKey("WalletId");
 
@@ -1081,18 +1088,24 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                                 .HasConstraintName("fk_wallets_wallets_id");
                         });
 
-                    b.Navigation("AvailableAmount")
+                    b.Navigation("Balance")
                         .IsRequired();
 
                     b.Navigation("Color")
                         .IsRequired();
 
-                    b.Navigation("SavingsAmount")
+                    b.Navigation("Icon")
                         .IsRequired();
                 });
 
             modelBuilder.Entity("Aurora.Coinly.Domain.Wallets.WalletHistory", b =>
                 {
+                    b.HasOne("Aurora.Coinly.Domain.Wallets.Wallet", "CounterpartWallet")
+                        .WithMany()
+                        .HasForeignKey("CounterpartWalletId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_wallet_history_wallets_counterpart_wallet_id");
+
                     b.HasOne("Aurora.Coinly.Domain.Wallets.Wallet", null)
                         .WithMany("Operations")
                         .HasForeignKey("WalletId")
@@ -1125,64 +1138,10 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                                 .HasConstraintName("fk_wallet_history_wallet_history_id");
                         });
 
-                    b.OwnsOne("Aurora.Coinly.Domain.Shared.Money", "AvailableBalance", b1 =>
-                        {
-                            b1.Property<Guid>("WalletHistoryId")
-                                .HasColumnType("uuid")
-                                .HasColumnName("id");
-
-                            b1.Property<decimal>("Amount")
-                                .HasColumnType("numeric(9, 2)")
-                                .HasColumnName("available_balance_amount");
-
-                            b1.Property<string>("Currency")
-                                .IsRequired()
-                                .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("available_balance_currency");
-
-                            b1.HasKey("WalletHistoryId");
-
-                            b1.ToTable("wallet_history", "coinly");
-
-                            b1.WithOwner()
-                                .HasForeignKey("WalletHistoryId")
-                                .HasConstraintName("fk_wallet_history_wallet_history_id");
-                        });
-
-                    b.OwnsOne("Aurora.Coinly.Domain.Shared.Money", "SavingsBalance", b1 =>
-                        {
-                            b1.Property<Guid>("WalletHistoryId")
-                                .HasColumnType("uuid")
-                                .HasColumnName("id");
-
-                            b1.Property<decimal>("Amount")
-                                .HasColumnType("numeric(9, 2)")
-                                .HasColumnName("savings_balance_amount");
-
-                            b1.Property<string>("Currency")
-                                .IsRequired()
-                                .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("savings_balance_currency");
-
-                            b1.HasKey("WalletHistoryId");
-
-                            b1.ToTable("wallet_history", "coinly");
-
-                            b1.WithOwner()
-                                .HasForeignKey("WalletHistoryId")
-                                .HasConstraintName("fk_wallet_history_wallet_history_id");
-                        });
-
                     b.Navigation("Amount")
                         .IsRequired();
 
-                    b.Navigation("AvailableBalance")
-                        .IsRequired();
-
-                    b.Navigation("SavingsBalance")
-                        .IsRequired();
+                    b.Navigation("CounterpartWallet");
                 });
 
             modelBuilder.Entity("Aurora.Coinly.Domain.Budgets.Budget", b =>

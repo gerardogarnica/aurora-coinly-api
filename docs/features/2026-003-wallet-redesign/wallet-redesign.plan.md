@@ -5995,7 +5995,7 @@ git commit -m "Expose wallet types, transfers, adjustments and archiving in the 
 
 EF genera la migración, y su contenido se sustituye por el de abajo. Tal como sale, borraría `available_amount`, usaría `savings_amount` como saldo y dejaría tipos que la aplicación no puede leer. El `Designer.cs` y el snapshot generados no se tocan.
 
-- [ ] Generar la migración
+- [x] Generar la migración
 
 ```bash
 dotnet ef migrations add RedesignWallets --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api --output-dir Database/Migrations
@@ -6003,7 +6003,7 @@ dotnet ef migrations add RedesignWallets --project src/Aurora.Coinly.Infrastruct
 
 EF avisa de una posible pérdida de datos: es lo esperado, y lo resuelve el paso siguiente.
 
-- [ ] Sustituir su contenido
+- [x] Sustituir su contenido
 
 `src/Aurora.Coinly.Infrastructure/Database/Migrations/<fecha>_RedesignWallets.cs` (nuevo):
 
@@ -6304,9 +6304,9 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
 }
 ```
 
-- [ ] Comprobar que el modelo y la migración coinciden: `dotnet build "Aurora Coinly.slnx"` y después `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api --no-build` → `No changes have been made to the model since the last migration.`
+- [x] Comprobar que el modelo y la migración coinciden: `dotnet build "Aurora Coinly.slnx"` y después `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api --no-build` → `No changes have been made to the model since the last migration.`
 
-- [ ] Probar la migración sobre una base **desechable**. Los tests no cubren las conversiones, y un fallo aquí tumbaría staging: no te saltes este paso
+- [x] Probar la migración sobre una base **desechable**. Los tests no cubren las conversiones, y un fallo aquí tumbaría staging: no te saltes este paso
 
 Arranca una base propia, sin tocar la del usuario, y llévala a la versión anterior. `CS` y `EF` se usan también en los pasos siguientes: defínelas otra vez si cambias de shell.
 
@@ -6356,11 +6356,11 @@ SELECT type, is_processed FROM coinly.outbox_messages;
   - El historial de "Banco" es `InitialBalance` 500, `Income` 300, `Expense` -50 y `Transfer` -100. Las tres filas de asignación ya no existen.
   - En `outbox_messages` queda solo el `WalletSavingsUpdatedEvent` ya procesado.
 
-- [ ] Probar `Down` y volver a aplicar `Up`: `dotnet ef database update RedesignPaymentMethods $EF --connection "$CS"` → sin error, con 650, 110 y 35 en `available_amount`, 0 en `savings_amount`, tipo `Bank`, "Vieja" con `is_deleted = true` y montos positivos en el historial. Después, `dotnet ef database update $EF --connection "$CS"` → el mismo resultado que antes. Deja la base en marcha: la usan la tarea 15 y la verificación final
+- [x] Probar `Down` y volver a aplicar `Up`: `dotnet ef database update RedesignPaymentMethods $EF --connection "$CS"` → sin error, con 650, 110 y 35 en `available_amount`, 0 en `savings_amount`, tipo `Bank`, "Vieja" con `is_deleted = true` y montos positivos en el historial. Después, `dotnet ef database update $EF --connection "$CS"` → el mismo resultado que antes. Deja la base en marcha: la usan la tarea 15 y la verificación final
 
-- [ ] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 483 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 483 tests, 0 fallos
 
-- [ ] Commit: `Add RedesignWallets migration` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Add RedesignWallets migration` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add "$(ls src/Aurora.Coinly.Infrastructure/Database/Migrations/*_RedesignWallets.Designer.cs)"
