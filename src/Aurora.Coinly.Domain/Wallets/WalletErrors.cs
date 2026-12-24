@@ -25,12 +25,4 @@ public static class WalletErrors
     public static readonly BaseError TransactionNotBelongs = BaseError.Validation(
         "Wallet.TransactionNotBelongs",
         "The transaction does not belong to the wallet");
-
-    public static readonly BaseError UnableToAssignToAvailable = BaseError.Validation(
-        "Wallet.UnableToAssignToAvailable",
-        "Insufficient funds to assign to available amount");
-
-    public static readonly BaseError UnableToAssignToSavings = BaseError.Validation(
-        "Wallet.UnableToAssignToSavings",
-        "Insufficient funds to assign to savings");
 }

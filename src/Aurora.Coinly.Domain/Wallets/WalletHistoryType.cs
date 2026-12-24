@@ -4,7 +4,5 @@ public enum WalletHistoryType
 {
     Created,
     Deposit,
-    Withdrawal,
-    AssignedToSavings,
-    AssignedToAvailable
+    Withdrawal
 }

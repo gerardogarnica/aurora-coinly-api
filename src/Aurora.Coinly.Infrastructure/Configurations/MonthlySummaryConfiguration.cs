@@ -13,7 +13,6 @@ internal sealed class MonthlySummaryConfiguration : IEntityTypeConfiguration<Mon
         builder.Property(x => x.CurrencyCode).HasMaxLength(3);
         builder.Property(x => x.TotalIncome).HasMoneyColumnType();
         builder.Property(x => x.TotalExpense).HasMoneyColumnType();
-        builder.Property(x => x.Savings).HasMoneyColumnType();
 
         builder.Ignore(x => x.Balance);
     }

@@ -11,7 +11,7 @@ public sealed class WalletHistory
     public Money Amount { get; private set; }
     public Money AvailableBalance { get; private set; }
     public Money SavingsBalance { get; private set; }
-    public bool IsIncrement => Type is WalletHistoryType.Created or WalletHistoryType.Deposit or WalletHistoryType.AssignedToAvailable;
+    public bool IsIncrement => Type is WalletHistoryType.Created or WalletHistoryType.Deposit;
     public DateTime CreatedOnUtc { get; private set; }
 
     private WalletHistory() { }

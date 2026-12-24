@@ -95,52 +95,6 @@ public sealed class Wallet : BaseEntity
         return this;
     }
 
-    public Result<Wallet> AssignToSavings(Money amount, DateOnly assignedOn, DateTime updatedOnUtc)
-    {
-        if (!IsAvailableForWithdrawal(amount))
-        {
-            return Result.Fail<Wallet>(WalletErrors.UnableToAssignToSavings);
-        }
-
-        AvailableAmount -= amount;
-        SavingsAmount += amount;
-        UpdatedOnUtc = updatedOnUtc;
-
-        AddOperation(
-            WalletHistoryType.AssignedToSavings,
-            "Assigned to savings",
-            amount,
-            assignedOn,
-            updatedOnUtc);
-
-        AddDomainEvent(new WalletSavingsUpdatedEvent(Id, UserId, amount, assignedOn, true));
-
-        return this;
-    }
-
-    public Result<Wallet> AssignToAvailable(Money amount, DateOnly assignedOn, DateTime updatedOnUtc)
-    {
-        if (SavingsAmount < amount)
-        {
-            return Result.Fail<Wallet>(WalletErrors.UnableToAssignToAvailable);
-        }
-
-        SavingsAmount -= amount;
-        AvailableAmount += amount;
-        UpdatedOnUtc = updatedOnUtc;
-
-        AddOperation(
-            WalletHistoryType.AssignedToAvailable,
-            "Assigned to available",
-            amount,
-            assignedOn,
-            updatedOnUtc);
-
-        AddDomainEvent(new WalletSavingsUpdatedEvent(Id, UserId, amount, assignedOn, false));
-
-        return this;
-    }
-
     public Result<Wallet> Deposit(Transaction transaction, DateTime updatedOnUtc)
     {
         if (!transaction.IsPaid)

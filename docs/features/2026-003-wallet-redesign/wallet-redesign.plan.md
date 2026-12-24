@@ -366,7 +366,7 @@ git commit -m "Drop savings from the starter category catalog"
 
 Solo se quita código: las dos asignaciones, su evento, el ahorro del resumen mensual y el del dashboard. No hay test que falle antes: se borran los que cubrían lo eliminado y el resto tiene que seguir pasando. Desde aquí **no arranques la API** hasta la tarea 14: el modelo ya no coincide con la última migración y `MigrateAsync` lanzaría una excepción.
 
-- [ ] Quitar los tests de lo que desaparece
+- [x] Quitar los tests de lo que desaparece
 
 `test/Aurora.Coinly.Domain.UnitTests/Wallets/WalletTests.cs` (cambios):
 
@@ -521,7 +521,7 @@ Solo se quita código: las dos asignaciones, su evento, el ahorro del resumen me
      {
 ```
 
-- [ ] Implementar
+- [x] Implementar
 
 Se borran:
 
@@ -819,9 +819,9 @@ public sealed class WalletBalanceUpdatedEvent(Guid walletId) : DomainEvent
      }
 ```
 
-- [ ] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 390 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 390 tests, 0 fallos
 
-- [ ] Commit: `Remove savings assignment and savings figures` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Remove savings assignment and savings figures` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 # Los borrados ya están preparados con git rm

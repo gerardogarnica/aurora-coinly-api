@@ -62,7 +62,6 @@ internal sealed class GetDashboardSummaryHandler(
             await totalBalanceTask,
             GetSummaryCard(currentPeriod.TotalIncome, previousPeriod.TotalIncome),
             GetSummaryCard(currentPeriod.TotalExpense, previousPeriod.TotalExpense),
-            GetSummaryCard(currentPeriod.Savings, previousPeriod.Savings),
             await monthlyTrendsTask,
             await categoryExpensesTask,
             await recentTransactionsTask,
@@ -101,7 +100,7 @@ internal sealed class GetDashboardSummaryHandler(
 
         return summary
             ?? MonthlySummary
-                .Create(userContext.UserId, date.Year, CurrencyCode, decimal.Zero)
+                .Create(userContext.UserId, date.Year, CurrencyCode)
                 .ToList()
                 .Find(x => x.Month == date.Month);
     }
@@ -144,8 +143,7 @@ internal sealed class GetDashboardSummaryHandler(
                 x.Year,
                 x.Month,
                 x.TotalIncome,
-                x.TotalExpense,
-                x.Savings))
+                x.TotalExpense))
             .ToListAsync(cancellationToken);
     }
 
