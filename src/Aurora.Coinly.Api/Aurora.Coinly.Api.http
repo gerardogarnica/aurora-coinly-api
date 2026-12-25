@@ -107,6 +107,14 @@ Authorization: Bearer {{token}}
 GET {{host}}/transactions?from=2026-12-01&to=2026-12-31&sid={{subcategoryId}}
 Authorization: Bearer {{token}}
 
+### Expenses a wallet paid this month (add st=Voided to see the voided ones)
+GET {{host}}/transactions?from=2026-12-01&to=2026-12-31&wid={{walletId}}&type=Expense
+Authorization: Bearer {{token}}
+
+### A transaction, flagged as overdue on the person's own day
+GET {{host}}/transactions/{{transactionId}}?today=2026-12-20
+Authorization: Bearer {{token}}
+
 ### Create a daily wallet
 POST {{host}}/wallets
 Authorization: Bearer {{token}}
@@ -281,18 +289,95 @@ Content-Type: application/json
 }
 
 ### Record an expense (paid at once or left pending, depending on the method)
-POST {{host}}/transactions/expense
+POST {{host}}/transactions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "type": "Expense",
+  "subcategoryId": "{{subcategoryId}}",
+  "paymentMethodId": "{{methodId}}",
+  "walletId": null,
+  "description": "Gasolina",
+  "transactionDate": "2026-12-10",
+  "currencyCode": "USD",
+  "amount": 30,
+  "notes": null
+}
+
+### Record an income (a wallet instead of a payment method)
+POST {{host}}/transactions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "type": "Income",
+  "subcategoryId": "{{subcategoryId}}",
+  "paymentMethodId": null,
+  "walletId": "{{walletId}}",
+  "description": "Sueldo",
+  "transactionDate": "2026-12-15",
+  "currencyCode": "USD",
+  "amount": 1200,
+  "notes": null
+}
+
+### Plan an expense (the method can wait until it is confirmed)
+POST {{host}}/transactions/planned
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "type": "Expense",
+  "subcategoryId": "{{subcategoryId}}",
+  "paymentMethodId": null,
+  "walletId": null,
+  "description": "Seguro del auto",
+  "transactionDate": "2027-01-15",
+  "currencyCode": "USD",
+  "amount": 180,
+  "notes": null
+}
+
+### Confirm a planned transaction (without a method or wallet, it uses the planned one)
+PUT {{host}}/transactions/{{transactionId}}/confirm
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "transactionDate": "2026-12-20",
+  "amount": 175.50,
+  "paymentMethodId": "{{methodId}}",
+  "walletId": null
+}
+
+### Discard a planned transaction
+DELETE {{host}}/transactions/{{transactionId}}
+Authorization: Bearer {{token}}
+
+### Edit a transaction (send all its data; a paid one only accepts another description, subcategory or notes)
+PUT {{host}}/transactions/{{transactionId}}
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
   "subcategoryId": "{{subcategoryId}}",
   "paymentMethodId": "{{methodId}}",
-  "description": "Gasolina",
+  "walletId": null,
+  "description": "Gasolina del viaje",
   "transactionDate": "2026-12-10",
   "currencyCode": "USD",
   "amount": 30,
-  "notes": null
+  "notes": "Ida y vuelta"
+}
+
+### Void a transaction registered by mistake
+PUT {{host}}/transactions/{{transactionId}}/void
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "voidedOn": "2026-12-20"
 }
 
 ### Pay a credit expense
@@ -306,9 +391,14 @@ Content-Type: application/json
   "paymentDate": "2026-12-20"
 }
 
-### Undo a payment (400 for an immediate expense)
+### Undo the payment of a credit expense (400 for an income or an immediate expense)
 PUT {{host}}/transactions/{{transactionId}}/undopayment
 Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "undoneOn": "2026-12-20"
+}
 
 ### Dashboard
 GET {{host}}/dashboard

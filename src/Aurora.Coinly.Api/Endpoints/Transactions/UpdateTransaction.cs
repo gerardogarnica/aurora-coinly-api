@@ -1,45 +1,49 @@
-﻿using Aurora.Coinly.Application.Transactions.CreateExpense;
+using Aurora.Coinly.Application.Transactions.Update;
 
 namespace Aurora.Coinly.Api.Endpoints.Transactions;
 
-public sealed class CreateExpenseTransaction : IBaseEndpoint
+public sealed class UpdateTransaction : IBaseEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPost(
-            "transactions/expense",
+        app.MapPut(
+            "transactions/{id}",
             async (
-                [FromBody] CreateExpenseTransactionRequest request,
-                ICommandHandler<CreateExpenseTransactionCommand, Guid> handler,
+                Guid id,
+                [FromBody] UpdateTransactionRequest request,
+                ICommandHandler<UpdateTransactionCommand> handler,
                 CancellationToken cancellationToken) =>
             {
-                var command = new CreateExpenseTransactionCommand(
+                var command = new UpdateTransactionCommand(
+                    id,
                     request.SubcategoryId,
                     request.PaymentMethodId,
+                    request.WalletId,
                     request.Description,
                     request.TransactionDate,
                     request.CurrencyCode,
                     request.Amount,
                     request.Notes);
 
-                Result<Guid> result = await handler.Handle(command, cancellationToken);
+                Result result = await handler.Handle(command, cancellationToken);
 
                 return result.Match(
-                    () => Results.Created(string.Empty, result.Value),
+                    () => Results.Accepted(string.Empty),
                     ApiResponses.Problem);
             })
             .RequireAuthorization()
-            .WithName("CreateExpenseTransaction")
+            .WithName("UpdateTransaction")
             .WithTags(EndpointTags.Transactions)
-            .Produces<Guid>(StatusCodes.Status201Created)
+            .Produces(StatusCodes.Status202Accepted)
             .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
             .Produces<ProblemDetails>(StatusCodes.Status404NotFound)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     }
 
-    internal sealed record CreateExpenseTransactionRequest(
+    internal sealed record UpdateTransactionRequest(
         Guid SubcategoryId,
-        Guid PaymentMethodId,
+        Guid? PaymentMethodId,
+        Guid? WalletId,
         string Description,
         DateOnly TransactionDate,
         string CurrencyCode,

@@ -7777,7 +7777,7 @@ git commit -m "Index transactions by user and date"
 
 La solución completa vuelve a compilar, y corren otra vez los tests de arquitectura. `Type` lleva `JsonStringEnumConverter` en los dos requests: sin él, `"Expense"` devuelve 400, y ningún test unitario lo detecta. `dt` pasa a ser opcional en la lista. Todavía no arranques la API: falta la migración.
 
-- [ ] Implementar
+- [x] Implementar
 
 Se borran:
 
@@ -8370,9 +8370,9 @@ public sealed class VoidTransaction : IBaseEndpoint
 }
 ```
 
-- [ ] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 618 tests, 0 fallos (43 son de arquitectura)
+- [x] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 618 tests, 0 fallos (43 son de arquitectura)
 
-- [ ] Commit: `Expose the endpoints to plan, confirm, edit, void and discard transactions` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Expose the endpoints to plan, confirm, edit, void and discard transactions` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 # Los borrados ya están preparados con git rm

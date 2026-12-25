@@ -12,7 +12,7 @@ public sealed class GetTransactions : IBaseEndpoint
             "transactions",
             async (
                 [AsParameters] GetTransactionsQueryParameters queryParams,
-                IQueryHandler<GetTransactionListQuery, IReadOnlyCollection<TransactionModel>> handler,
+                IQueryHandler<GetTransactionListQuery, IReadOnlyCollection<TransactionSummaryResponse>> handler,
                 CancellationToken cancellationToken) =>
             {
                 var query = new GetTransactionListQuery(
@@ -22,18 +22,22 @@ public sealed class GetTransactions : IBaseEndpoint
                     queryParams.CategoryId,
                     queryParams.SubcategoryId,
                     queryParams.PaymentMethodId,
-                    queryParams.DateFilterType == TransactionDateFilterType.Transaction
-                        ? DisplayDateType.TransactionDate
-                        : DisplayDateType.PaymentDate);
+                    queryParams.WalletId,
+                    queryParams.Type,
+                    queryParams.DateFilterType == TransactionDateFilterType.Payment
+                        ? DisplayDateType.PaymentDate
+                        : DisplayDateType.TransactionDate,
+                    queryParams.Today);
 
-                Result<IReadOnlyCollection<TransactionModel>> result = await handler.Handle(query, cancellationToken);
+                Result<IReadOnlyCollection<TransactionSummaryResponse>> result = await handler.Handle(query, cancellationToken);
 
                 return result.Match(Results.Ok, ApiResponses.Problem);
             })
             .RequireAuthorization()
             .WithName("GetTransactions")
             .WithTags(EndpointTags.Transactions)
-            .Produces<IReadOnlyCollection<TransactionModel>>(StatusCodes.Status200OK)
+            .Produces<IReadOnlyCollection<TransactionSummaryResponse>>(StatusCodes.Status200OK)
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     }
 
@@ -57,8 +61,18 @@ public sealed class GetTransactions : IBaseEndpoint
         [FromQuery(Name = "mid")]
         public Guid? PaymentMethodId { get; set; }
 
+        [FromQuery(Name = "wid")]
+        public Guid? WalletId { get; set; }
+
+        [FromQuery(Name = "type")]
+        public TransactionType? Type { get; set; }
+
+        // Nullable because [AsParameters] ignores a default value and would require it
         [FromQuery(Name = "dt")]
-        public TransactionDateFilterType DateFilterType { get; set; } = TransactionDateFilterType.Transaction;
+        public TransactionDateFilterType? DateFilterType { get; set; }
+
+        [FromQuery(Name = "today")]
+        public DateOnly? Today { get; set; }
     }
 
     internal enum TransactionDateFilterType

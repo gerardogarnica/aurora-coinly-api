@@ -29,6 +29,7 @@ public sealed class PayTransaction : IBaseEndpoint
             .WithTags(EndpointTags.Transactions)
             .Produces(StatusCodes.Status202Accepted)
             .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
+            .Produces<ProblemDetails>(StatusCodes.Status404NotFound)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     }
 

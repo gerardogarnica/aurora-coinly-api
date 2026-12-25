@@ -1,8 +1,8 @@
-﻿using Aurora.Coinly.Application.Transactions.Remove;
+using Aurora.Coinly.Application.Transactions.Discard;
 
 namespace Aurora.Coinly.Api.Endpoints.Transactions;
 
-public sealed class RemoveTransaction : IBaseEndpoint
+public sealed class DiscardTransaction : IBaseEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
@@ -10,10 +10,10 @@ public sealed class RemoveTransaction : IBaseEndpoint
             "transactions/{id}",
             async (
                 Guid id,
-                ICommandHandler<RemoveTransactionCommand> handler,
+                ICommandHandler<DiscardTransactionCommand> handler,
                 CancellationToken cancellationToken) =>
             {
-                var command = new RemoveTransactionCommand(id);
+                var command = new DiscardTransactionCommand(id);
 
                 Result result = await handler.Handle(command, cancellationToken);
 
@@ -22,10 +22,11 @@ public sealed class RemoveTransaction : IBaseEndpoint
                     ApiResponses.Problem);
             })
             .RequireAuthorization()
-            .WithName("RemoveTransaction")
+            .WithName("DiscardTransaction")
             .WithTags(EndpointTags.Transactions)
             .Produces(StatusCodes.Status202Accepted)
             .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
+            .Produces<ProblemDetails>(StatusCodes.Status404NotFound)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     }
 }

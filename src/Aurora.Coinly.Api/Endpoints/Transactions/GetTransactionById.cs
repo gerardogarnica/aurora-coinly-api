@@ -1,4 +1,3 @@
-﻿using Aurora.Coinly.Application.Transactions;
 using Aurora.Coinly.Application.Transactions.GetById;
 
 namespace Aurora.Coinly.Api.Endpoints.Transactions;
@@ -11,20 +10,22 @@ public sealed class GetTransactionById : IBaseEndpoint
             "transactions/{id}",
             async (
                 Guid id,
-                IQueryHandler<GetTransactionByIdQuery, TransactionModel> handler,
+                [FromQuery(Name = "today")] DateOnly? today,
+                IQueryHandler<GetTransactionByIdQuery, TransactionResponse> handler,
                 CancellationToken cancellationToken) =>
             {
-                var query = new GetTransactionByIdQuery(id);
+                var query = new GetTransactionByIdQuery(id, today);
 
-                Result<TransactionModel> result = await handler.Handle(query, cancellationToken);
+                Result<TransactionResponse> result = await handler.Handle(query, cancellationToken);
 
                 return result.Match(Results.Ok, ApiResponses.Problem);
             })
             .RequireAuthorization()
             .WithName("GetTransactionById")
             .WithTags(EndpointTags.Transactions)
-            .Produces<TransactionModel>(StatusCodes.Status200OK)
-            .Produces<ProblemDetails>(StatusCodes.Status204NoContent)
+            .Produces<TransactionResponse>(StatusCodes.Status200OK)
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
+            .Produces<ProblemDetails>(StatusCodes.Status404NotFound)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     }
 }

@@ -1,26 +1,29 @@
-﻿using Aurora.Coinly.Application.Transactions.CreateIncome;
+using Aurora.Coinly.Application.Transactions.Plan;
+using Aurora.Coinly.Domain.Transactions;
 
 namespace Aurora.Coinly.Api.Endpoints.Transactions;
 
-public sealed class CreateIncomeTransaction : IBaseEndpoint
+public sealed class PlanTransaction : IBaseEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost(
-            "transactions/income",
+            "transactions/planned",
             async (
-                [FromBody] CreateIncomeTransactionRequest request,
-                ICommandHandler<CreateIncomeTransactionCommand, Guid> handler,
+                [FromBody] PlanTransactionRequest request,
+                ICommandHandler<PlanTransactionCommand, Guid> handler,
                 CancellationToken cancellationToken) =>
             {
-                var command = new CreateIncomeTransactionCommand(
+                var command = new PlanTransactionCommand(
+                    request.Type,
                     request.SubcategoryId,
+                    request.PaymentMethodId,
+                    request.WalletId,
                     request.Description,
                     request.TransactionDate,
                     request.CurrencyCode,
                     request.Amount,
-                    request.Notes,
-                    request.WalletId);
+                    request.Notes);
 
                 Result<Guid> result = await handler.Handle(command, cancellationToken);
 
@@ -29,7 +32,7 @@ public sealed class CreateIncomeTransaction : IBaseEndpoint
                     ApiResponses.Problem);
             })
             .RequireAuthorization()
-            .WithName("CreateIncomeTransaction")
+            .WithName("PlanTransaction")
             .WithTags(EndpointTags.Transactions)
             .Produces<Guid>(StatusCodes.Status201Created)
             .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
@@ -37,12 +40,15 @@ public sealed class CreateIncomeTransaction : IBaseEndpoint
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     }
 
-    internal sealed record CreateIncomeTransactionRequest(
+    internal sealed record PlanTransactionRequest(
+        [property: JsonConverter(typeof(JsonStringEnumConverter))]
+        TransactionType? Type,
         Guid SubcategoryId,
+        Guid? PaymentMethodId,
+        Guid? WalletId,
         string Description,
         DateOnly TransactionDate,
         string CurrencyCode,
         decimal Amount,
-        string? Notes,
-        Guid WalletId);
+        string? Notes);
 }
