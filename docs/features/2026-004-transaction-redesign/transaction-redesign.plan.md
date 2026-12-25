@@ -8402,7 +8402,7 @@ git commit -m "Expose the endpoints to plan, confirm, edit, void and discard tra
 
 La genera EF y no se edita a mano: las tablas de transacciones empiezan vacías.
 
-- [ ] Generar la migración
+- [x] Generar la migración
 
 ```bash
 dotnet ef migrations add RedesignTransactions --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api --output-dir Database/Migrations
@@ -8410,11 +8410,11 @@ dotnet ef migrations add RedesignTransactions --project src/Aurora.Coinly.Infras
 
 EF avisa de una posible pérdida de datos: es lo esperado, y no afecta porque las tablas están vacías.
 
-- [ ] Leer `Up` y comprobar que hace solo esto: borra `transactions.installment_number` y `budget_transactions.description`, renombra `transactions.removed_on_utc` a `voided_on_utc`, añade `transactions.updated_on_utc` y crea los índices `ix_transactions_user_id_payment_date`, `ix_transactions_user_id_transaction_date` e `ix_budget_transactions_transaction_id`. Si hace otra cosa, para
+- [x] Leer `Up` y comprobar que hace solo esto: borra `transactions.installment_number` y `budget_transactions.description`, renombra `transactions.removed_on_utc` a `voided_on_utc`, añade `transactions.updated_on_utc` y crea los índices `ix_transactions_user_id_payment_date`, `ix_transactions_user_id_transaction_date` e `ix_budget_transactions_transaction_id`. Si hace otra cosa, para
 
-- [ ] Comprobar que el modelo y la migración coinciden: `dotnet build "Aurora Coinly.slnx"` y después `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api --no-build` → `No changes have been made to the model since the last migration.`
+- [x] Comprobar que el modelo y la migración coinciden: `dotnet build "Aurora Coinly.slnx"` y después `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api --no-build` → `No changes have been made to the model since the last migration.`
 
-- [ ] Probar `Up`, `Down` y otra vez `Up` sobre una base **desechable**, sin tocar la del usuario. Staging migra al arrancar, así que un fallo aquí lo tumbaría:
+- [x] Probar `Up`, `Down` y otra vez `Up` sobre una base **desechable**, sin tocar la del usuario. Staging migra al arrancar, así que un fallo aquí lo tumbaría:
 
 ```bash
 docker run -d --rm --name coinly-plan-check -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=coinlycheck -p 127.0.0.1:55432:5432 postgres:17
@@ -8431,9 +8431,9 @@ docker exec coinly-plan-check psql -U postgres -d coinlycheck -c "\d coinly.tran
   - `budget_transactions` no tiene `description` y tiene el índice por transacción.
   - Deja la base en marcha: la usa la verificación final.
 
-- [ ] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 618 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 618 tests, 0 fallos
 
-- [ ] Commit: `Add the RedesignTransactions migration` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Add the RedesignTransactions migration` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add "$(ls src/Aurora.Coinly.Infrastructure/Database/Migrations/*_RedesignTransactions.Designer.cs)"

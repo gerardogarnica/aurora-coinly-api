@@ -101,12 +101,6 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("budget_period_id");
 
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("description");
-
                     b.Property<DateOnly>("TransactionDate")
                         .HasColumnType("date")
                         .HasColumnName("transaction_date");
@@ -120,6 +114,9 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
 
                     b.HasIndex("BudgetPeriodId")
                         .HasDatabaseName("ix_budget_transactions_budget_period_id");
+
+                    b.HasIndex("TransactionId")
+                        .HasDatabaseName("ix_budget_transactions_transaction_id");
 
                     b.ToTable("budget_transactions", "coinly");
                 });
@@ -334,10 +331,6 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("description");
 
-                    b.Property<int>("InstallmentNumber")
-                        .HasColumnType("integer")
-                        .HasColumnName("installment_number");
-
                     b.Property<DateOnly>("MaxPaymentDate")
                         .HasColumnType("date")
                         .HasColumnName("max_payment_date");
@@ -359,10 +352,6 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("payment_method_id");
 
-                    b.Property<DateTime?>("RemovedOnUtc")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("removed_on_utc");
-
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(40)
@@ -377,9 +366,17 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                         .HasColumnType("date")
                         .HasColumnName("transaction_date");
 
+                    b.Property<DateTime?>("UpdatedOnUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_on_utc");
+
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid")
                         .HasColumnName("user_id");
+
+                    b.Property<DateTime?>("VoidedOnUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("voided_on_utc");
 
                     b.Property<Guid?>("WalletId")
                         .HasColumnType("uuid")
@@ -396,6 +393,12 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
 
                     b.HasIndex("WalletId")
                         .HasDatabaseName("ix_transactions_wallet_id");
+
+                    b.HasIndex("UserId", "PaymentDate")
+                        .HasDatabaseName("ix_transactions_user_id_payment_date");
+
+                    b.HasIndex("UserId", "TransactionDate")
+                        .HasDatabaseName("ix_transactions_user_id_transaction_date");
 
                     b.ToTable("transactions", "coinly");
                 });
