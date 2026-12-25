@@ -1,4 +1,5 @@
 using Aurora.Coinly.Domain.UnitTests.Categories;
+using Aurora.Coinly.Domain.UnitTests.Methods;
 using Aurora.Coinly.Domain.UnitTests.Users;
 using Aurora.Coinly.Domain.UnitTests.Wallets;
 using Aurora.Coinly.Domain.Wallets;
@@ -18,43 +19,54 @@ internal static class TransactionData
         GetTransaction(category.Subcategories.First(), paymentMethod);
 
     public static Transaction GetTransaction(Subcategory subcategory, PaymentMethod paymentMethod) =>
-        CreateTransaction(subcategory, paymentMethod, DateOnly.FromDateTime(DateTime.UtcNow)).Value;
+        CreateTransaction(subcategory, paymentMethod, null).Value;
 
-    // A paid transaction with TransactionDate as its payment date, already applied to the wallet
-    public static Transaction GetPaidTransaction(TransactionType type, Wallet wallet)
+    public static Transaction GetPaidTransaction(TransactionType type, Wallet wallet) =>
+        GetPaidTransaction(CategoryData.GetCategory(type).Subcategories.First(), wallet);
+
+    // An income, or a credit expense already paid, applied to the wallet
+    public static Transaction GetPaidTransaction(
+        Subcategory subcategory,
+        Wallet wallet,
+        DateOnly? paymentDate = null,
+        Money? amount = null)
     {
+        DateOnly date = paymentDate ?? TransactionDate;
+
+        if (subcategory.Type is TransactionType.Income)
+        {
+            return CreateTransaction(subcategory, null, wallet, date, amount).Value;
+        }
+
         Transaction transaction = CreateTransaction(
-            CategoryData.GetCategory(type).Subcategories.First(),
+            subcategory,
+            PaymentMethodData.GetPaymentMethod(),
             null,
-            TransactionDate).Value;
+            date,
+            amount).Value;
 
-        transaction.Pay(wallet, TransactionDate, CreatedOnUtc);
-
-        return transaction;
-    }
-
-    public static Transaction GetPaidExpense(Subcategory subcategory, DateOnly paymentDate, Money? amount = null)
-    {
-        Money paidAmount = amount ?? Amount;
-        Transaction transaction = CreateTransaction(subcategory, null, paymentDate, paidAmount).Value;
-
-        transaction.Pay(WalletData.GetWallet(paidAmount, false), paymentDate, CreatedOnUtc);
+        transaction.Pay(wallet, date, CreatedOnUtc);
 
         return transaction;
     }
+
+    public static Transaction GetPaidExpense(Subcategory subcategory, DateOnly paymentDate, Money? amount = null) =>
+        GetPaidTransaction(subcategory, WalletData.GetWallet(amount ?? Amount, false), paymentDate, amount);
 
     public static Result<Transaction> CreateTransaction(
         Subcategory subcategory,
         PaymentMethod? paymentMethod,
-        DateOnly transactionDate,
+        Wallet? wallet,
+        DateOnly? transactionDate = null,
         Money? amount = null) => Transaction.Create(
             UserData.GetUser().Id,
+            subcategory.Type,
             Description,
             subcategory,
-            transactionDate,
-            transactionDate,
+            transactionDate ?? TransactionDate,
             amount ?? Amount,
             paymentMethod,
+            wallet,
             Notes,
-            DateTime.UtcNow);
+            CreatedOnUtc);
 }

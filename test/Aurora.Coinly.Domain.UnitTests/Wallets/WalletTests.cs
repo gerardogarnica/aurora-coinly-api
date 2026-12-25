@@ -270,15 +270,13 @@ public class WalletTests : BaseTest
     {
         // Arrange
         var wallet = GetWallet(type);
-        var income = GetTransaction(TransactionType.Income);
 
         // Act
-        var result = income.Pay(wallet, OperationDate, WalletData.UpdatedOnUtc);
+        var income = TransactionData.GetPaidTransaction(TransactionType.Income, wallet);
 
         // Assert
-        result.IsSuccessful.Should().BeTrue();
         wallet.Balance.Should().Be(new Money(110.0m, Currency.Usd));
-        wallet.UpdatedOnUtc.Should().Be(WalletData.UpdatedOnUtc);
+        wallet.UpdatedOnUtc.Should().Be(TransactionData.CreatedOnUtc);
 
         var operation = wallet.Operations.Last();
         operation.Type.Should().Be(WalletHistoryType.Income);
@@ -296,7 +294,7 @@ public class WalletTests : BaseTest
         var wallet = WalletData.GetWallet();
 
         // Act
-        var result = wallet.Deposit(GetTransaction(TransactionType.Income), WalletData.UpdatedOnUtc);
+        var result = wallet.Deposit(GetPendingExpense(), WalletData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeFalse();
@@ -308,7 +306,7 @@ public class WalletTests : BaseTest
     {
         // Arrange
         var wallet = WalletData.GetWallet();
-        var expense = GetTransaction(TransactionType.Expense);
+        var expense = GetPendingExpense();
 
         // Act
         var result = expense.Pay(wallet, OperationDate, WalletData.UpdatedOnUtc);
@@ -331,7 +329,7 @@ public class WalletTests : BaseTest
         var wallet = WalletData.GetWallet();
 
         // Act
-        var result = wallet.Withdraw(GetTransaction(TransactionType.Expense), WalletData.UpdatedOnUtc);
+        var result = wallet.Withdraw(GetPendingExpense(), WalletData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeFalse();
@@ -426,10 +424,9 @@ public class WalletTests : BaseTest
     {
         // Arrange
         var wallet = WalletData.GetWallet();
-        var transaction = TransactionData.GetTransaction(CategoryData.GetCategory(), PaymentMethodData.GetPaymentMethod());
 
         // Act
-        var result = wallet.Revert(transaction, WalletHistoryType.Voided, RevertedOn, WalletData.UpdatedOnUtc);
+        var result = wallet.Revert(GetPendingExpense(), WalletHistoryType.Voided, RevertedOn, WalletData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeFalse();
@@ -442,10 +439,11 @@ public class WalletTests : BaseTest
     {
         // Arrange
         var wallet = WalletData.GetWallet();
-        GetTransaction(TransactionType.Income).Pay(wallet, OperationDate.AddDays(5), WalletData.UpdatedOnUtc);
+        var subcategory = CategoryData.GetCategory(TransactionType.Income).Subcategories.First();
+        TransactionData.GetPaidTransaction(subcategory, wallet, OperationDate.AddDays(5));
 
         // Act
-        GetTransaction(TransactionType.Income).Pay(wallet, OperationDate, WalletData.UpdatedOnUtc);
+        TransactionData.GetPaidTransaction(subcategory, wallet, OperationDate);
 
         // Assert
         wallet.Operations.Last().Date.Should().Be(OperationDate);
@@ -714,7 +712,7 @@ public class WalletTests : BaseTest
     {
         // Arrange: a payment leaves the wallet with the given balance
         var wallet = WalletData.GetWallet(new Money((decimal)balance + TransactionData.Amount.Amount, Currency.Usd), true);
-        GetTransaction(TransactionType.Expense).Pay(wallet, OperationDate, WalletData.CreatedOnUtc);
+        GetPendingExpense().Pay(wallet, OperationDate, WalletData.CreatedOnUtc);
 
         // Act
         bool canBeArchived = wallet.CanBeArchived();
@@ -867,10 +865,8 @@ public class WalletTests : BaseTest
         wallet.Operations.Should().ContainSingle();
     }
 
-    private static Transaction GetTransaction(TransactionType type) => TransactionData.CreateTransaction(
-        CategoryData.GetCategory(type).Subcategories.First(),
-        null,
-        WalletData.OpenedOn).Value;
+    private static Transaction GetPendingExpense() =>
+        TransactionData.GetTransaction(CategoryData.GetCategory(), PaymentMethodData.GetPaymentMethod());
 
     private static void AssertHistoryAddsUpToBalance(Wallet wallet) =>
         wallet.Operations.Sum(x => x.Amount.Amount).Should().Be(wallet.Balance.Amount);

@@ -1,4 +1,4 @@
-﻿using Aurora.Coinly.Domain.Categories;
+using Aurora.Coinly.Domain.Categories;
 using Aurora.Coinly.Domain.Methods;
 using Aurora.Coinly.Domain.Transactions.Events;
 using Aurora.Coinly.Domain.Wallets;
@@ -22,79 +22,87 @@ public sealed class Transaction : BaseEntity
     public Guid? PaymentMethodId { get; private set; }
     public Guid? WalletId { get; private set; }
     public TransactionStatus Status { get; private set; }
-    public bool IsRecurring => InstallmentNumber > 0;
-    public int InstallmentNumber { get; private set; }
     public string? Notes { get; private set; }
     public DateTime CreatedOnUtc { get; private set; }
+    public DateTime? UpdatedOnUtc { get; private set; }
     public DateTime? PaidOnUtc { get; private set; }
-    public DateTime? RemovedOnUtc { get; private set; }
-    public Subcategory Subcategory { get; init; } = null!;
-    public PaymentMethod? PaymentMethod { get; init; } = null!;
-    public Wallet? Wallet { get; init; } = null!;
+    public DateTime? VoidedOnUtc { get; private set; }
+    public Subcategory Subcategory { get; private set; } = null!;
+    public PaymentMethod? PaymentMethod { get; private set; }
+    public Wallet? Wallet { get; private set; }
 
-    private Transaction() : base(Guid.NewGuid()) { }
+    private Transaction() : base(Guid.Empty) { } // EF Core
 
-    public static Result<Transaction> Create(
+    private Transaction(
+        Guid id,
         Guid userId,
         string description,
         Subcategory subcategory,
         DateOnly transactionDate,
-        DateOnly maxPaymentDate,
         Money amount,
         PaymentMethod? paymentMethod,
+        Wallet? wallet,
+        string? notes,
+        DateTime createdOnUtc) : base(id)
+    {
+        UserId = userId;
+        Description = description;
+        Notes = notes;
+        CreatedOnUtc = createdOnUtc;
+        Status = TransactionStatus.Planned;
+        SetSubcategory(subcategory);
+        SetPaymentData(transactionDate, amount, paymentMethod, wallet);
+    }
+
+    // Registers something that already happened: it is left paid, or pending when a credit method is used
+    public static Result<Transaction> Create(
+        Guid userId,
+        TransactionType type,
+        string description,
+        Subcategory subcategory,
+        DateOnly transactionDate,
+        Money amount,
+        PaymentMethod? paymentMethod,
+        Wallet? wallet,
         string? notes,
         DateTime createdOnUtc)
     {
-        if (subcategory.Category.IsArchived)
+        BaseError? error = ValidateDescription(description)
+            ?? ValidateSubcategory(type, subcategory)
+            ?? ValidatePaymentSource(type, paymentMethod, wallet, isRequired: true)
+            ?? ValidateIsActive(paymentMethod, wallet);
+
+        if (error is not null)
         {
-            return Result.Fail<Transaction>(CategoryErrors.IsArchived);
+            return Result.Fail<Transaction>(error);
         }
 
-        if (subcategory.IsArchived)
-        {
-            return Result.Fail<Transaction>(CategoryErrors.SubcategoryIsArchived);
-        }
+        Transaction transaction = new(
+            Guid.NewGuid(),
+            userId,
+            description.Trim(),
+            subcategory,
+            transactionDate,
+            amount,
+            paymentMethod,
+            wallet,
+            notes,
+            createdOnUtc);
 
-        if (paymentMethod?.IsArchived is true)
-        {
-            return Result.Fail<Transaction>(PaymentMethodErrors.IsArchived);
-        }
-
-        var transaction = new Transaction
-        {
-            UserId = userId,
-            Description = description,
-            SubcategoryId = subcategory.Id,
-            TransactionDate = transactionDate,
-            MaxPaymentDate = maxPaymentDate,
-            Amount = amount,
-            PaymentMethodId = paymentMethod?.Id,
-            WalletId = paymentMethod?.WalletId,
-            Status = TransactionStatus.Pending,
-            InstallmentNumber = 0,
-            Notes = notes,
-            CreatedOnUtc = createdOnUtc,
-            Subcategory = subcategory,
-            PaymentMethod = paymentMethod
-        };
-
-        return transaction;
+        return transaction.Settle(transactionDate, amount, paymentMethod, wallet, createdOnUtc);
     }
 
     public Result<Transaction> Pay(Wallet wallet, DateOnly paymentDate, DateTime paidOnUtc)
     {
-        if (Status != TransactionStatus.Pending)
+        if (Status is not TransactionStatus.Pending)
         {
             return Result.Fail<Transaction>(TransactionErrors.NotPending);
         }
 
-        BaseError? walletError = Type is TransactionType.Income
-            ? wallet.ValidateDeposit(Amount)
-            : wallet.ValidateWithdrawal(Amount);
-
-        if (walletError is not null)
+        BaseError? error = ValidateMovement(wallet, Amount);
+        if (error is not null)
         {
-            return Result.Fail<Transaction>(walletError);
+            return Result.Fail<Transaction>(error);
         }
 
         if (paymentDate < TransactionDate)
@@ -102,13 +110,53 @@ public sealed class Transaction : BaseEntity
             return Result.Fail<Transaction>(TransactionErrors.InvalidPaymentDate(TransactionDate));
         }
 
-        PaymentDate = paymentDate;
-        Status = TransactionStatus.Paid;
-        WalletId = wallet.Id;
-        PaidOnUtc = paidOnUtc;
+        ApplyPayment(wallet, paymentDate, paidOnUtc);
 
-        // Add transaction to wallet
-        if (Type == TransactionType.Income)
+        return this;
+    }
+
+    // A credit expense waits for its payment; an immediate one is paid from the wallet of its method, and an income in its own
+    private Result<Transaction> Settle(
+        DateOnly transactionDate,
+        Money amount,
+        PaymentMethod? paymentMethod,
+        Wallet? wallet,
+        DateTime settledOnUtc)
+    {
+        if (paymentMethod?.Type is PaymentMethodType.Credit)
+        {
+            SetPaymentData(transactionDate, amount, paymentMethod, null);
+            MaxPaymentDate = paymentMethod.GetMaxPaymentDate(transactionDate);
+            Status = TransactionStatus.Pending;
+
+            return this;
+        }
+
+        Wallet? payingWallet = paymentMethod is null ? wallet : paymentMethod.Wallet;
+        BaseError? error = payingWallet is null
+            ? PaymentMethodErrors.WalletRequired
+            : ValidateMovement(payingWallet, amount);
+
+        if (error is not null)
+        {
+            return Result.Fail<Transaction>(error);
+        }
+
+        SetPaymentData(transactionDate, amount, paymentMethod, wallet);
+        ApplyPayment(payingWallet!, transactionDate, settledOnUtc);
+
+        return this;
+    }
+
+    private void ApplyPayment(Wallet wallet, DateOnly paymentDate, DateTime paidOnUtc)
+    {
+        Status = TransactionStatus.Paid;
+        PaymentDate = paymentDate;
+        PaidOnUtc = paidOnUtc;
+        WalletId = wallet.Id;
+        Wallet = wallet;
+
+        if (Type is TransactionType.Income)
         {
             wallet.Deposit(this, paidOnUtc);
         }
@@ -118,65 +166,90 @@ public sealed class Transaction : BaseEntity
         }
 
         AddDomainEvent(new TransactionPaidEvent(Id));
-
-        return this;
     }
 
-    public Result<Transaction> Remove(DateTime removedOnUtc)
+    private void SetSubcategory(Subcategory subcategory)
     {
-        if (Status == TransactionStatus.Paid)
-        {
-            return Result.Fail<Transaction>(TransactionErrors.AlreadyPaid);
-        }
-
-        if (Status == TransactionStatus.Removed)
-        {
-            return Result.Fail<Transaction>(TransactionErrors.AlreadyRemoved);
-        }
-
-        Status = TransactionStatus.Removed;
-        RemovedOnUtc = removedOnUtc;
-
-        return this;
+        SubcategoryId = subcategory.Id;
+        Subcategory = subcategory;
     }
 
-    public Result<Transaction> UndoPayment(DateTime unpaidOnUtc)
+    private void SetPaymentData(
+        DateOnly transactionDate,
+        Money amount,
+        PaymentMethod? paymentMethod,
+        Wallet? wallet)
     {
-        if (Status != TransactionStatus.Paid)
-        {
-            return Result.Fail<Transaction>(TransactionErrors.NotPaid);
-        }
-
-        if (PaymentMethod?.Type is PaymentMethodType.Immediate)
-        {
-            return Result.Fail<Transaction>(TransactionErrors.ImmediatePaymentNotReversible);
-        }
-
-        if (!WalletIsAvailableForUndoPayment())
-        {
-            return Result.Fail<Transaction>(WalletErrors.InsufficientFunds);
-        }
-
-        var paymentDate = PaymentDate!.Value;
-
-        PaymentDate = null;
-        Status = TransactionStatus.Pending;
-        PaidOnUtc = null;
-        WalletId = null;
-        RemovedOnUtc = unpaidOnUtc;
-
-        AddDomainEvent(new TransactionUnpaidEvent(Id, paymentDate));
-
-        return this;
+        TransactionDate = transactionDate;
+        MaxPaymentDate = transactionDate;
+        Amount = amount;
+        PaymentMethodId = paymentMethod?.Id;
+        PaymentMethod = paymentMethod;
+        WalletId = wallet?.Id;
+        Wallet = wallet;
     }
 
-    private bool WalletIsAvailableForUndoPayment()
+    private BaseError? ValidateMovement(Wallet wallet, Money amount) => Type is TransactionType.Income
+        ? wallet.ValidateDeposit(amount)
+        : wallet.ValidateWithdrawal(amount);
+
+    private static BaseError? ValidateDescription(string description)
     {
-        return Type switch
+        if (string.IsNullOrWhiteSpace(description))
         {
-            TransactionType.Income => Wallet?.HasSufficientFunds(Amount) ?? false,
-            TransactionType.Expense => true,
-            _ => false
-        };
+            return TransactionErrors.DescriptionRequired;
+        }
+
+        return description.Trim().Length > MaxDescriptionLength ? TransactionErrors.DescriptionTooLong : null;
+    }
+
+    private static BaseError? ValidateSubcategory(TransactionType type, Subcategory subcategory)
+    {
+        if (subcategory.Type != type)
+        {
+            return CategoryErrors.InvalidType;
+        }
+
+        if (subcategory.Category.IsArchived)
+        {
+            return CategoryErrors.IsArchived;
+        }
+
+        return subcategory.IsArchived ? CategoryErrors.SubcategoryIsArchived : null;
+    }
+
+    // An expense goes with a payment method and an income with a wallet, never the other way around
+    private static BaseError? ValidatePaymentSource(
+        TransactionType type,
+        PaymentMethod? paymentMethod,
+        Wallet? wallet,
+        bool isRequired)
+    {
+        if (type is TransactionType.Income)
+        {
+            if (paymentMethod is not null)
+            {
+                return TransactionErrors.PaymentMethodNotAllowed;
+            }
+
+            return wallet is null && isRequired ? TransactionErrors.WalletRequired : null;
+        }
+
+        if (wallet is not null)
+        {
+            return TransactionErrors.WalletNotAllowed;
+        }
+
+        return paymentMethod is null && isRequired ? TransactionErrors.PaymentMethodRequired : null;
+    }
+
+    private static BaseError? ValidateIsActive(PaymentMethod? paymentMethod, Wallet? wallet)
+    {
+        if (paymentMethod?.IsArchived is true)
+        {
+            return PaymentMethodErrors.IsArchived;
+        }
+
+        return wallet?.IsArchived is true ? WalletErrors.IsArchived : null;
     }
 }

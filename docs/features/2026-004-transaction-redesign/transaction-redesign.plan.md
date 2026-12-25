@@ -2059,7 +2059,7 @@ git commit -m "Recalculate the monthly summary from the paid transactions"
 
 Reescribe el agregado con la forma de dos constructores. `Create` recibe el tipo, el método o el wallet, y paga al momento lo que no es a crédito. **La solución deja de compilar aquí** y vuelve a hacerlo en la tarea 19. Desde aquí, **no arranques la API** hasta la tarea 20.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Domain.UnitTests/Transactions/TransactionData.cs` (completo):
 
@@ -2645,9 +2645,9 @@ public class TransactionTests : BaseTest
          wallet.Operations.Sum(x => x.Amount.Amount).Should().Be(wallet.Balance.Amount);
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → errores de compilación `CS1501` (`Transaction.Create` con 10 argumentos), `CS0117` (los errores nuevos de `TransactionErrors`) y `CS1061` (`UpdatedOnUtc`)
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → errores de compilación `CS1501` (`Transaction.Create` con 10 argumentos), `CS0117` (los errores nuevos de `TransactionErrors`) y `CS1061` (`UpdatedOnUtc`)
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Domain/Transactions/Transaction.cs` (completo):
 
@@ -2973,9 +2973,9 @@ public static class TransactionErrors
  }
 ```
 
-- [ ] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → 311 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → 311 tests, 0 fallos
 
-- [ ] Commit: `Give Transaction its new states and a single way to register it` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Give Transaction its new states and a single way to register it` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Domain/Transactions/Transaction.cs
