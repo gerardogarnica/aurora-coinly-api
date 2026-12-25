@@ -184,7 +184,7 @@
 
 Un fichero por evento, como en `Users`. `BudgetUpdatedEvent` desaparece porque nada lo lanza.. No hay test que falle antes, porque no cambia el comportamiento.
 
-- [ ] Adaptar los tests al namespace nuevo
+- [x] Adaptar los tests al namespace nuevo
 
 `test/Aurora.Coinly.Domain.UnitTests/Transactions/TransactionTests.cs` (cambios):
 
@@ -198,7 +198,7 @@ Un fichero por evento, como en `Users`. `BudgetUpdatedEvent` desaparece porque n
  using Aurora.Coinly.Domain.UnitTests.Wallets;
 ```
 
-- [ ] Implementar
+- [x] Implementar
 
 Se borran:
 
@@ -256,9 +256,9 @@ public sealed class TransactionUnpaidEvent(Guid transactionId, DateOnly paymentD
  namespace Aurora.Coinly.Domain.Transactions;
 ```
 
-- [ ] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 483 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 483 tests, 0 fallos
 
-- [ ] Commit: `Move the transaction events to their own folder` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Move the transaction events to their own folder` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 # Los borrados ya están preparados con git rm

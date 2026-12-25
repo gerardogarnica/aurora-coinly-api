@@ -1,5 +1,6 @@
 ﻿using Aurora.Coinly.Domain.Categories;
 using Aurora.Coinly.Domain.Methods;
+using Aurora.Coinly.Domain.Transactions.Events;
 using Aurora.Coinly.Domain.Wallets;
 
 namespace Aurora.Coinly.Domain.Transactions;

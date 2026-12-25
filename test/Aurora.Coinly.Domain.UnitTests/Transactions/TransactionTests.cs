@@ -1,4 +1,5 @@
-﻿using Aurora.Coinly.Domain.UnitTests.Categories;
+using Aurora.Coinly.Domain.Transactions.Events;
+using Aurora.Coinly.Domain.UnitTests.Categories;
 using Aurora.Coinly.Domain.UnitTests.Methods;
 using Aurora.Coinly.Domain.UnitTests.Users;
 using Aurora.Coinly.Domain.UnitTests.Wallets;

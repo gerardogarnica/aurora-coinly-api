@@ -1,10 +1,6 @@
-﻿namespace Aurora.Coinly.Domain.Transactions;
+namespace Aurora.Coinly.Domain.Transactions.Events;
 
-public sealed class TransactionPaidEvent(Guid transactionId) : DomainEvent
-{
-    public Guid TransactionId { get; init; } = transactionId;
-}
-
+// PaymentDate is the one the transaction had: the month it no longer counts in
 public sealed class TransactionUnpaidEvent(Guid transactionId, DateOnly paymentDate) : DomainEvent
 {
     public Guid TransactionId { get; init; } = transactionId;
