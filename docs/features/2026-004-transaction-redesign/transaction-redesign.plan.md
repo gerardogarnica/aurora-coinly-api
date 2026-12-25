@@ -1110,7 +1110,7 @@ git commit -m "Match budget transactions by category, year and currency"
 
 `ReassignTransactionBudgetCommand` la quita de donde estuviera y, si sigue pagada, la pone en el presupuesto de su categoría actual. Lo usan el pago y, desde ahora, el pago deshecho. Repetirlo o cambiar el orden da el mismo resultado.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Budgets/ReassignTransaction/ReassignTransactionBudgetHandlerTests.cs` (nuevo):
 
@@ -1352,9 +1352,9 @@ internal static class TransactionCommandData
 }
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → errores de compilación `CS0234` y `CS0246` (`Budgets.ReassignTransaction`, `ReassignTransactionBudgetHandler`)
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → errores de compilación `CS0234` y `CS0246` (`Budgets.ReassignTransaction`, `ReassignTransactionBudgetHandler`)
 
-- [ ] Implementar
+- [x] Implementar
 
 Se borran:
 
@@ -1482,9 +1482,9 @@ internal sealed class UpdateBudgetOnTransactionUnpaidEventHandler(
 }
 ```
 
-- [ ] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 502 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 502 tests, 0 fallos
 
-- [ ] Commit: `Reassign a transaction to its budget instead of adding and removing it` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Reassign a transaction to its budget instead of adding and removing it` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 # Los borrados ya están preparados con git rm
