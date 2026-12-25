@@ -7335,7 +7335,7 @@ git commit -m "Filter transactions by wallet and type and flag the overdue ones"
 
 El historial del wallet y el detalle del presupuesto leen la descripción de la transacción, en lugar de su copia (COI-15.2). `BudgetTransaction` pierde la suya, y `transactionId` pasa a ser el de la transacción (supuesto 25).
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Budgets/GetById/GetBudgetByIdHandlerTests.cs` (nuevo):
 
@@ -7486,9 +7486,9 @@ public sealed class GetBudgetByIdHandlerTests
      }
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → compila, con 2 fallos de 223, los dos llamados `Should_ShowTheCurrentDescription_When_TransactionWasEdited` (`GetWalletHistoryHandlerTests` y `GetBudgetByIdHandlerTests`)
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → compila, con 2 fallos de 223, los dos llamados `Should_ShowTheCurrentDescription_When_TransactionWasEdited` (`GetWalletHistoryHandlerTests` y `GetBudgetByIdHandlerTests`)
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Budgets/BudgetModel.cs` (cambios):
 
@@ -7673,9 +7673,9 @@ public sealed class GetBudgetByIdHandlerTests
              Amount = new Money(transaction.Amount.Amount, transaction.Amount.Currency)
 ```
 
-- [ ] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 223 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 223 tests, 0 fallos
 
-- [ ] Commit: `Show the current description of a transaction in the wallet history and the budget` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Show the current description of a transaction in the wallet history and the budget` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/Budgets/BudgetModel.cs

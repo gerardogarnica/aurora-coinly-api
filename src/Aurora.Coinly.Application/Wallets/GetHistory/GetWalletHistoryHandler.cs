@@ -36,7 +36,11 @@ internal sealed class GetWalletHistoryHandler(
             .Select(x => new WalletOperationResponse(
                 x.Id,
                 x.Type,
-                x.Description,
+                // A transaction can be renamed after it moved the money
+                dbContext.Transactions
+                    .Where(t => t.Id == x.TransactionId)
+                    .Select(t => t.Description)
+                    .FirstOrDefault() ?? x.Description,
                 x.Date,
                 x.Amount.Amount,
                 x.TransactionId,
