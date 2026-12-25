@@ -6037,7 +6037,7 @@ git commit -m "Confirm and discard planned transactions"
 
 El validator no mira si la fecha es pasada o futura, porque depende del estado: lo comprueba el dominio. Un cambio de categoría en una pagada la mueve de presupuesto con su evento (COI-15.1 a COI-15.5).
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Transactions/Update/UpdateTransactionHandlerTests.cs` (nuevo):
 
@@ -6224,9 +6224,9 @@ public sealed class UpdateTransactionHandlerTests
 }
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → errores de compilación `CS0234` (`Transactions.Update`) y `CS0246` (`UpdateTransactionCommand`, `UpdateTransactionHandler`)
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → errores de compilación `CS0234` (`Transactions.Update`) y `CS0246` (`UpdateTransactionCommand`, `UpdateTransactionHandler`)
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Transactions/Update/UpdateBudgetOnTransactionRecategorizedEventHandler.cs` (nuevo):
 
@@ -6371,9 +6371,9 @@ internal sealed class UpdateTransactionValidator : AbstractValidator<UpdateTrans
 }
 ```
 
-- [ ] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 191 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 191 tests, 0 fallos
 
-- [ ] Commit: `Edit transactions and move them to the budget of their new category` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Edit transactions and move them to the budget of their new category` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/Transactions/Update/UpdateBudgetOnTransactionRecategorizedEventHandler.cs
