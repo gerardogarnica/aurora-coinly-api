@@ -191,6 +191,35 @@ public sealed class Wallet : BaseEntity
         return this;
     }
 
+    // Puts back what the transaction moved. It isn't a payment, so it also takes money out of a savings wallet
+    public Result<Wallet> Revert(
+        Transaction transaction,
+        WalletHistoryType type,
+        DateOnly revertedOn,
+        DateTime updatedOnUtc)
+    {
+        BaseError? error = transaction.IsPaid
+            ? ValidateReversal(transaction)
+            : TransactionErrors.NotPaid;
+
+        if (error is not null)
+        {
+            return Result.Fail<Wallet>(error);
+        }
+
+        ApplyOperation(
+            type,
+            transaction.Description,
+            transaction.Type is TransactionType.Income ? -transaction.Amount.Amount : transaction.Amount.Amount,
+            revertedOn,
+            updatedOnUtc,
+            transaction.Id);
+
+        UpdatedOnUtc = updatedOnUtc;
+
+        return this;
+    }
+
     // Changes both wallets, so a transfer can't be left halfway
     public Result<Wallet> TransferTo(
         Wallet destination,
@@ -340,6 +369,18 @@ public sealed class Wallet : BaseEntity
             date,
             amount,
             createdOnUtc));
+    }
+
+    private BaseError? ValidateReversal(Transaction transaction)
+    {
+        if (IsArchived)
+        {
+            return WalletErrors.IsArchived;
+        }
+
+        return transaction.Type is TransactionType.Expense || HasSufficientFunds(transaction.Amount)
+            ? null
+            : WalletErrors.InsufficientFunds;
     }
 
     private BaseError? ValidateTransfer(Wallet destination, Money amount)

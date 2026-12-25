@@ -8,6 +8,7 @@ namespace Aurora.Coinly.Domain.UnitTests.Wallets;
 public class WalletTests : BaseTest
 {
     private static readonly DateOnly OperationDate = new(2026, 3, 10);
+    private static readonly DateOnly RevertedOn = new(2026, 3, 15);
 
     [Theory]
     [InlineData(true)]
@@ -335,6 +336,105 @@ public class WalletTests : BaseTest
         // Assert
         result.IsSuccessful.Should().BeFalse();
         result.Error.Should().Be(TransactionErrors.NotPaid);
+    }
+
+    [Theory]
+    [InlineData(WalletHistoryType.Voided)]
+    [InlineData(WalletHistoryType.PaymentUndone)]
+    public void Revert_Should_ReturnTheMoney_WhenExpenseWasPaid(WalletHistoryType type)
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+        var transaction = TransactionData.GetPaidTransaction(TransactionType.Expense, wallet);
+
+        // Act
+        var result = wallet.Revert(transaction, type, RevertedOn, WalletData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        wallet.Balance.Should().Be(WalletData.InitialBalance);
+        wallet.LastOperationOn.Should().Be(RevertedOn);
+        wallet.UpdatedOnUtc.Should().Be(WalletData.UpdatedOnUtc);
+        wallet.Operations.Should().HaveCount(3);
+        var operation = wallet.Operations.Single(x => x.Type == type);
+        operation.Amount.Should().Be(TransactionData.Amount);
+        operation.TransactionId.Should().Be(transaction.Id);
+        operation.Description.Should().Be(TransactionData.Description);
+        operation.Date.Should().Be(RevertedOn);
+        AssertHistoryAddsUpToBalance(wallet);
+    }
+
+    [Theory]
+    [InlineData(WalletType.Daily)]
+    [InlineData(WalletType.Savings)]
+    public void Revert_Should_TakeTheMoneyOut_WhenIncomeWasPaid(WalletType walletType)
+    {
+        // Arrange
+        var wallet = GetWallet(walletType);
+        var transaction = TransactionData.GetPaidTransaction(TransactionType.Income, wallet);
+
+        // Act
+        var result = wallet.Revert(transaction, WalletHistoryType.Voided, RevertedOn, WalletData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        wallet.Balance.Should().Be(WalletData.InitialBalance);
+        wallet.Operations.Should().ContainSingle(x => x.Type == WalletHistoryType.Voided && x.Amount.Amount == -10m);
+        AssertHistoryAddsUpToBalance(wallet);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Revert_Should_CheckTheBalance_WhenIncomeWasAlreadySpent(bool allowNegative)
+    {
+        // Arrange: 10 USD come in and 5 USD are left
+        var wallet = WalletData.GetWallet(Money.Zero(Currency.Usd), allowNegative);
+        var transaction = TransactionData.GetPaidTransaction(TransactionType.Income, wallet);
+        wallet.AdjustBalance(new Money(5m, Currency.Usd), null, OperationDate, WalletData.UpdatedOnUtc);
+
+        // Act
+        var result = wallet.Revert(transaction, WalletHistoryType.Voided, RevertedOn, WalletData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().Be(allowNegative);
+        wallet.Balance.Should().Be(new Money(allowNegative ? -5m : 5m, Currency.Usd));
+        result.Error.Should().Be(allowNegative ? BaseError.None : WalletErrors.InsufficientFunds);
+        AssertHistoryAddsUpToBalance(wallet);
+    }
+
+    [Fact]
+    public void Revert_Should_Fail_WhenWalletIsArchived()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet(TransactionData.Amount, false);
+        var transaction = TransactionData.GetPaidTransaction(TransactionType.Expense, wallet);
+        wallet.Archive(WalletData.UpdatedOnUtc);
+
+        // Act
+        var result = wallet.Revert(transaction, WalletHistoryType.Voided, RevertedOn, WalletData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(WalletErrors.IsArchived);
+        wallet.Balance.IsZero().Should().BeTrue();
+        wallet.Operations.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public void Revert_Should_Fail_WhenTransactionIsNotPaid()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+        var transaction = TransactionData.GetTransaction(CategoryData.GetCategory(), PaymentMethodData.GetPaymentMethod());
+
+        // Act
+        var result = wallet.Revert(transaction, WalletHistoryType.Voided, RevertedOn, WalletData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(TransactionErrors.NotPaid);
+        wallet.Operations.Should().ContainSingle();
     }
 
     [Fact]

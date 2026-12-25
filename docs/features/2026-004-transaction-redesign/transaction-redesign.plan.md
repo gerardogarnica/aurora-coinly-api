@@ -283,7 +283,7 @@ git commit -m "Move the transaction events to their own folder"
 
 `Wallet.Revert` hace el movimiento contrario y añade una operación al historial, sin tocar la original: la suma del historial sigue siendo el saldo. No mira si el wallet es de ahorro, porque también se puede anular un ingreso que entró en uno.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Domain.UnitTests/Transactions/TransactionData.cs` (cambios):
 
@@ -446,9 +446,9 @@ git commit -m "Move the transaction events to their own folder"
      {
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → errores de compilación `CS0117` (`WalletHistoryType.Voided`, `WalletHistoryType.PaymentUndone`)
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → errores de compilación `CS0117` (`WalletHistoryType.Voided`, `WalletHistoryType.PaymentUndone`)
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Domain/Wallets/Wallet.cs` (cambios):
 
@@ -524,9 +524,9 @@ git commit -m "Move the transaction events to their own folder"
  }
 ```
 
-- [ ] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 491 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 491 tests, 0 fallos
 
-- [ ] Commit: `Let a wallet revert the movement of a transaction` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Let a wallet revert the movement of a transaction` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Domain/Wallets/Wallet.cs
