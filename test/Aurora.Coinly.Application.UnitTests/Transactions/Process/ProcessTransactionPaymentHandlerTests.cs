@@ -1,5 +1,4 @@
 using Aurora.Coinly.Application.Transactions.Process;
-using Aurora.Coinly.Application.UnitTests.Categories;
 using Aurora.Coinly.Application.UnitTests.Methods;
 
 namespace Aurora.Coinly.Application.UnitTests.Transactions.Process;
@@ -93,14 +92,8 @@ public sealed class ProcessTransactionPaymentHandlerTests
     private static ProcessTransactionPaymentCommand GetCommand(Transaction transaction, Wallet wallet) =>
         new([transaction.Id], wallet.Id, PaymentMethodCommandData.Today);
 
-    private static Transaction GetCreditExpense(Guid userId) => Transaction.Create(
-        userId,
-        "Gasolina",
-        CategoryCommandData.GetCategory(userId, "Transporte", TransactionType.Expense, "Combustible").Subcategories.First(),
+    private static Transaction GetCreditExpense(Guid userId) => TransactionCommandData.GetPendingExpense(
+        TransactionCommandData.GetSubcategory(userId),
         PaymentMethodCommandData.Today,
-        new DateOnly(2026, 4, 5),
-        new Money(25m, Currency.Usd),
-        PaymentMethodCommandData.GetCreditMethod(userId),
-        null,
-        PaymentMethodCommandData.UtcNow).Value;
+        25m);
 }

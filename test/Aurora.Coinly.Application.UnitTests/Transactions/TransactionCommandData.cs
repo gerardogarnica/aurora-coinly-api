@@ -1,3 +1,4 @@
+using Aurora.Coinly.Application.UnitTests.Categories;
 using Aurora.Coinly.Application.UnitTests.Methods;
 
 namespace Aurora.Coinly.Application.UnitTests.Transactions;
@@ -13,6 +14,9 @@ internal static class TransactionCommandData
     public static Wallet GetWallet(Guid userId, string currencyCode = "USD", decimal initialBalance = 1000m) =>
         PaymentMethodCommandData.GetWallet(userId, initialBalance, currencyCode);
 
+    public static Subcategory GetSubcategory(Guid userId, TransactionType type = TransactionType.Expense) =>
+        CategoryCommandData.GetCategory(userId, "Transporte", type, "Combustible").Subcategories.First();
+
     // A credit expense, still pending
     public static Transaction GetPendingExpense(
         Subcategory subcategory,
@@ -20,12 +24,13 @@ internal static class TransactionCommandData
         decimal amount = 10m,
         string currencyCode = "USD") => Transaction.Create(
             subcategory.Category.UserId,
+            TransactionType.Expense,
             Description,
             subcategory,
             transactionDate,
-            transactionDate,
             new Money(amount, Currency.FromCode(currencyCode)),
             PaymentMethodCommandData.GetCreditMethod(subcategory.Category.UserId),
+            null,
             null,
             UtcNow).Value;
 
@@ -34,10 +39,32 @@ internal static class TransactionCommandData
         Subcategory subcategory,
         DateOnly paymentDate,
         decimal amount = 10m,
-        string currencyCode = "USD")
+        string currencyCode = "USD") =>
+        GetPaidTransaction(subcategory, paymentDate, GetWallet(subcategory.Category.UserId, currencyCode), amount);
+
+    public static Transaction GetPaidTransaction(
+        Subcategory subcategory,
+        DateOnly paymentDate,
+        Wallet wallet,
+        decimal amount = 10m)
     {
-        Transaction transaction = GetPendingExpense(subcategory, paymentDate, amount, currencyCode);
-        transaction.Pay(GetWallet(subcategory.Category.UserId, currencyCode), paymentDate, UtcNow);
+        if (subcategory.Type is TransactionType.Income)
+        {
+            return Transaction.Create(
+                subcategory.Category.UserId,
+                TransactionType.Income,
+                Description,
+                subcategory,
+                paymentDate,
+                new Money(amount, wallet.Balance.Currency),
+                null,
+                wallet,
+                null,
+                UtcNow).Value;
+        }
+
+        Transaction transaction = GetPendingExpense(subcategory, paymentDate, amount, wallet.Balance.Currency.Code);
+        transaction.Pay(wallet, paymentDate, UtcNow);
 
         return transaction;
     }

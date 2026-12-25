@@ -86,9 +86,7 @@ internal sealed class GetTransactionListHandler(
                         x.Wallet.Type,
                         x.Wallet.Icon.Value,
                         x.Wallet.Color.Value),
-                x.Notes,
-                x.IsRecurring,
-                x.InstallmentNumber))
+                x.Notes))
             .ToListAsync(cancellationToken);
 
         // Return transaction models

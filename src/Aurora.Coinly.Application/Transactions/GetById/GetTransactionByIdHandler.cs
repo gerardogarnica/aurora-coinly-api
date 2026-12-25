@@ -52,9 +52,7 @@ internal sealed class GetTransactionByIdHandler(
                         x.Wallet.Type,
                         x.Wallet.Icon.Value,
                         x.Wallet.Color.Value),
-                x.Notes,
-                x.IsRecurring,
-                x.InstallmentNumber))
+                x.Notes))
             .FirstOrDefaultAsync(cancellationToken);
 
         if (transaction is null)

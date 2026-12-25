@@ -4290,7 +4290,7 @@ git commit -m "Edit a transaction according to its status"
 
 `CreateTransactionCommand` sustituye a los dos comandos anteriores. `TransactionReferenceExtensions` carga la subcategoría, el método y el wallet filtrados por dueño, y lo reutilizan las tareas siguientes. Deshacer el pago recibe la fecha, y las recientes y el gasto por categoría del dashboard solo incluyen pendientes y pagadas (COI-18.2). Application vuelve a compilar aquí; Infrastructure y Api, todavía no.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 Se borran:
 
@@ -4916,9 +4916,9 @@ public sealed class UndoTransactionPaymentHandlerTests
 }
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila `src/Aurora.Coinly.Application`, con errores como `CS7036` (`Transaction.Create`, `Transaction.UndoPayment`), `CS1061` (`IsRecurring`, `InstallmentNumber`) y `CS0117` (`TransactionStatus.Removed`)
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila `src/Aurora.Coinly.Application`, con errores como `CS7036` (`Transaction.Create`, `Transaction.UndoPayment`), `CS1061` (`IsRecurring`, `InstallmentNumber`) y `CS0117` (`TransactionStatus.Removed`)
 
-- [ ] Implementar
+- [x] Implementar
 
 Se borran:
 
@@ -5245,9 +5245,9 @@ internal sealed class UndoTransactionPaymentValidator : AbstractValidator<UndoTr
 }
 ```
 
-- [ ] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 165 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 165 tests, 0 fallos
 
-- [ ] Commit: `Register incomes and expenses with a single command` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Register incomes and expenses with a single command` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 # Los borrados ya están preparados con git rm

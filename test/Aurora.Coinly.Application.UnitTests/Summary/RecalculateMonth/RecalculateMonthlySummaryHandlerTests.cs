@@ -82,7 +82,7 @@ public sealed class RecalculateMonthlySummaryHandlerTests
     {
         // Arrange: it was paid and undone before the job ran
         Transaction expense = TransactionCommandData.GetPaidTransaction(_expense, MarchDay, 30m);
-        expense.UndoPayment(TransactionCommandData.UtcNow);
+        expense.UndoPayment(TransactionCommandData.Today, TransactionCommandData.UtcNow);
 
         // Act: first the paid event, then the unpaid one
         Seed(expense);

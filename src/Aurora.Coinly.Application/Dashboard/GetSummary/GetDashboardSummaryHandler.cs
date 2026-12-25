@@ -157,7 +157,7 @@ internal sealed class GetDashboardSummaryHandler(
             .AsNoTracking()
             .Where(x =>
                 x.UserId == userContext.UserId &&
-                x.Status != TransactionStatus.Removed &&
+                (x.Status == TransactionStatus.Pending || x.Status == TransactionStatus.Paid) &&
                 x.Subcategory.Category.Type == TransactionType.Expense &&
                 x.TransactionDate.Year == year &&
                 x.TransactionDate.Month == month)
@@ -225,7 +225,9 @@ internal sealed class GetDashboardSummaryHandler(
         return await dbContext
             .Transactions
             .AsNoTracking()
-            .Where(x => x.UserId == userContext.UserId)
+            .Where(x =>
+                x.UserId == userContext.UserId &&
+                (x.Status == TransactionStatus.Pending || x.Status == TransactionStatus.Paid))
             .OrderByDescending(x => x.TransactionDate)
             .ThenByDescending(x => x.CreatedOnUtc)
             .Take(MaxNumberOfTransactions)

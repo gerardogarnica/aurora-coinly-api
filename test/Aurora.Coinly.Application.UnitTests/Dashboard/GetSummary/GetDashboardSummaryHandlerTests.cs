@@ -1,6 +1,7 @@
 using Aurora.Coinly.Application.Dashboard;
 using Aurora.Coinly.Application.Dashboard.GetSummary;
 using Aurora.Coinly.Application.UnitTests.Categories;
+using Aurora.Coinly.Application.UnitTests.Transactions;
 using Aurora.Coinly.Application.UnitTests.Wallets;
 
 namespace Aurora.Coinly.Application.UnitTests.Dashboard.GetSummary;
@@ -114,14 +115,15 @@ public sealed class GetDashboardSummaryHandlerTests
     }
 
     [Fact]
-    public async Task Should_ExcludeRemovedExpensesAndIncome_When_MonthHasThem()
+    public async Task Should_OnlyCountPendingAndPaidExpenses_When_MonthHasOthers()
     {
         // Arrange
         Category transport = AddCategory("Transporte", TransactionType.Expense, "Combustible");
         Category salary = AddCategory("Salario", TransactionType.Income, "Sueldo");
         AddTransaction(Subcategory(transport, "Combustible"), 10m);
-        Transaction removed = AddTransaction(Subcategory(transport, "Combustible"), 20m);
-        removed.Remove(CategoryCommandData.UtcNow);
+        AddTransaction(Subcategory(transport, "Combustible"), 20m)
+            .Void(CategoryCommandData.Today, CategoryCommandData.UtcNow);
+        AddPlannedExpense(Subcategory(transport, "Combustible"), 40m);
         AddTransaction(Subcategory(salary, "Sueldo"), 100m);
 
         // Act
@@ -132,6 +134,25 @@ public sealed class GetDashboardSummaryHandlerTests
         CategoryExpense expense = result.Value.ExpensesByCategory.Should().ContainSingle().Subject;
         expense.Name.Should().Be("Transporte");
         expense.Amount.Should().Be(10m);
+    }
+
+    [Fact]
+    public async Task Should_ShowOnlyPendingAndPaid_When_ListingRecentTransactions()
+    {
+        // Arrange
+        Subcategory fuel = Subcategory(AddCategory("Transporte", TransactionType.Expense, "Combustible"), "Combustible");
+        Subcategory salary = Subcategory(AddCategory("Salario", TransactionType.Income, "Sueldo"), "Sueldo");
+        Transaction pending = AddTransaction(fuel, 10m);
+        Transaction paid = AddTransaction(salary, 100m);
+        AddTransaction(fuel, 20m).Void(CategoryCommandData.Today, CategoryCommandData.UtcNow);
+        AddPlannedExpense(fuel, 40m);
+
+        // Act
+        Result<DashboardSummaryModel> result = await _handler.Handle(new GetDashboardSummaryQuery(), CancellationToken.None);
+
+        // Assert
+        result.Value.RecentTransactions.Select(x => x.TransactionId).Should().BeEquivalentTo([pending.Id, paid.Id]);
+        result.Value.UpcomingPayments.Select(x => x.TransactionId).Should().Equal(pending.Id);
     }
 
     [Fact]
@@ -179,19 +200,24 @@ public sealed class GetDashboardSummaryHandlerTests
 
     private Transaction AddTransaction(Subcategory subcategory, decimal amount)
     {
-        Transaction transaction = Transaction.Create(
-            CategoryCommandData.UserId,
-            "Movement",
-            subcategory,
-            CategoryCommandData.Today,
-            CategoryCommandData.Today,
-            new Money(amount, Currency.Usd),
-            null,
-            null,
-            CategoryCommandData.UtcNow).Value;
+        Transaction transaction = subcategory.Type is TransactionType.Income
+            ? TransactionCommandData.GetPaidTransaction(subcategory, CategoryCommandData.Today, amount)
+            : TransactionCommandData.GetPendingExpense(subcategory, CategoryCommandData.Today, amount);
 
         _transactions.Add(transaction);
 
         return transaction;
     }
+
+    private void AddPlannedExpense(Subcategory subcategory, decimal amount) => _transactions.Add(Transaction.Plan(
+        CategoryCommandData.UserId,
+        TransactionType.Expense,
+        "Planned",
+        subcategory,
+        CategoryCommandData.Today,
+        new Money(amount, Currency.Usd),
+        null,
+        null,
+        null,
+        CategoryCommandData.UtcNow).Value);
 }

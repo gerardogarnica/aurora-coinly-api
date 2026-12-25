@@ -19,9 +19,7 @@ public sealed record TransactionModel(
     TransactionCategoryModel Category,
     TransactionPaymentMethodModel? PaymentMethod,
     TransactionWalletModel? Wallet,
-    string? Notes,
-    bool IsRecurring,
-    int InstallmentNumber);
+    string? Notes);
 
 public sealed record TransactionCategoryModel(
     Guid CategoryId,

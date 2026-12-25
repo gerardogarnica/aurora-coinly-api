@@ -6,7 +6,7 @@ internal sealed class UndoTransactionPaymentHandler(
     IDateTimeService dateTimeService) : ICommandHandler<UndoTransactionPaymentCommand>
 {
     public async Task<Result> Handle(
-        UndoTransactionPaymentCommand request,
+        UndoTransactionPaymentCommand command,
         CancellationToken cancellationToken)
     {
         // Get transaction
@@ -16,8 +16,7 @@ internal sealed class UndoTransactionPaymentHandler(
             .ThenInclude(x => x.Category)
             .Include(x => x.PaymentMethod)
             .Include(x => x.Wallet)
-            .AsSplitQuery()
-            .SingleOrDefaultAsync(x => x.Id == request.Id && x.UserId == userContext.UserId, cancellationToken);
+            .SingleOrDefaultAsync(x => x.Id == command.Id && x.UserId == userContext.UserId, cancellationToken);
 
         if (transaction is null)
         {
@@ -25,7 +24,7 @@ internal sealed class UndoTransactionPaymentHandler(
         }
 
         // Undo payment
-        var result = transaction.UndoPayment(dateTimeService.UtcNow);
+        Result<Transaction> result = transaction.UndoPayment(command.UndoneOn, dateTimeService.UtcNow);
 
         if (!result.IsSuccessful)
         {

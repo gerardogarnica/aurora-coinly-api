@@ -83,7 +83,7 @@ public sealed class ReassignTransactionBudgetHandlerTests
         Budget budget = GetBudget(transport);
         Transaction transaction = TransactionCommandData.GetPaidTransaction(transport.Subcategories.First(), PaymentDate);
         budget.AssignTransaction(transaction);
-        transaction.UndoPayment(TransactionCommandData.UtcNow);
+        transaction.UndoPayment(TransactionCommandData.Today, TransactionCommandData.UtcNow);
         Seed(transaction, budget);
 
         // Act
