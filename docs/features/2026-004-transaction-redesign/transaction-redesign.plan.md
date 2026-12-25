@@ -3350,7 +3350,7 @@ git commit -m "Void transactions and undo credit payments putting the money back
 
 `Confirm` aplica las mismas reglas que `Create`, compartidas en un método privado. `Discard` solo comprueba que se puede: la borra el handler (COI-16.1, COI-16.4, COI-17.1 a COI-17.4).
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Domain.UnitTests/Transactions/TransactionData.cs` (cambios):
 
@@ -3615,9 +3615,9 @@ git commit -m "Void transactions and undo credit payments putting the money back
          var domainEvent = AssertDomainEventWasPublished<TransactionUnpaidEvent>(transaction);
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → errores de compilación `CS0117` (`Transaction.Plan`, `NotPlanned`) y `CS1061` (`Confirm`, `Discard`)
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → errores de compilación `CS0117` (`Transaction.Plan`, `NotPlanned`) y `CS1061` (`Confirm`, `Discard`)
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Domain/Transactions/Transaction.cs` (cambios):
 
@@ -3726,9 +3726,9 @@ git commit -m "Void transactions and undo credit payments putting the money back
  }
 ```
 
-- [ ] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → 337 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → 337 tests, 0 fallos
 
-- [ ] Commit: `Plan transactions, confirm them and tell whether they can be discarded` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Plan transactions, confirm them and tell whether they can be discarded` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Domain/Transactions/Transaction.cs

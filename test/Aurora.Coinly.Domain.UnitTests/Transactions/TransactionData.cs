@@ -12,6 +12,7 @@ internal static class TransactionData
     public static readonly Money Amount = new(10.0m, Currency.Usd);
     public const string? Notes = "Notes of the category";
     public static readonly DateOnly TransactionDate = new(2026, 3, 10);
+    public static readonly DateOnly ExpectedDate = new(2026, 4, 1);
     public static readonly DateTime CreatedOnUtc = new(2026, 3, 10, 12, 0, 0, DateTimeKind.Utc);
     public static readonly DateTime UpdatedOnUtc = new(2026, 3, 15, 12, 0, 0, DateTimeKind.Utc);
 
@@ -65,6 +66,21 @@ internal static class TransactionData
             subcategory,
             transactionDate ?? TransactionDate,
             amount ?? Amount,
+            paymentMethod,
+            wallet,
+            Notes,
+            CreatedOnUtc);
+
+    public static Result<Transaction> PlanTransaction(
+        Subcategory subcategory,
+        PaymentMethod? paymentMethod,
+        Wallet? wallet) => Transaction.Plan(
+            UserData.GetUser().Id,
+            subcategory.Type,
+            Description,
+            subcategory,
+            ExpectedDate,
+            Amount,
             paymentMethod,
             wallet,
             Notes,

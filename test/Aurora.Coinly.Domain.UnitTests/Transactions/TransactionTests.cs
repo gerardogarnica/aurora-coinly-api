@@ -513,6 +513,224 @@ public class TransactionTests : BaseTest
         transaction.WalletId.Should().Be(wallet.Id);
     }
 
+    [Fact]
+    public void Plan_Should_MoveNoMoney()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+        var subcategory = GetSubcategory(TransactionType.Income);
+
+        // Act
+        var result = TransactionData.PlanTransaction(subcategory, null, wallet);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        var transaction = result.Value;
+        transaction.Status.Should().Be(TransactionStatus.Planned);
+        transaction.Description.Should().Be(TransactionData.Description);
+        transaction.SubcategoryId.Should().Be(subcategory.Id);
+        transaction.TransactionDate.Should().Be(TransactionData.ExpectedDate);
+        transaction.MaxPaymentDate.Should().Be(TransactionData.ExpectedDate);
+        transaction.Amount.Should().Be(TransactionData.Amount);
+        transaction.WalletId.Should().Be(wallet.Id);
+        transaction.PaymentDate.Should().BeNull();
+        transaction.PaidOnUtc.Should().BeNull();
+        transaction.DomainEvents.Should().BeEmpty();
+        wallet.Balance.Should().Be(WalletData.InitialBalance);
+        wallet.Operations.Should().ContainSingle();
+    }
+
+    [Theory]
+    [InlineData(TransactionType.Income)]
+    [InlineData(TransactionType.Expense)]
+    public void Plan_Should_Succeed_WhenThereIsNoMethodOrWalletYet(TransactionType type)
+    {
+        // Act
+        var result = TransactionData.PlanTransaction(GetSubcategory(type), null, null);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        result.Value.PaymentMethodId.Should().BeNull();
+        result.Value.WalletId.Should().BeNull();
+    }
+
+    [Fact]
+    public void Plan_Should_NotCheckTheBalance()
+    {
+        // Act
+        var result = TransactionData.PlanTransaction(
+            GetSubcategory(TransactionType.Expense),
+            PaymentMethodData.GetImmediatePaymentMethod(WalletData.GetEmptyWallet()),
+            null);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Plan_Should_Fail_WhenDataIsNotValid()
+    {
+        // Arrange
+        var expense = GetSubcategory(TransactionType.Expense);
+        var income = GetSubcategory(TransactionType.Income);
+        var paymentMethod = PaymentMethodData.GetPaymentMethod();
+        var wallet = WalletData.GetWallet();
+
+        // Act & Assert
+        AssertFails(TransactionData.PlanTransaction(GetArchivedSubcategory(), null, null), CategoryErrors.SubcategoryIsArchived);
+        AssertFails(TransactionData.PlanTransaction(expense, null, wallet), TransactionErrors.WalletNotAllowed);
+        AssertFails(TransactionData.PlanTransaction(income, paymentMethod, null), TransactionErrors.PaymentMethodNotAllowed);
+        AssertFails(TransactionData.PlanTransaction(expense, GetArchivedMethod(), null), PaymentMethodErrors.IsArchived);
+        AssertFails(TransactionData.PlanTransaction(income, null, WalletData.GetArchivedWallet()), WalletErrors.IsArchived);
+    }
+
+    [Fact]
+    public void Confirm_Should_DepositTheRealAmount_WhenItIsAnIncome()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+        var transaction = TransactionData.PlanTransaction(GetSubcategory(TransactionType.Income), null, wallet).Value;
+
+        // Act
+        var result = transaction.Confirm(TransactionDate, 25m, null, null, TransactionData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        transaction.TransactionDate.Should().Be(TransactionDate);
+        transaction.Amount.Should().Be(new Money(25m, Currency.Usd));
+        transaction.UpdatedOnUtc.Should().Be(TransactionData.UpdatedOnUtc);
+        AssertIsPaid(transaction, wallet, TransactionDate, 125m, TransactionData.UpdatedOnUtc);
+    }
+
+    [Fact]
+    public void Confirm_Should_LeaveItPending_WhenPaymentMethodIsCredit()
+    {
+        // Arrange
+        var paymentMethod = PaymentMethodData.GetPaymentMethod();
+        var transaction = TransactionData.PlanTransaction(GetSubcategory(TransactionType.Expense), paymentMethod, null).Value;
+
+        // Act
+        var result = transaction.Confirm(TransactionDate, 10m, null, null, TransactionData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        AssertIsPending(transaction);
+        transaction.MaxPaymentDate.Should().Be(paymentMethod.GetMaxPaymentDate(TransactionDate));
+        transaction.DomainEvents.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Confirm_Should_UseTheOtherMethod_WhenItIsGiven()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+        var paymentMethod = PaymentMethodData.GetImmediatePaymentMethod(wallet);
+        var transaction = TransactionData.PlanTransaction(
+            GetSubcategory(TransactionType.Expense),
+            PaymentMethodData.GetPaymentMethod(),
+            null).Value;
+
+        // Act
+        var result = transaction.Confirm(TransactionDate, 10m, paymentMethod, null, TransactionData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        transaction.PaymentMethodId.Should().Be(paymentMethod.Id);
+        AssertIsPaid(transaction, wallet, TransactionDate, 90m, TransactionData.UpdatedOnUtc);
+    }
+
+    [Fact]
+    public void Confirm_Should_LeaveItPlanned_WhenThereIsNoMethodOrWallet()
+    {
+        AssertConfirmationFails(GetSubcategory(TransactionType.Expense), null, null, TransactionErrors.PaymentMethodRequired);
+        AssertConfirmationFails(GetSubcategory(TransactionType.Income), null, null, TransactionErrors.WalletRequired);
+    }
+
+    [Fact]
+    public void Confirm_Should_LeaveItPlanned_WhenWalletDoesNotAcceptIt()
+    {
+        // Arrange
+        var expense = GetSubcategory(TransactionType.Expense);
+        var empty = WalletData.GetEmptyWallet();
+        var euros = WalletData.GetWallet(new Money(100m, Currency.Eur), false);
+
+        // Act & Assert
+        AssertConfirmationFails(expense, PaymentMethodData.GetImmediatePaymentMethod(empty), null, WalletErrors.InsufficientFunds);
+        AssertConfirmationFails(GetSubcategory(TransactionType.Income), null, euros, WalletErrors.CurrenciesNotMatch);
+    }
+
+    [Fact]
+    public void Confirm_Should_LeaveItPlanned_WhenSomethingWasArchivedLater()
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+        var paymentMethod = PaymentMethodData.GetPaymentMethod();
+        var withArchivedSubcategory = TransactionData.PlanTransaction(category.Subcategories.First(), paymentMethod, null).Value;
+        var withArchivedMethod = TransactionData.PlanTransaction(GetSubcategory(TransactionType.Expense), paymentMethod, null).Value;
+
+        // Act
+        category.ArchiveSubcategory(withArchivedSubcategory.SubcategoryId, CategoryData.UpdatedOnUtc);
+        paymentMethod.Archive(PaymentMethodData.UpdatedOnUtc);
+
+        // Assert
+        AssertConfirmationFails(withArchivedSubcategory, CategoryErrors.SubcategoryIsArchived);
+        AssertConfirmationFails(withArchivedMethod, PaymentMethodErrors.IsArchived);
+    }
+
+    [Fact]
+    public void Planned_Should_NotBePaidVoidedOrUndone()
+    {
+        // Arrange
+        var transaction = TransactionData.PlanTransaction(GetSubcategory(TransactionType.Expense), null, null).Value;
+
+        // Act & Assert
+        AssertFails(
+            transaction.Pay(WalletData.GetWallet(), TransactionDate, TransactionData.UpdatedOnUtc),
+            TransactionErrors.NotPending);
+        AssertFails(transaction.Void(RevertedOn, TransactionData.UpdatedOnUtc), TransactionErrors.IsPlanned);
+        AssertFails(transaction.UndoPayment(RevertedOn, TransactionData.UpdatedOnUtc), TransactionErrors.NotPaid);
+        transaction.Discard().IsSuccessful.Should().BeTrue();
+        transaction.Status.Should().Be(TransactionStatus.Planned);
+    }
+
+    [Fact]
+    public void ConfirmAndDiscard_Should_Fail_WhenItIsNotPlanned()
+    {
+        // Arrange
+        var pending = GetPendingExpense();
+        var paid = TransactionData.GetPaidTransaction(TransactionType.Income, WalletData.GetWallet());
+        var voided = GetPendingExpense();
+        voided.Void(RevertedOn, TransactionData.UpdatedOnUtc);
+
+        // Act & Assert
+        foreach (var transaction in new[] { pending, paid, voided })
+        {
+            AssertFails(
+                transaction.Confirm(TransactionDate, 10m, null, null, TransactionData.UpdatedOnUtc),
+                TransactionErrors.NotPlanned);
+            transaction.Discard().Error.Should().Be(TransactionErrors.NotPlanned);
+        }
+    }
+
+    private static void AssertConfirmationFails(
+        Subcategory subcategory,
+        PaymentMethod? paymentMethod,
+        Wallet? wallet,
+        BaseError error) => AssertConfirmationFails(
+            TransactionData.PlanTransaction(subcategory, paymentMethod, wallet).Value,
+            error);
+
+    private static void AssertConfirmationFails(Transaction transaction, BaseError error)
+    {
+        AssertFails(transaction.Confirm(TransactionDate, 25m, null, null, TransactionData.UpdatedOnUtc), error);
+
+        transaction.Status.Should().Be(TransactionStatus.Planned);
+        transaction.TransactionDate.Should().Be(TransactionData.ExpectedDate);
+        transaction.Amount.Should().Be(TransactionData.Amount);
+        transaction.UpdatedOnUtc.Should().BeNull();
+        transaction.DomainEvents.Should().BeEmpty();
+    }
+
     private static void AssertUnpaidEvent(Transaction transaction)
     {
         var domainEvent = AssertDomainEventWasPublished<TransactionUnpaidEvent>(transaction);

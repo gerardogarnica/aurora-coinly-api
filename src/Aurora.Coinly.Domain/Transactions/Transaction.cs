@@ -92,6 +92,87 @@ public sealed class Transaction : BaseEntity
         return transaction.Settle(transactionDate, amount, paymentMethod, wallet, createdOnUtc);
     }
 
+    // Writes down something that hasn't happened yet: it moves no money, and TransactionDate is the expected date
+    public static Result<Transaction> Plan(
+        Guid userId,
+        TransactionType type,
+        string description,
+        Subcategory subcategory,
+        DateOnly expectedDate,
+        Money amount,
+        PaymentMethod? paymentMethod,
+        Wallet? wallet,
+        string? notes,
+        DateTime createdOnUtc)
+    {
+        BaseError? error = ValidateDescription(description)
+            ?? ValidateSubcategory(type, subcategory)
+            ?? ValidatePaymentSource(type, paymentMethod, wallet, isRequired: false)
+            ?? ValidateIsActive(paymentMethod, wallet);
+
+        if (error is not null)
+        {
+            return Result.Fail<Transaction>(error);
+        }
+
+        return new Transaction(
+            Guid.NewGuid(),
+            userId,
+            description.Trim(),
+            subcategory,
+            expectedDate,
+            amount,
+            paymentMethod,
+            wallet,
+            notes,
+            createdOnUtc);
+    }
+
+    // The same rules as Create, with the real date and amount. Without other method or wallet, the planned one is used
+    public Result<Transaction> Confirm(
+        DateOnly transactionDate,
+        decimal amount,
+        PaymentMethod? paymentMethod,
+        Wallet? wallet,
+        DateTime confirmedOnUtc)
+    {
+        if (Status is not TransactionStatus.Planned)
+        {
+            return Result.Fail<Transaction>(TransactionErrors.NotPlanned);
+        }
+
+        PaymentMethod? confirmedMethod = paymentMethod ?? PaymentMethod;
+        Wallet? confirmedWallet = wallet ?? Wallet;
+
+        BaseError? error = ValidateSubcategory(Type, Subcategory)
+            ?? ValidatePaymentSource(Type, confirmedMethod, confirmedWallet, isRequired: true)
+            ?? ValidateIsActive(confirmedMethod, confirmedWallet);
+
+        if (error is not null)
+        {
+            return Result.Fail<Transaction>(error);
+        }
+
+        Result<Transaction> result = Settle(
+            transactionDate,
+            new Money(amount, Amount.Currency),
+            confirmedMethod,
+            confirmedWallet,
+            confirmedOnUtc);
+
+        if (result.IsSuccessful)
+        {
+            UpdatedOnUtc = confirmedOnUtc;
+        }
+
+        return result;
+    }
+
+    // Only tells whether it can be deleted: it never happened, so nothing refers to it
+    public Result Discard() => Status is TransactionStatus.Planned
+        ? Result.Ok()
+        : Result.Fail(TransactionErrors.NotPlanned);
+
     public Result<Transaction> Pay(Wallet wallet, DateOnly paymentDate, DateTime paidOnUtc)
     {
         if (Status is not TransactionStatus.Pending)

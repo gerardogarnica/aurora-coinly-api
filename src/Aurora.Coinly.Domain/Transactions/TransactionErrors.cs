@@ -53,4 +53,8 @@ public static class TransactionErrors
     public static readonly BaseError IsPlanned = BaseError.Validation(
         "Transaction.IsPlanned",
         "The transaction is planned; discard it instead");
+
+    public static readonly BaseError NotPlanned = BaseError.Validation(
+        "Transaction.NotPlanned",
+        "The transaction is not in planned status");
 }
