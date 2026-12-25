@@ -3751,7 +3751,7 @@ git commit -m "Plan transactions, confirm them and tell whether they can be disc
 
 Recibe todos los datos. Si cambia uno que el estado no permite, falla y no cambia nada. Lo archivado solo se rechaza si es distinto de lo que ya tenía (COI-15.1 a COI-15.4, COI-16.3).
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Domain.UnitTests/Transactions/TransactionTests.cs` (cambios):
 
@@ -4057,9 +4057,9 @@ Recibe todos los datos. Si cambia uno que el estado no permite, falla y no cambi
          PaymentMethod? paymentMethod,
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → errores de compilación `CS0117` (`PaidDataNotEditable`, `CreditMethodRequired`), `CS1061` (`Update`) y `CS0246` (`TransactionRecategorizedEvent`)
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → errores de compilación `CS0117` (`PaidDataNotEditable`, `CreditMethodRequired`), `CS1061` (`Update`) y `CS0246` (`TransactionRecategorizedEvent`)
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Domain/Transactions/Events/TransactionRecategorizedEvent.cs` (nuevo):
 
@@ -4240,9 +4240,9 @@ public sealed class TransactionRecategorizedEvent(Guid transactionId) : DomainEv
  }
 ```
 
-- [ ] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → 352 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → 352 tests, 0 fallos
 
-- [ ] Commit: `Edit a transaction according to its status` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Edit a transaction according to its status` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Domain/Transactions/Events/TransactionRecategorizedEvent.cs

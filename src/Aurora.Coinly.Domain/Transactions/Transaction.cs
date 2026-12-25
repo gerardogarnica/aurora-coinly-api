@@ -196,6 +196,51 @@ public sealed class Transaction : BaseEntity
         return this;
     }
 
+    // What can change depends on the status: everything when planned or pending; when paid, only what moves no money
+    public Result<Transaction> Update(
+        string description,
+        Subcategory subcategory,
+        DateOnly transactionDate,
+        Money amount,
+        PaymentMethod? paymentMethod,
+        Wallet? wallet,
+        string? notes,
+        DateOnly today,
+        DateTime updatedOnUtc)
+    {
+        if (Status is TransactionStatus.Voided)
+        {
+            return Result.Fail<Transaction>(TransactionErrors.IsVoided);
+        }
+
+        BaseError? error = ValidateDescription(description)
+            ?? ValidateNewSubcategory(subcategory)
+            ?? ValidateNewPaymentData(transactionDate, amount, paymentMethod, wallet, today);
+
+        if (error is not null)
+        {
+            return Result.Fail<Transaction>(error);
+        }
+
+        bool changesCategory = subcategory.CategoryId != Subcategory.CategoryId;
+
+        Description = description.Trim();
+        Notes = notes;
+        UpdatedOnUtc = updatedOnUtc;
+        SetSubcategory(subcategory);
+
+        if (!IsPaid)
+        {
+            UpdatePaymentData(transactionDate, amount, paymentMethod, wallet);
+        }
+        else if (changesCategory)
+        {
+            AddDomainEvent(new TransactionRecategorizedEvent(Id));
+        }
+
+        return this;
+    }
+
     // Needs Wallet loaded when it is paid
     public Result<Transaction> Void(DateOnly voidedOn, DateTime voidedOnUtc)
     {
@@ -331,6 +376,84 @@ public sealed class Transaction : BaseEntity
         WalletId = wallet?.Id;
         Wallet = wallet;
     }
+
+    private void UpdatePaymentData(
+        DateOnly transactionDate,
+        Money amount,
+        PaymentMethod? paymentMethod,
+        Wallet? wallet)
+    {
+        // The maximum date of a pending expense only moves when what it depends on changes
+        bool keepsMaxPaymentDate = Status is TransactionStatus.Pending
+            && transactionDate == TransactionDate
+            && paymentMethod?.Id == PaymentMethodId;
+
+        DateOnly maxPaymentDate = keepsMaxPaymentDate ? MaxPaymentDate : GetMaxPaymentDate(transactionDate, paymentMethod);
+
+        SetPaymentData(transactionDate, amount, paymentMethod, wallet);
+        MaxPaymentDate = maxPaymentDate;
+    }
+
+    // Until it is confirmed, the maximum date of a planned one is its expected date
+    private DateOnly GetMaxPaymentDate(DateOnly transactionDate, PaymentMethod? paymentMethod) =>
+        Status is TransactionStatus.Pending && paymentMethod is not null
+            ? paymentMethod.GetMaxPaymentDate(transactionDate)
+            : transactionDate;
+
+    private BaseError? ValidateNewSubcategory(Subcategory subcategory)
+    {
+        if (subcategory.Id != SubcategoryId)
+        {
+            return ValidateSubcategory(Type, subcategory);
+        }
+
+        return null;
+    }
+
+    private BaseError? ValidateNewPaymentData(
+        DateOnly transactionDate,
+        Money amount,
+        PaymentMethod? paymentMethod,
+        Wallet? wallet,
+        DateOnly today)
+    {
+        if (IsPaid)
+        {
+            bool isUnchanged = transactionDate == TransactionDate
+                && amount == Amount
+                && paymentMethod?.Id == PaymentMethodId
+                && wallet?.Id == WalletId;
+
+            return isUnchanged ? null : TransactionErrors.PaidDataNotEditable;
+        }
+
+        bool isPending = Status is TransactionStatus.Pending;
+
+        return ValidateNewDate(transactionDate, today)
+            ?? ValidatePaymentSource(Type, paymentMethod, wallet, isRequired: isPending)
+            ?? ValidateIsCredit(paymentMethod, isPending)
+            ?? ValidateIsActive(
+                paymentMethod?.Id == PaymentMethodId ? null : paymentMethod,
+                wallet?.Id == WalletId ? null : wallet);
+    }
+
+    // Today is in UTC, so the person's local day can still be yesterday
+    private BaseError? ValidateNewDate(DateOnly transactionDate, DateOnly today)
+    {
+        if (Status is TransactionStatus.Pending)
+        {
+            return transactionDate > today ? TransactionErrors.DateInFuture : null;
+        }
+
+        return transactionDate != TransactionDate && transactionDate < today.AddDays(-1)
+            ? TransactionErrors.ExpectedDateInPast
+            : null;
+    }
+
+    private static BaseError? ValidateIsCredit(PaymentMethod? paymentMethod, bool isRequired) =>
+        isRequired && paymentMethod?.Type is not PaymentMethodType.Credit
+            ? TransactionErrors.CreditMethodRequired
+            : null;
 
     private BaseError? ValidateMovement(Wallet wallet, Money amount) => Type is TransactionType.Income
         ? wallet.ValidateDeposit(amount)

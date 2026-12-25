@@ -57,4 +57,20 @@ public static class TransactionErrors
     public static readonly BaseError NotPlanned = BaseError.Validation(
         "Transaction.NotPlanned",
         "The transaction is not in planned status");
+
+    public static readonly BaseError PaidDataNotEditable = BaseError.Validation(
+        "Transaction.PaidDataNotEditable",
+        "The date, amount, currency, payment method and wallet of a paid transaction cannot be changed");
+
+    public static readonly BaseError CreditMethodRequired = BaseError.Validation(
+        "Transaction.CreditMethodRequired",
+        "A pending expense needs a credit payment method");
+
+    public static readonly BaseError DateInFuture = BaseError.Validation(
+        "Transaction.DateInFuture",
+        "The transaction date must be today or in the past");
+
+    public static readonly BaseError ExpectedDateInPast = BaseError.Validation(
+        "Transaction.ExpectedDateInPast",
+        "The expected date must be today or in the future");
 }

@@ -11,6 +11,7 @@ public class TransactionTests : BaseTest
 {
     private static readonly DateOnly TransactionDate = TransactionData.TransactionDate;
     private static readonly DateOnly RevertedOn = new(2026, 3, 15);
+    private static readonly DateOnly Today = new(2026, 3, 15);
 
     [Fact]
     public void Create_Should_LeaveItPending_WhenPaymentMethodIsCredit()
@@ -710,6 +711,290 @@ public class TransactionTests : BaseTest
                 TransactionErrors.NotPlanned);
             transaction.Discard().Error.Should().Be(TransactionErrors.NotPlanned);
         }
+    }
+
+    [Fact]
+    public void Update_Should_ChangeEverything_WhenItIsPending()
+    {
+        // Arrange
+        var transaction = GetPendingExpense();
+        var subcategory = GetSubcategory(TransactionType.Expense);
+        var paymentMethod = PaymentMethodData.GetPaymentMethod();
+        var newDate = new DateOnly(2026, 2, 25);
+        var newAmount = new Money(35m, Currency.Eur);
+
+        // Act
+        var result = transaction.Update(
+            "  Other description  ",
+            subcategory,
+            newDate,
+            newAmount,
+            paymentMethod,
+            null,
+            "Other notes",
+            Today,
+            TransactionData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        transaction.Description.Should().Be("Other description");
+        transaction.SubcategoryId.Should().Be(subcategory.Id);
+        transaction.TransactionDate.Should().Be(newDate);
+        transaction.Amount.Should().Be(newAmount);
+        transaction.PaymentMethodId.Should().Be(paymentMethod.Id);
+        transaction.MaxPaymentDate.Should().Be(paymentMethod.GetMaxPaymentDate(newDate));
+        transaction.Notes.Should().Be("Other notes");
+        transaction.UpdatedOnUtc.Should().Be(TransactionData.UpdatedOnUtc);
+        AssertIsPending(transaction);
+        transaction.DomainEvents.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Update_Should_KeepMaxPaymentDate_WhenDateAndMethodAreTheSame()
+    {
+        // Arrange: the billing cycle of the method changes after the expense was created
+        var paymentMethod = PaymentMethodData.GetPaymentMethod();
+        var transaction = GetPendingExpense(paymentMethod);
+        var maxPaymentDate = transaction.MaxPaymentDate;
+        paymentMethod.Update(
+            PaymentMethodData.Name,
+            null,
+            BillingCycle.Create(1, 28).Value,
+            null,
+            PaymentMethodData.UpdatedOnUtc);
+
+        // Act
+        var result = Update(transaction, amount: new Money(12m, Currency.Usd));
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        transaction.Amount.Amount.Should().Be(12m);
+        transaction.MaxPaymentDate.Should().Be(maxPaymentDate);
+        transaction.MaxPaymentDate.Should().NotBe(paymentMethod.GetMaxPaymentDate(TransactionDate));
+    }
+
+    [Fact]
+    public void Update_Should_ChangeNothing_WhenPendingDataIsNotValid()
+    {
+        // Arrange
+        var immediate = PaymentMethodData.GetImmediatePaymentMethod();
+        var income = GetSubcategory(TransactionType.Income);
+
+        // Act & Assert
+        AssertPendingUpdateFails(x => Update(x, date: Today.AddDays(1)), TransactionErrors.DateInFuture);
+        AssertPendingUpdateFails(x => Update(x, paymentMethod: immediate), TransactionErrors.CreditMethodRequired);
+        AssertPendingUpdateFails(x => Update(x, paymentMethod: GetArchivedMethod()), PaymentMethodErrors.IsArchived);
+        AssertPendingUpdateFails(x => Update(x, wallet: WalletData.GetWallet()), TransactionErrors.WalletNotAllowed);
+        AssertPendingUpdateFails(x => Update(x, subcategory: income), CategoryErrors.InvalidType);
+        AssertPendingUpdateFails(x => Update(x, subcategory: GetArchivedSubcategory()), CategoryErrors.SubcategoryIsArchived);
+        AssertPendingUpdateFails(x => Update(x, description: " "), TransactionErrors.DescriptionRequired);
+    }
+
+    [Fact]
+    public void Update_Should_KeepWhatWasArchivedLater()
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+        var paymentMethod = PaymentMethodData.GetPaymentMethod();
+        var transaction = TransactionData.GetTransaction(category, paymentMethod);
+        category.Archive(CategoryData.UpdatedOnUtc);
+        paymentMethod.Archive(PaymentMethodData.UpdatedOnUtc);
+
+        // Act
+        var result = Update(transaction, description: "Other description");
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        transaction.Description.Should().Be("Other description");
+    }
+
+    [Theory]
+    [InlineData(TransactionType.Income)]
+    [InlineData(TransactionType.Expense)]
+    public void Update_Should_ChangeWhatMovesNoMoney_WhenItIsPaid(TransactionType type)
+    {
+        // Arrange
+        var category = CategoryData.GetCategory(type);
+        var wallet = WalletData.GetWallet();
+        var transaction = TransactionData.GetPaidTransaction(category.Subcategories.First(), wallet);
+        var balance = wallet.Balance;
+        var subcategory = category.Subcategories.Last();
+        transaction.ClearDomainEvents();
+
+        // Act
+        var result = Update(transaction, description: "Other description", subcategory: subcategory);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        transaction.Description.Should().Be("Other description");
+        transaction.SubcategoryId.Should().Be(subcategory.Id);
+        transaction.IsPaid.Should().BeTrue();
+        transaction.WalletId.Should().Be(wallet.Id);
+        transaction.PaymentDate.Should().Be(TransactionDate);
+        wallet.Balance.Should().Be(balance);
+        transaction.DomainEvents.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Update_Should_RaiseTransactionRecategorizedEvent_WhenPaidOneChangesCategory()
+    {
+        // Arrange
+        var transaction = TransactionData.GetPaidTransaction(TransactionType.Expense, WalletData.GetWallet());
+
+        // Act
+        var result = Update(transaction, subcategory: GetSubcategory(TransactionType.Expense));
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        AssertDomainEventWasPublished<TransactionRecategorizedEvent>(transaction).TransactionId.Should().Be(transaction.Id);
+    }
+
+    [Fact]
+    public void Update_Should_Fail_WhenPaidOneChangesWhatMovedTheMoney()
+    {
+        // Arrange
+        var transaction = TransactionData.GetPaidTransaction(TransactionType.Expense, WalletData.GetWallet());
+        var otherMethod = PaymentMethodData.GetPaymentMethod();
+
+        // Act & Assert
+        AssertFails(Update(transaction, date: TransactionDate.AddDays(-1)), TransactionErrors.PaidDataNotEditable);
+        AssertFails(Update(transaction, amount: new Money(11m, Currency.Usd)), TransactionErrors.PaidDataNotEditable);
+        AssertFails(Update(transaction, amount: new Money(10m, Currency.Eur)), TransactionErrors.PaidDataNotEditable);
+        AssertFails(Update(transaction, paymentMethod: otherMethod), TransactionErrors.PaidDataNotEditable);
+        AssertFails(Update(transaction, wallet: WalletData.GetWallet()), TransactionErrors.PaidDataNotEditable);
+        transaction.TransactionDate.Should().Be(TransactionDate);
+        transaction.Amount.Should().Be(TransactionData.Amount);
+        transaction.UpdatedOnUtc.Should().BeNull();
+    }
+
+    [Fact]
+    public void Update_Should_ChangeEverything_WhenItIsPlanned()
+    {
+        // Arrange
+        var transaction = TransactionData.PlanTransaction(
+            GetSubcategory(TransactionType.Expense),
+            PaymentMethodData.GetPaymentMethod(),
+            null).Value;
+        var newDate = TransactionData.ExpectedDate.AddMonths(1);
+
+        // Act
+        var result = transaction.Update(
+            "Other description",
+            GetSubcategory(TransactionType.Expense),
+            newDate,
+            new Money(35m, Currency.Eur),
+            null,
+            null,
+            null,
+            Today,
+            TransactionData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        transaction.Status.Should().Be(TransactionStatus.Planned);
+        transaction.TransactionDate.Should().Be(newDate);
+        transaction.MaxPaymentDate.Should().Be(newDate);
+        transaction.Amount.Should().Be(new Money(35m, Currency.Eur));
+        transaction.PaymentMethodId.Should().BeNull();
+        transaction.Notes.Should().BeNull();
+        transaction.DomainEvents.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData(-2, false)]
+    [InlineData(-1, true)]
+    [InlineData(0, true)]
+    public void Update_Should_CheckTheNewExpectedDate_WhenItIsPlanned(int daysFromToday, bool isAccepted)
+    {
+        // Arrange
+        var transaction = TransactionData.PlanTransaction(GetSubcategory(TransactionType.Expense), null, null).Value;
+
+        // Act
+        var result = Update(transaction, date: Today.AddDays(daysFromToday));
+
+        // Assert
+        result.IsSuccessful.Should().Be(isAccepted);
+        result.Error.Should().Be(isAccepted ? BaseError.None : TransactionErrors.ExpectedDateInPast);
+    }
+
+    [Fact]
+    public void Update_Should_KeepAnExpectedDateThatAlreadyPassed()
+    {
+        // Arrange
+        var transaction = TransactionData.PlanTransaction(GetSubcategory(TransactionType.Expense), null, null).Value;
+
+        // Act
+        var result = transaction.Update(
+            "Other description",
+            transaction.Subcategory,
+            transaction.TransactionDate,
+            transaction.Amount,
+            null,
+            null,
+            null,
+            TransactionData.ExpectedDate.AddDays(10),
+            TransactionData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Update_Should_OnlyRejectAnArchivedWallet_WhenItIsNew()
+    {
+        // Arrange
+        var wallet = WalletData.GetEmptyWallet();
+        var transaction = TransactionData.PlanTransaction(GetSubcategory(TransactionType.Income), null, wallet).Value;
+        wallet.Archive(WalletData.UpdatedOnUtc);
+
+        // Act & Assert
+        Update(transaction, description: "Other description").IsSuccessful.Should().BeTrue();
+        AssertFails(Update(transaction, wallet: WalletData.GetArchivedWallet()), WalletErrors.IsArchived);
+    }
+
+    [Fact]
+    public void Update_Should_Fail_WhenItIsVoided()
+    {
+        // Arrange
+        var transaction = GetPendingExpense();
+        transaction.Void(RevertedOn, TransactionData.UpdatedOnUtc);
+
+        // Act & Assert
+        AssertFails(Update(transaction, description: "Other description"), TransactionErrors.IsVoided);
+        transaction.Description.Should().Be(TransactionData.Description);
+    }
+
+    // Changes only what is given, like a client that sends the rest back untouched
+    private static Result<Transaction> Update(
+        Transaction transaction,
+        string? description = null,
+        Subcategory? subcategory = null,
+        DateOnly? date = null,
+        Money? amount = null,
+        PaymentMethod? paymentMethod = null,
+        Wallet? wallet = null) => transaction.Update(
+            description ?? transaction.Description,
+            subcategory ?? transaction.Subcategory,
+            date ?? transaction.TransactionDate,
+            amount ?? transaction.Amount,
+            paymentMethod ?? transaction.PaymentMethod,
+            wallet ?? transaction.Wallet,
+            transaction.Notes,
+            Today,
+            TransactionData.UpdatedOnUtc);
+
+    private static void AssertPendingUpdateFails(Func<Transaction, Result<Transaction>> update, BaseError error)
+    {
+        var transaction = GetPendingExpense();
+        var subcategoryId = transaction.SubcategoryId;
+
+        AssertFails(update(transaction), error);
+
+        AssertIsPending(transaction);
+        transaction.Description.Should().Be(TransactionData.Description);
+        transaction.SubcategoryId.Should().Be(subcategoryId);
+        transaction.TransactionDate.Should().Be(TransactionDate);
+        transaction.UpdatedOnUtc.Should().BeNull();
     }
 
     private static void AssertConfirmationFails(
