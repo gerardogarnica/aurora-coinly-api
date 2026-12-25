@@ -1610,7 +1610,7 @@ git commit -m "Let a monthly summary replace its totals"
 
 Vuelve a sumar en SQL lo pagado en el mes, una vez por moneda, y crea los meses que falten. Con `PreviousPaymentDate` recalcula también el mes del que salió (COI-13.2, COI-14.2).
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Summary/RecalculateMonth/RecalculateMonthlySummaryHandlerTests.cs` (nuevo):
 
@@ -1790,9 +1790,9 @@ public sealed class RecalculateMonthlySummaryHandlerTests
 }
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → errores de compilación `CS0234` y `CS0246` (`Summary.RecalculateMonth`, `RecalculateMonthlySummaryHandler`)
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → errores de compilación `CS0234` y `CS0246` (`Summary.RecalculateMonth`, `RecalculateMonthlySummaryHandler`)
 
-- [ ] Implementar
+- [x] Implementar
 
 Se borran:
 
@@ -2029,9 +2029,9 @@ public sealed class MonthlySummary : BaseEntity
 }
 ```
 
-- [ ] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 511 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 511 tests, 0 fallos
 
-- [ ] Commit: `Recalculate the monthly summary from the paid transactions` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Recalculate the monthly summary from the paid transactions` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 # Los borrados ya están preparados con git rm
