@@ -6620,7 +6620,7 @@ git commit -m "Void transactions registered by mistake"
 
 La lista y el detalle tienen cada uno su respuesta. `isOverdue` se calcula en SQL con el día que envía el cliente, o con hoy en UTC si no lo envía. Sin estado, la lista oculta las anuladas (COI-18.1 a COI-18.5).
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Transactions/GetById/GetTransactionByIdHandlerTests.cs` (nuevo):
 
@@ -6930,9 +6930,9 @@ public sealed class TransactionQueryValidatorTests
 }
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → errores de compilación `CS0246` (`TransactionSummaryResponse`, `TransactionResponse`), `CS0117` (`GetTransactionListQuery.WalletId`) y `CS1729` (`GetTransactionByIdQuery`)
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → errores de compilación `CS0246` (`TransactionSummaryResponse`, `TransactionResponse`), `CS0117` (`GetTransactionListQuery.WalletId`) y `CS1729` (`GetTransactionByIdQuery`)
 
-- [ ] Implementar
+- [x] Implementar
 
 Se borran:
 
@@ -7297,9 +7297,9 @@ public sealed record TransactionSummaryWalletResponse(
     string Color);
 ```
 
-- [ ] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 220 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 220 tests, 0 fallos
 
-- [ ] Commit: `Filter transactions by wallet and type and flag the overdue ones` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Filter transactions by wallet and type and flag the overdue ones` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 # Los borrados ya están preparados con git rm

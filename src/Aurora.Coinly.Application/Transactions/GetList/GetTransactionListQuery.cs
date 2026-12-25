@@ -7,4 +7,7 @@ public sealed record GetTransactionListQuery(
     Guid? CategoryId,
     Guid? SubcategoryId,
     Guid? PaymentMethodId,
-    DisplayDateType DisplayDateType) : IQuery<IReadOnlyCollection<TransactionModel>>;
+    Guid? WalletId,
+    TransactionType? Type,
+    DisplayDateType DisplayDateType,
+    DateOnly? Today) : IQuery<IReadOnlyCollection<TransactionSummaryResponse>>;

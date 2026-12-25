@@ -1,3 +1,5 @@
-﻿namespace Aurora.Coinly.Application.Transactions.GetById;
+namespace Aurora.Coinly.Application.Transactions.GetById;
 
-public sealed record GetTransactionByIdQuery(Guid Id) : IQuery<TransactionModel>;
+public sealed record GetTransactionByIdQuery(
+    Guid Id,
+    DateOnly? Today) : IQuery<TransactionResponse>;

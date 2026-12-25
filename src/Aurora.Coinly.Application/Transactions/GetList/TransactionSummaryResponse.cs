@@ -1,6 +1,6 @@
-﻿namespace Aurora.Coinly.Application.Transactions;
+namespace Aurora.Coinly.Application.Transactions.GetList;
 
-public sealed record TransactionModel(
+public sealed record TransactionSummaryResponse(
     Guid TransactionId,
     string Description,
     DateOnly TransactionDate,
@@ -16,12 +16,13 @@ public sealed record TransactionModel(
     [property: JsonConverter(typeof(JsonStringEnumConverter))]
     TransactionStatus Status,
     bool IsPaid,
-    TransactionCategoryModel Category,
-    TransactionPaymentMethodModel? PaymentMethod,
-    TransactionWalletModel? Wallet,
+    bool IsOverdue,
+    TransactionSummaryCategoryResponse Category,
+    TransactionSummaryPaymentMethodResponse? PaymentMethod,
+    TransactionSummaryWalletResponse? Wallet,
     string? Notes);
 
-public sealed record TransactionCategoryModel(
+public sealed record TransactionSummaryCategoryResponse(
     Guid CategoryId,
     string CategoryName,
     Guid SubcategoryId,
@@ -31,13 +32,13 @@ public sealed record TransactionCategoryModel(
     string Icon,
     string Color);
 
-public sealed record TransactionPaymentMethodModel(
+public sealed record TransactionSummaryPaymentMethodResponse(
     Guid PaymentMethodId,
     string Name,
     [property: JsonConverter(typeof(JsonStringEnumConverter))]
     PaymentMethodType Type);
 
-public sealed record TransactionWalletModel(
+public sealed record TransactionSummaryWalletResponse(
     Guid WalletId,
     string Name,
     [property: JsonConverter(typeof(JsonStringEnumConverter))]
