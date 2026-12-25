@@ -39,6 +39,13 @@ public sealed class MonthlySummary : BaseEntity
         return summaries;
     }
 
+    // The totals are always the sum of what was paid that month, never a running count
+    public void SetTotals(decimal totalIncome, decimal totalExpense)
+    {
+        TotalIncome = totalIncome;
+        TotalExpense = totalExpense;
+    }
+
     public Result<MonthlySummary> ApplyTransaction(Transaction transaction)
     {
         if (!transaction.IsPaid)

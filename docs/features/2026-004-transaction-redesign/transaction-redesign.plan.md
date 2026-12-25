@@ -1508,7 +1508,7 @@ git commit -m "Reassign a transaction to its budget instead of adding and removi
 
 El resumen gana `SetTotals`. Sumar y restar se quitan en la tarea siguiente, cuando nadie los use.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Domain.UnitTests/Summary/MonthlySummaryTests.cs` (nuevo):
 
@@ -1559,9 +1559,9 @@ public class MonthlySummaryTests : BaseTest
 }
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → errores de compilación `CS1061` (`MonthlySummary.SetTotals`)
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → errores de compilación `CS1061` (`MonthlySummary.SetTotals`)
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Domain/Summary/MonthlySummary.cs` (cambios):
 
@@ -1582,9 +1582,9 @@ public class MonthlySummaryTests : BaseTest
          if (!transaction.IsPaid)
 ```
 
-- [ ] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 504 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 504 tests, 0 fallos
 
-- [ ] Commit: `Let a monthly summary replace its totals` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Let a monthly summary replace its totals` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Domain/Summary/MonthlySummary.cs
