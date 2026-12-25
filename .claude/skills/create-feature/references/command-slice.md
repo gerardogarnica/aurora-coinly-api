@@ -213,9 +213,9 @@ RuleFor(x => x.Email)
     .EmailAddress();
 
 // Conditional
-RuleFor(x => x.MaxPaymentDate)
-    .NotEmpty()
-    .When(x => x.IsRecurring);
+RuleFor(x => x.StatementCutoffDay)
+    .NotNull()
+    .When(x => x.Type is PaymentMethodType.Credit);
 
 // Custom
 RuleFor(x => x.EndDate)

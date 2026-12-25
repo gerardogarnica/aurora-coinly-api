@@ -16,7 +16,7 @@ Enums are persisted as strings (`HasConversion<string>().HasMaxLength(40)`), so 
 
 - A value object is a `sealed record` that implements the marker `IValueObject`, with a private constructor (or a positional record, like `Money`) and a static factory. The architecture tests enforce all three, and fail for any public record in Domain (outside `Abstractions`, other than events) that lacks the marker.
 - A factory that validates returns `Result<T>` and never throws: `Color.Create`, `DateRange.Create`, `Email.Create` and `Password.Create` fail with errors from `ColorErrors`, `DateRangeErrors`, `EmailErrors` and `PasswordErrors`. Handlers check `IsSuccessful` and return the error, even when a validator already covers the input: the factory is the invariant, and not every command or query has a validator. Domain code that builds a value from input it controls (`BudgetPeriodService`, `MonthlySummary`) reads `.Value` directly. Validation lives in the factory, not the private constructor, because EF Core materializes owned types through that constructor. `Login` maps a malformed email, an unknown user, an inactive user and a wrong password all to `AuthenticationErrors.InvalidCredentials` (401), and runs `IPasswordHasher.VerifyDummy` when there's no hash to check, so neither the response nor its timing reveals which one failed.
-- `IValueObject` is an empty marker, read by the architecture tests and by the outbox's `ValueObjectContractResolver`. Domain references no NuGet package (no Json.NET), so value objects carry no serializer attributes: the resolver lets Json.NET rebuild a value object that travels inside an outbox event (such as `Money` and its `Currency`) through its private constructor. No event raised today carries one. Keep that constructor's parameter names matching the properties (`code` → `Code`), since Json.NET binds them by name. `Color` reaches the outbox only through `BudgetUpdatedEvent` (`Budget.Category.Color`), which nothing raises today. See `domain-events-outbox.md`.
+- `IValueObject` is an empty marker, read by the architecture tests and by the outbox's `ValueObjectContractResolver`. Domain references no NuGet package (no Json.NET), so value objects carry no serializer attributes: the resolver lets Json.NET rebuild a value object that travels inside an outbox event (such as `Money` and its `Currency`) through its private constructor. No event raised today carries one. Keep that constructor's parameter names matching the properties (`code` → `Code`), since Json.NET binds them by name. See `domain-events-outbox.md`.
 - `Color` is free text up to `Color.MaxLength` (20): no hex check, no case change. The frontend decides what it means. It converts implicitly to `string`, which the in-memory mappings (a handler building its response, the older `ToModel()` extensions) use; `IQueryable` projections keep `x.Color.Value`, because EF Core translates the property access but not a user-defined conversion operator: in a `Where` it throws "could not be translated", and in a tracked `Select` it fails for projecting the owned entity without its owner. The same applies to `Email`.
 - `Email` (`Domain/Users/`) is stored trimmed and lowercased, up to `Email.MaxLength` (255), so the unique index on `users.email` is case-insensitive in practice. Look a user up with the value `Email.Create` returns (`x.Email.Value == email.Value`), never with the raw request string. `Value` is get-only (no `init`), so a `with` expression can't produce an unnormalized copy; EF Core and Json.NET set it through the private constructor. Like `Color`, it converts implicitly to `string` for in-memory mappings and claims.
 - EF Core maps every persisted value object with `OwnsOne`, except `Currency`, which is stored as its 3-letter code with `HasConversion(c => c.Code, code => Currency.FromCode(code))` inside each `Money` owned type.
@@ -29,9 +29,9 @@ Enums are persisted as strings (`HasConversion<string>().HasMaxLength(40)`), so 
 
 ## Archiving
 
-Nothing is deleted. Categories, payment methods and wallets are archived (`IsArchived`, `ArchivedOnUtc`, `Archive`/`Reactivate`): `Archive` and every other mutator fail with `{Entity}Errors.IsArchived` on an archived entity, and `Reactivate` fails with `{Entity}Errors.IsNotArchived` on an active one. Lists hide archived rows unless the query asks for them (`ShowArchived`). Transactions move to `TransactionStatus.Removed`.
+Nothing is deleted, except a planned transaction, which is discarded because it never happened (`DiscardTransactionHandler`). Categories, payment methods and wallets are archived (`IsArchived`, `ArchivedOnUtc`, `Archive`/`Reactivate`): `Archive` and every other mutator fail with `{Entity}Errors.IsArchived` on an archived entity, and `Reactivate` fails with `{Entity}Errors.IsNotArchived` on an active one. Lists hide archived rows unless the query asks for them (`ShowArchived`). A transaction registered by mistake is voided (`TransactionStatus.Voided`), and that can't be undone.
 
-Subcategories are archived too (`ArchiveSubcategory`/`ReactivateSubcategory`). A subcategory is unavailable when it or its category is archived (`Subcategory.IsAvailable`): archiving a category writes nothing to its subcategories, so reactivating it brings back exactly the ones not archived on their own. Transactions keep pointing to archived subcategories; only new transactions are refused.
+Subcategories are archived too (`ArchiveSubcategory`/`ReactivateSubcategory`). A subcategory is unavailable when it or its category is archived (`Subcategory.IsAvailable`): archiving a category writes nothing to its subcategories, so reactivating it brings back exactly the ones not archived on their own. Transactions keep pointing to archived subcategories, and editing one can keep the subcategory it had; choosing an archived one is refused.
 
 Archiving a payment method removes the default mark, and reactivating doesn't restore it. An archived method can't be edited, set as default or used in a new expense, but the pending expenses that point to it can still be paid.
 
@@ -40,8 +40,25 @@ A wallet can only be archived with a zero balance and while no active method use
 ## Payment method types
 
 - `PaymentMethodType` says when the money leaves, and it can't change after creation. An `Immediate` method requires a `Daily`, non-archived wallet and has no billing cycle; a `Credit` one requires a `BillingCycle` and has no wallet. `PaymentMethod` checks these combinations; the validators only check formats and ranges.
-- `CreateExpenseTransactionHandler` pays an `Immediate` expense from the method's wallet in the same save, and leaves a `Credit` one pending. The client doesn't say whether an expense is paid. Undoing the payment of an `Immediate` expense is refused (`TransactionErrors.ImmediatePaymentNotReversible`).
+- `Transaction.Create` pays an `Immediate` expense from the method's wallet at once, and leaves a `Credit` one pending. The client doesn't say whether an expense is paid.
 - `BillingCycle.GetMaxPaymentDate` calculates the max payment date of a credit expense: both days move to the last day of a shorter month, and a purchase on the cutoff day belongs to the next period.
+
+## Transactions
+
+- An expense takes a payment method and never a wallet; an income takes a wallet and never a method. The client sends the type, and it must match the subcategory's.
+- The status decides what is possible. `Create` registers what already happened, `Plan` what is expected, and `Confirm` applies to a planned one the same rules as `Create`:
+
+| Status | Moved money | Possible |
+|---|---|---|
+| `Planned` | No | `Update` (everything), `Confirm`, `Discard` |
+| `Pending` (only credit expenses) | No | `Update` (everything, but only credit methods), `Pay`, `Void` |
+| `Paid` | Yes | `Update` (description, notes and subcategory), `Void`, and `UndoPayment` if it is a credit expense |
+| `Voided` | It went back | Nothing |
+
+- Every method checks everything before it changes anything, so a refused operation leaves the transaction and the wallet as they were.
+- A method, wallet or subcategory archived later doesn't block `Update`: only choosing another archived one does.
+- `Void` and `UndoPayment` put the money back with `Wallet.Revert`, which adds an operation instead of deleting the original. It fails if the wallet is archived, or if taking back an income leaves it below zero when it doesn't allow it.
+- `MaxPaymentDate` of a planned transaction is its expected date; the real one is calculated when it is confirmed.
 
 ## Wallets
 
@@ -61,4 +78,4 @@ A wallet can only be archived with a zero balance and while no active method use
 
 ## Domain events
 
-`sealed class` inheriting `DomainEvent`, suffix `Event`, one file per event in `{Aggregate}/Events/` (namespace `Aurora.Coinly.Domain.{Aggregate}.Events`), as `Users` does. `Transactions` and `Budgets` still keep theirs in a single `{Entity}DomainEvents.cs`: move them when you change the aggregate, knowing that a new namespace breaks the pending outbox messages of that event. Carry ids and simple values (`Guid`, `DateOnly`, `bool`, `Money`), never entities: `BudgetUpdatedEvent(Budget budget)` is the existing exception and shouldn't be copied. See `domain-events-outbox.md`.
+`sealed class` inheriting `DomainEvent`, suffix `Event`, one file per event in `{Aggregate}/Events/` (namespace `Aurora.Coinly.Domain.{Aggregate}.Events`), as `Transactions` and `Users` do. Carry ids and simple values (`Guid`, `DateOnly`, `bool`, `Money`), never entities. Moving or renaming one breaks its pending outbox messages. See `domain-events-outbox.md`.

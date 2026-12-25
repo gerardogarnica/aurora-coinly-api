@@ -68,20 +68,23 @@ The current version is **1.0.0**.
 
 ### Transactions
 
-- **Income** (`POST /aurora/coinly/transactions/income`): Record income with a category and a wallet. It is paid into the wallet when created.
-- **Expense** (`POST /aurora/coinly/transactions/expense`): Record expenses with a category and a payment method, whose type decides the rest: an immediate method pays it at once from its wallet, and a credit method leaves it pending with its max payment date.
-- **Statuses**: Pending, Paid, Removed.
+- **Record** (`POST /aurora/coinly/transactions`): Record an income or an expense that already happened. An income goes into a wallet at once. An expense takes a payment method, whose type decides the rest: an immediate method pays it at once from its wallet, and a credit method leaves it pending with its max payment date.
+- **Plan** (`POST /aurora/coinly/transactions/planned`): Write down an income or an expense that is expected to happen. It doesn't change any balance, summary, or budget.
+- **Confirm** (`PUT /aurora/coinly/transactions/{id}/confirm`): Turn a planned transaction into a real one, with its actual date and amount.
+- **Discard** (`DELETE /aurora/coinly/transactions/{id}`): Delete a planned transaction that won't happen.
+- **Statuses**: Planned, Pending, Paid, Voided.
+- **Edit** (`PUT /aurora/coinly/transactions/{id}`): Everything in a planned or pending transaction; only the description, subcategory, and notes in a paid one.
 - **Pay transactions** (`PUT /aurora/coinly/transactions/pay`): Pay one or more transactions from a wallet.
-- **Undo payment** (`PUT /aurora/coinly/transactions/{id}/undopayment`): Return a paid transaction to Pending. Not available for expenses paid with an immediate method.
-- **Remove** (`DELETE /aurora/coinly/transactions/{id}`): Mark a pending transaction as Removed.
-- **Filtered listing**: By date range, status, category, payment method, and date type (transaction or payment).
-- **Automatic monthly summary**: Paid income and expenses automatically update monthly totals (MonthlySummary).
+- **Undo payment** (`PUT /aurora/coinly/transactions/{id}/undopayment`): Return a paid credit expense to Pending. The money goes back to its wallet.
+- **Void** (`PUT /aurora/coinly/transactions/{id}/void`): Cancel a pending or paid transaction registered by mistake. The money goes back, and both operations stay in the wallet history.
+- **Filtered listing**: By date range, status, type, category, subcategory, payment method, wallet, and date type (transaction or payment). Voided transactions are hidden unless they are asked for, and overdue ones are flagged.
+- **Automatic monthly summary**: Paid income and expenses automatically update monthly totals (MonthlySummary), one per currency. Voiding or undoing a payment corrects them.
 
 ### Budgets
 
 - **Budget CRUD**: Create, list by year, get by ID, and update.
 - **Frequencies**: Weekly, Biweekly, Monthly, Quarterly, SemiAnnual, Annual.
-- **Budget periods**: Period management and association with transactions.
+- **Budget periods**: Period management and association with transactions. A paid expense counts in the budget of its category, in its currency and payment date, and moves when its category changes.
 - Query budgets by year: `GET /aurora/coinly/budgets/year/{year}`.
 
 ### Categories
@@ -106,7 +109,7 @@ The current version is **1.0.0**.
   - Monthly trends: last 12 months (income, expenses).
   - Expenses by category (top categories for the month).
   - Expenses by category group (top groups for the month).
-  - Recent transactions.
+  - Recent transactions (pending and paid).
   - Upcoming pending payments.
   - List of active wallets with their balance and type.
 

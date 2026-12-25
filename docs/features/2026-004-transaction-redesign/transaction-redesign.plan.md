@@ -8464,7 +8464,7 @@ git commit -m "Add the RedesignTransactions migration"
 
 README, `CLAUDE.md`, rules, skills y el agente `code-reviewer` dejan de citar lo eliminado y recogen los estados nuevos y los efectos por recálculo. La convención de `Events/` ya no tiene excepciones.
 
-- [ ] Actualizar los documentos
+- [x] Actualizar los documentos
 
 `.claude/agents/code-reviewer.md` (cambios):
 
@@ -8786,15 +8786,15 @@ README, `CLAUDE.md`, rules, skills y el agente `code-reviewer` dejan de citar lo
  
 ````
 
-- [ ] Buscar menciones que falten → sin resultados:
+- [x] Buscar menciones que falten → sin resultados:
 
 ```bash
 grep -rnE "CreateExpense|CreateIncome|RemoveTransaction|AddTransactionToBudget|AddSummaryTransaction|IsRecurring|InstallmentNumber|DomainEvents\.cs|BudgetUpdatedEvent|TransactionStatus\.Removed|TransactionCategoryModel|ImmediatePaymentNotReversible|transactions/(income|expense)" .claude README.md CLAUDE.md
 ```
 
-- [ ] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 618 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 618 tests, 0 fallos
 
-- [ ] Commit: `Document the new transaction states and recalculated effects` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Document the new transaction states and recalculated effects` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add .claude/agents/code-reviewer.md
