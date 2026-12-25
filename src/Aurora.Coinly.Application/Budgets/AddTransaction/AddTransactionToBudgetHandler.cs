@@ -39,14 +39,7 @@ internal sealed class AddTransactionToBudgetHandler(
         }
 
         // Add transaction to budget
-        var result = budget.AssignTransaction(transaction);
-
-        if (!result.IsSuccessful)
-        {
-            return Result.Fail(result.Error);
-        }
-
-        dbContext.BudgetTransactions.Add(result.Value);
+        budget.AssignTransaction(transaction);
 
         await dbContext.SaveChangesAsync(cancellationToken);
 

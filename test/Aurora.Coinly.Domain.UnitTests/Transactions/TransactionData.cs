@@ -1,5 +1,6 @@
 using Aurora.Coinly.Domain.UnitTests.Categories;
 using Aurora.Coinly.Domain.UnitTests.Users;
+using Aurora.Coinly.Domain.UnitTests.Wallets;
 using Aurora.Coinly.Domain.Wallets;
 
 namespace Aurora.Coinly.Domain.UnitTests.Transactions;
@@ -32,16 +33,27 @@ internal static class TransactionData
         return transaction;
     }
 
+    public static Transaction GetPaidExpense(Subcategory subcategory, DateOnly paymentDate, Money? amount = null)
+    {
+        Money paidAmount = amount ?? Amount;
+        Transaction transaction = CreateTransaction(subcategory, null, paymentDate, paidAmount).Value;
+
+        transaction.Pay(WalletData.GetWallet(paidAmount, false), paymentDate, CreatedOnUtc);
+
+        return transaction;
+    }
+
     public static Result<Transaction> CreateTransaction(
         Subcategory subcategory,
         PaymentMethod? paymentMethod,
-        DateOnly transactionDate) => Transaction.Create(
+        DateOnly transactionDate,
+        Money? amount = null) => Transaction.Create(
             UserData.GetUser().Id,
             Description,
             subcategory,
             transactionDate,
             transactionDate,
-            Amount,
+            amount ?? Amount,
             paymentMethod,
             Notes,
             DateTime.UtcNow);

@@ -555,7 +555,7 @@ git commit -m "Let a wallet revert the movement of a transaction"
 
 Que un presupuesto no acepte una transacción (otra categoría, otro año u otra moneda) no es un error: simplemente no cuenta ahí. Por eso `AssignTransaction` y `RemoveTransaction` devuelven `bool`. El gasto se suma en la moneda del límite, y ya no en USD.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Domain.UnitTests/Budgets/BudgetData.cs` (cambios):
 
@@ -891,9 +891,9 @@ public class BudgetTests : BaseTest
              DateTime.UtcNow);
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → errores de compilación `CS1061` (`BeTrue`/`BeFalse` sobre el resultado de `AssignTransaction`) y `CS7036` (`RemoveTransaction`)
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → errores de compilación `CS1061` (`BeTrue`/`BeFalse` sobre el resultado de `AssignTransaction`) y `CS7036` (`RemoveTransaction`)
 
-- [ ] Implementar
+- [x] Implementar
 
 Se borran:
 
@@ -1076,9 +1076,9 @@ public static class BudgetErrors
  }
 ```
 
-- [ ] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 494 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test "Aurora Coinly.slnx"` → 494 tests, 0 fallos
 
-- [ ] Commit: `Match budget transactions by category, year and currency` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Match budget transactions by category, year and currency` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 # Los borrados ya están preparados con git rm

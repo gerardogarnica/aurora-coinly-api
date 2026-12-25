@@ -48,22 +48,16 @@ public class BudgetPeriod
 
     public Money GetSpentAmount()
     {
-        return Transactions
+        // The limit can change to other currency after the transactions were added
+        return _transactions
             .Select(t => t.Amount)
-            .Aggregate(Money.Zero(Currency.Usd), (acc, amount) => acc + amount);
+            .Where(amount => amount.Currency == Limit.Currency)
+            .Aggregate(Money.Zero(Limit.Currency), (acc, amount) => acc + amount);
     }
 
-    internal BudgetTransaction AssignTransaction(Transaction transaction)
-    {
-        var budgetTransaction = BudgetTransaction.Create(this, transaction);
+    internal void AssignTransaction(Transaction transaction) =>
+        _transactions.Add(BudgetTransaction.Create(this, transaction));
 
-        _transactions.Add(budgetTransaction);
-
-        return budgetTransaction;
-    }
-
-    internal void RemoveTransaction(Transaction transaction)
-    {
-        _transactions.Remove(_transactions.First(t => t.TransactionId == transaction.Id));
-    }
+    internal void RemoveTransaction(Guid transactionId) =>
+        _transactions.RemoveAll(x => x.TransactionId == transactionId);
 }

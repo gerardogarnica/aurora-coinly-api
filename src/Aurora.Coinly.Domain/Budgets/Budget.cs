@@ -72,47 +72,45 @@ public sealed class Budget : BaseEntity
         return this;
     }
 
-    public Result<BudgetTransaction> AssignTransaction(Transaction transaction)
+    // A transaction the budget doesn't accept is not an error: it just doesn't count here
+    public bool Accepts(Transaction transaction) => FindPeriodFor(transaction) is not null;
+
+    public bool AssignTransaction(Transaction transaction)
     {
-        if (transaction.Subcategory.CategoryId != CategoryId)
-        {
-            return Result.Fail<BudgetTransaction>(BudgetErrors.TransactionCategoryMismatch);
-        }
-
-        if (!transaction.IsPaid)
-        {
-            return Result.Fail<BudgetTransaction>(BudgetErrors.TransactionNotPaid);
-        }
-
-        var period = _periods.FirstOrDefault(p => p.Period.Contains(transaction.PaymentDate!.Value));
+        BudgetPeriod? period = FindPeriodFor(transaction);
         if (period is null)
         {
-            return Result.Fail<BudgetTransaction>(BudgetErrors.TransactionPaymentDateOutOfRange);
+            return false;
         }
 
-        return period.AssignTransaction(transaction);
+        period.AssignTransaction(transaction);
+
+        return true;
     }
 
-    public Result<Budget> RemoveTransaction(Transaction transaction, DateOnly originalPaymentDate)
+    // Looks in every period: the transaction may have changed its payment date or its category since it was added
+    public bool RemoveTransaction(Guid transactionId)
     {
-        var period = _periods.FirstOrDefault(p => p.Period.Contains(originalPaymentDate));
+        BudgetPeriod? period = _periods.Find(x => x.Transactions.Any(t => t.TransactionId == transactionId));
         if (period is null)
         {
-            return Result.Fail<Budget>(BudgetErrors.TransactionPaymentDateOutOfRange);
+            return false;
         }
 
-        if (!period.Transactions.Any(t => t.TransactionId == transaction.Id))
+        period.RemoveTransaction(transactionId);
+
+        return true;
+    }
+
+    private BudgetPeriod? FindPeriodFor(Transaction transaction)
+    {
+        if (!transaction.IsPaid || transaction.Subcategory.CategoryId != CategoryId)
         {
-            return Result.Fail<Budget>(BudgetErrors.TransactionNotBelongs);
+            return null;
         }
 
-        if (transaction.IsPaid)
-        {
-            return Result.Fail<Budget>(BudgetErrors.TransactionAlreadyIsPaid);
-        }
-
-        period.RemoveTransaction(transaction);
-
-        return this;
+        return _periods.Find(x =>
+            x.Period.Contains(transaction.PaymentDate!.Value) &&
+            x.Limit.Currency == transaction.Amount.Currency);
     }
 }

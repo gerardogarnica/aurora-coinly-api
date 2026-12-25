@@ -26,7 +26,8 @@ public sealed class BudgetTransaction
             TransactionId = transaction.Id,
             Description = transaction.Description,
             TransactionDate = transaction.PaymentDate!.Value,
-            Amount = transaction.Amount
+            // A new instance: EF Core doesn't let two entities share an owned value
+            Amount = new Money(transaction.Amount.Amount, transaction.Amount.Currency)
         };
     }
 }
