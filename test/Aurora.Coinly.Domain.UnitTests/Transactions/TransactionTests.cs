@@ -10,6 +10,7 @@ namespace Aurora.Coinly.Domain.UnitTests.Transactions;
 public class TransactionTests : BaseTest
 {
     private static readonly DateOnly TransactionDate = TransactionData.TransactionDate;
+    private static readonly DateOnly RevertedOn = new(2026, 3, 15);
 
     [Fact]
     public void Create_Should_LeaveItPending_WhenPaymentMethodIsCredit()
@@ -312,6 +313,211 @@ public class TransactionTests : BaseTest
         AssertFails(result, TransactionErrors.InvalidPaymentDate(TransactionDate));
         AssertIsPending(transaction);
         wallet.Balance.Should().Be(WalletData.InitialBalance);
+    }
+
+    [Theory]
+    [InlineData(TransactionType.Income)]
+    [InlineData(TransactionType.Expense)]
+    public void Void_Should_PutTheMoneyBack_WhenItIsPaid(TransactionType type)
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+        var transaction = TransactionData.GetPaidTransaction(type, wallet);
+
+        // Act
+        var result = transaction.Void(RevertedOn, TransactionData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        transaction.Status.Should().Be(TransactionStatus.Voided);
+        transaction.VoidedOnUtc.Should().Be(TransactionData.UpdatedOnUtc);
+        transaction.PaymentDate.Should().Be(TransactionDate);
+        transaction.WalletId.Should().Be(wallet.Id);
+        wallet.Balance.Should().Be(WalletData.InitialBalance);
+        wallet.Operations.Should().ContainSingle(x => x.Type == WalletHistoryType.Voided && x.Date == RevertedOn);
+        AssertUnpaidEvent(transaction);
+    }
+
+    [Fact]
+    public void Void_Should_MoveNoMoney_WhenItIsPending()
+    {
+        // Arrange
+        var transaction = GetPendingExpense();
+
+        // Act
+        var result = transaction.Void(RevertedOn, TransactionData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        transaction.Status.Should().Be(TransactionStatus.Voided);
+        transaction.VoidedOnUtc.Should().Be(TransactionData.UpdatedOnUtc);
+        transaction.DomainEvents.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Void_Should_BeFinal()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+        var transaction = TransactionData.GetPaidTransaction(TransactionType.Expense, wallet);
+        transaction.Void(RevertedOn, TransactionData.UpdatedOnUtc);
+
+        // Act & Assert
+        AssertFails(transaction.Void(RevertedOn, TransactionData.UpdatedOnUtc), TransactionErrors.IsVoided);
+        AssertFails(transaction.Pay(wallet, TransactionDate, TransactionData.UpdatedOnUtc), TransactionErrors.NotPending);
+        AssertFails(transaction.UndoPayment(RevertedOn, TransactionData.UpdatedOnUtc), TransactionErrors.NotPaid);
+        wallet.Balance.Should().Be(WalletData.InitialBalance);
+    }
+
+    [Fact]
+    public void Void_Should_ChangeNothing_WhenTheIncomeWasAlreadySpent()
+    {
+        // Arrange
+        var wallet = WalletData.GetEmptyWallet();
+        var transaction = TransactionData.GetPaidTransaction(TransactionType.Income, wallet);
+        wallet.AdjustBalance(new Money(5m, Currency.Usd), null, RevertedOn, TransactionData.UpdatedOnUtc);
+        transaction.ClearDomainEvents();
+
+        // Act
+        var result = transaction.Void(RevertedOn, TransactionData.UpdatedOnUtc);
+
+        // Assert
+        AssertFails(result, WalletErrors.InsufficientFunds);
+        transaction.IsPaid.Should().BeTrue();
+        transaction.VoidedOnUtc.Should().BeNull();
+        transaction.DomainEvents.Should().BeEmpty();
+        wallet.Balance.Amount.Should().Be(5m);
+    }
+
+    [Fact]
+    public void Void_Should_ChangeNothing_WhenWalletIsArchived()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet(TransactionData.Amount, false);
+        var transaction = TransactionData.GetPaidTransaction(TransactionType.Expense, wallet);
+        wallet.Archive(WalletData.UpdatedOnUtc);
+
+        // Act
+        var result = transaction.Void(RevertedOn, TransactionData.UpdatedOnUtc);
+
+        // Assert
+        AssertFails(result, WalletErrors.IsArchived);
+        transaction.IsPaid.Should().BeTrue();
+    }
+
+    [Fact]
+    public void UndoPayment_Should_LeaveItPendingAndPutTheMoneyBack()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+        var transaction = GetPendingExpense();
+        var maxPaymentDate = transaction.MaxPaymentDate;
+        transaction.Pay(wallet, TransactionDate, TransactionData.CreatedOnUtc);
+
+        // Act
+        var result = transaction.UndoPayment(RevertedOn, TransactionData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        AssertIsPending(transaction);
+        transaction.MaxPaymentDate.Should().Be(maxPaymentDate);
+        transaction.UpdatedOnUtc.Should().Be(TransactionData.UpdatedOnUtc);
+        wallet.Balance.Should().Be(WalletData.InitialBalance);
+        wallet.Operations.Should().ContainSingle(x => x.Type == WalletHistoryType.PaymentUndone && x.Date == RevertedOn);
+        AssertUnpaidEvent(transaction);
+    }
+
+    [Fact]
+    public void UndoPayment_Should_LetItBePaidAgainFromOtherWallet()
+    {
+        // Arrange
+        var wrongWallet = WalletData.GetWallet();
+        var rightWallet = WalletData.GetWallet();
+        var transaction = TransactionData.GetPaidTransaction(TransactionType.Expense, wrongWallet);
+        transaction.UndoPayment(RevertedOn, TransactionData.UpdatedOnUtc);
+
+        // Act
+        var result = transaction.Pay(rightWallet, RevertedOn, TransactionData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        transaction.WalletId.Should().Be(rightWallet.Id);
+        transaction.PaymentDate.Should().Be(RevertedOn);
+        wrongWallet.Balance.Should().Be(WalletData.InitialBalance);
+        rightWallet.Balance.Amount.Should().Be(90m);
+    }
+
+    [Fact]
+    public void UndoPayment_Should_Succeed_WhenPaymentMethodWasArchivedLater()
+    {
+        // Arrange
+        var paymentMethod = PaymentMethodData.GetPaymentMethod();
+        var transaction = GetPendingExpense(paymentMethod);
+        transaction.Pay(WalletData.GetWallet(), TransactionDate, TransactionData.CreatedOnUtc);
+        paymentMethod.Archive(PaymentMethodData.UpdatedOnUtc);
+
+        // Act
+        var result = transaction.UndoPayment(RevertedOn, TransactionData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+    }
+
+    [Fact]
+    public void UndoPayment_Should_Fail_WhenItIsNotPaid()
+    {
+        // Act
+        var result = GetPendingExpense().UndoPayment(RevertedOn, TransactionData.UpdatedOnUtc);
+
+        // Assert
+        AssertFails(result, TransactionErrors.NotPaid);
+    }
+
+    [Theory]
+    [InlineData(TransactionType.Income)]
+    [InlineData(TransactionType.Expense)]
+    public void UndoPayment_Should_Fail_WhenItWasNotACreditExpense(TransactionType type)
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+        var isIncome = type is TransactionType.Income;
+        var transaction = TransactionData.CreateTransaction(
+            GetSubcategory(type),
+            isIncome ? null : PaymentMethodData.GetImmediatePaymentMethod(wallet),
+            isIncome ? wallet : null).Value;
+        var balance = wallet.Balance;
+
+        // Act
+        var result = transaction.UndoPayment(RevertedOn, TransactionData.UpdatedOnUtc);
+
+        // Assert
+        AssertFails(result, TransactionErrors.PaymentNotReversible);
+        transaction.IsPaid.Should().BeTrue();
+        wallet.Balance.Should().Be(balance);
+    }
+
+    [Fact]
+    public void UndoPayment_Should_ChangeNothing_WhenWalletIsArchived()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet(TransactionData.Amount, false);
+        var transaction = TransactionData.GetPaidTransaction(TransactionType.Expense, wallet);
+        wallet.Archive(WalletData.UpdatedOnUtc);
+
+        // Act
+        var result = transaction.UndoPayment(RevertedOn, TransactionData.UpdatedOnUtc);
+
+        // Assert
+        AssertFails(result, WalletErrors.IsArchived);
+        transaction.IsPaid.Should().BeTrue();
+        transaction.WalletId.Should().Be(wallet.Id);
+    }
+
+    private static void AssertUnpaidEvent(Transaction transaction)
+    {
+        var domainEvent = AssertDomainEventWasPublished<TransactionUnpaidEvent>(transaction);
+        domainEvent.TransactionId.Should().Be(transaction.Id);
+        domainEvent.PaymentDate.Should().Be(TransactionDate);
     }
 
     private static void AssertPaymentFails(Wallet wallet, BaseError error)

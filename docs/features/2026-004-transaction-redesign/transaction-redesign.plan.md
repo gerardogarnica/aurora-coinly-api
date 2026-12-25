@@ -2999,7 +2999,7 @@ git commit -m "Give Transaction its new states and a single way to register it"
 
 Las dos devuelven el dinero con `Wallet.Revert` y lanzan `TransactionUnpaidEvent` solo si la transacción estaba pagada (COI-13.1, COI-13.3, COI-13.4, COI-14.1, COI-14.4).
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Domain.UnitTests/Transactions/TransactionTests.cs` (cambios):
 
@@ -3226,9 +3226,9 @@ Las dos devuelven el dinero con `Wallet.Revert` y lanzan `TransactionUnpaidEvent
          var transaction = GetPendingExpense();
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → errores de compilación `CS1061` (`UndoPayment` y `Void`, que la tarea 7 dejó fuera del agregado)
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → errores de compilación `CS1061` (`UndoPayment` y `Void`, que la tarea 7 dejó fuera del agregado)
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Domain/Transactions/Transaction.cs` (cambios):
 
@@ -3326,9 +3326,9 @@ Las dos devuelven el dinero con `Wallet.Revert` y lanzan `TransactionUnpaidEvent
  }
 ```
 
-- [ ] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → 324 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → 324 tests, 0 fallos
 
-- [ ] Commit: `Void transactions and undo credit payments putting the money back` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Void transactions and undo credit payments putting the money back` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Domain/Transactions/Transaction.cs

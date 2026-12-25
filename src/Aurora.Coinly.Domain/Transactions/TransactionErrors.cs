@@ -41,4 +41,16 @@ public static class TransactionErrors
     public static readonly BaseError NotPaid = BaseError.Validation(
         "Transaction.NotPaid",
         "The transaction is not in paid status");
+
+    public static readonly BaseError PaymentNotReversible = BaseError.Validation(
+        "Transaction.PaymentNotReversible",
+        "Only the payment of a credit expense can be undone; void the transaction instead");
+
+    public static readonly BaseError IsVoided = BaseError.Validation(
+        "Transaction.IsVoided",
+        "The transaction is voided");
+
+    public static readonly BaseError IsPlanned = BaseError.Validation(
+        "Transaction.IsPlanned",
+        "The transaction is planned; discard it instead");
 }

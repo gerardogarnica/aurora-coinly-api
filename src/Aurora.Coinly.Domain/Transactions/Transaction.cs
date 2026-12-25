@@ -115,6 +115,68 @@ public sealed class Transaction : BaseEntity
         return this;
     }
 
+    // Needs Wallet loaded when it is paid
+    public Result<Transaction> Void(DateOnly voidedOn, DateTime voidedOnUtc)
+    {
+        if (Status is TransactionStatus.Planned)
+        {
+            return Result.Fail<Transaction>(TransactionErrors.IsPlanned);
+        }
+
+        if (Status is TransactionStatus.Voided)
+        {
+            return Result.Fail<Transaction>(TransactionErrors.IsVoided);
+        }
+
+        if (IsPaid)
+        {
+            Result<Wallet> result = Wallet!.Revert(this, WalletHistoryType.Voided, voidedOn, voidedOnUtc);
+            if (!result.IsSuccessful)
+            {
+                return Result.Fail<Transaction>(result.Error);
+            }
+
+            AddDomainEvent(new TransactionUnpaidEvent(Id, PaymentDate!.Value));
+        }
+
+        // It keeps its wallet and payment date, so it can still be found by them
+        Status = TransactionStatus.Voided;
+        VoidedOnUtc = voidedOnUtc;
+
+        return this;
+    }
+
+    // Needs Wallet and PaymentMethod loaded
+    public Result<Transaction> UndoPayment(DateOnly undoneOn, DateTime updatedOnUtc)
+    {
+        if (!IsPaid)
+        {
+            return Result.Fail<Transaction>(TransactionErrors.NotPaid);
+        }
+
+        if (PaymentMethod?.Type is not PaymentMethodType.Credit)
+        {
+            return Result.Fail<Transaction>(TransactionErrors.PaymentNotReversible);
+        }
+
+        Result<Wallet> result = Wallet!.Revert(this, WalletHistoryType.PaymentUndone, undoneOn, updatedOnUtc);
+        if (!result.IsSuccessful)
+        {
+            return Result.Fail<Transaction>(result.Error);
+        }
+
+        AddDomainEvent(new TransactionUnpaidEvent(Id, PaymentDate!.Value));
+
+        Status = TransactionStatus.Pending;
+        PaymentDate = null;
+        PaidOnUtc = null;
+        WalletId = null;
+        Wallet = null;
+        UpdatedOnUtc = updatedOnUtc;
+
+        return this;
+    }
+
     // A credit expense waits for its payment; an immediate one is paid from the wallet of its method, and an income in its own
     private Result<Transaction> Settle(
         DateOnly transactionDate,
