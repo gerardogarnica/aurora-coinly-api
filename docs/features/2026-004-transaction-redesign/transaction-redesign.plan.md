@@ -6397,7 +6397,7 @@ git commit -m "Edit transactions and move them to the budget of their new catego
 
 La fecha de la anulación es el día de la persona, que envía el cliente: se aceptan hoy y ayer en UTC (COI-13.1, COI-13.3 a COI-13.5).
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Transactions/Void/VoidTransactionHandlerTests.cs` (nuevo):
 
@@ -6514,9 +6514,9 @@ public sealed class VoidTransactionHandlerTests
 }
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → errores de compilación `CS0234` (`Transactions.Void`) y `CS0246` (`VoidTransactionHandler`)
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → errores de compilación `CS0234` (`Transactions.Void`) y `CS0246` (`VoidTransactionHandler`)
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Transactions/Void/VoidTransactionCommand.cs` (nuevo):
 
@@ -6587,9 +6587,9 @@ internal sealed class VoidTransactionValidator : AbstractValidator<VoidTransacti
 }
 ```
 
-- [ ] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 199 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 199 tests, 0 fallos
 
-- [ ] Commit: `Void transactions registered by mistake` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Void transactions registered by mistake` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/Transactions/Void/VoidTransactionCommand.cs
