@@ -7701,7 +7701,7 @@ git commit -m "Show the current description of a transaction in the wallet histo
 
 El índice por fecha de pago es el que usa el recálculo del resumen. No hay proyecto de tests de Infrastructure: se comprueba que compila, y la migración de la tarea 20 comprueba el mapeo.
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Infrastructure/Configurations/BudgetTransactionConfiguration.cs` (cambios):
 
@@ -7744,9 +7744,9 @@ El índice por fecha de pago es el que usa el recálculo del resumen. No hay pro
              .HasOne(x => x.Subcategory)
 ```
 
-- [ ] Verlo compilar: `dotnet build src/Aurora.Coinly.Infrastructure` → 0 errores y 0 warnings
+- [x] Verlo compilar: `dotnet build src/Aurora.Coinly.Infrastructure` → 0 errores y 0 warnings
 
-- [ ] Commit: `Index transactions by user and date` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Index transactions by user and date` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Infrastructure/Configurations/BudgetTransactionConfiguration.cs
