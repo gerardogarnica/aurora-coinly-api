@@ -5288,7 +5288,7 @@ git commit -m "Register incomes and expenses with a single command"
 
 `Today` es UTC, así que se aceptan hoy y ayer: en Ecuador, el día local puede ir uno por detrás. El saldo y la moneda no se comprueban hasta confirmar (COI-16.1, COI-16.2, COI-16.5).
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Transactions/Plan/PlanTransactionHandlerTests.cs` (nuevo):
 
@@ -5486,9 +5486,9 @@ public sealed class PlanTransactionValidatorTests
  }
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → errores de compilación `CS0234` (`Transactions.Plan`) y `CS0246` (`PlanTransactionCommand`, `PlanTransactionHandler`, `PlanTransactionValidator`)
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → errores de compilación `CS0234` (`Transactions.Plan`) y `CS0246` (`PlanTransactionCommand`, `PlanTransactionHandler`, `PlanTransactionValidator`)
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Transactions/Plan/PlanTransactionCommand.cs` (nuevo):
 
@@ -5601,9 +5601,9 @@ internal sealed class PlanTransactionValidator : AbstractValidator<PlanTransacti
 }
 ```
 
-- [ ] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 174 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 174 tests, 0 fallos
 
-- [ ] Commit: `Plan transactions that have not happened yet` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Plan transactions that have not happened yet` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/Transactions/Plan/PlanTransactionCommand.cs

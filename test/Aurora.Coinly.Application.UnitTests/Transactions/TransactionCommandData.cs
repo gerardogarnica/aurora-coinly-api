@@ -68,4 +68,20 @@ internal static class TransactionCommandData
 
         return transaction;
     }
+
+    public static Transaction GetPlannedTransaction(
+        Subcategory subcategory,
+        DateOnly expectedDate,
+        PaymentMethod? paymentMethod = null,
+        Wallet? wallet = null) => Transaction.Plan(
+            subcategory.Category.UserId,
+            subcategory.Type,
+            Description,
+            subcategory,
+            expectedDate,
+            new Money(10m, Currency.Usd),
+            paymentMethod,
+            wallet,
+            null,
+            UtcNow).Value;
 }
