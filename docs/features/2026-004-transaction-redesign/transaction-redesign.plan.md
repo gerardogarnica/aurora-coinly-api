@@ -5631,7 +5631,7 @@ git commit -m "Plan transactions that have not happened yet"
 
 Sin método ni wallet en la petición, se usa el planificado. El `Include` del wallet del método es necesario para pagar de contado (COI-17.1 a COI-17.5, COI-16.3).
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Transactions/Confirm/ConfirmTransactionHandlerTests.cs` (nuevo):
 
@@ -5862,9 +5862,9 @@ public sealed class DiscardTransactionHandlerTests
 }
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → errores de compilación `CS0234` (`Transactions.Confirm`, `Transactions.Discard`) y `CS0246` (`ConfirmTransactionHandler`, `DiscardTransactionHandler`)
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → errores de compilación `CS0234` (`Transactions.Confirm`, `Transactions.Discard`) y `CS0246` (`ConfirmTransactionHandler`, `DiscardTransactionHandler`)
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Transactions/Confirm/ConfirmTransactionCommand.cs` (nuevo):
 
@@ -6008,9 +6008,9 @@ internal sealed class DiscardTransactionHandler(
 }
 ```
 
-- [ ] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 186 tests, 0 fallos
+- [x] Ver pasar los tests: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 186 tests, 0 fallos
 
-- [ ] Commit: `Confirm and discard planned transactions` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Confirm and discard planned transactions` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/Transactions/Confirm/ConfirmTransactionCommand.cs
