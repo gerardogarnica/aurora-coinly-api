@@ -555,6 +555,8 @@ git commit -m "Let a wallet revert the movement of a transaction"
 
 Que un presupuesto no acepte una transacción (otra categoría, otro año u otra moneda) no es un error: simplemente no cuenta ahí. Por eso `AssignTransaction` y `RemoveTransaction` devuelven `bool`. El gasto se suma en la moneda del límite, y ya no en USD.
 
+> Desviación: `Budget.Accepts` se quitó después de la revisión final, porque nada lo usaba: `AssignTransaction` ya hace esa comprobación.
+
 - [x] Escribir los tests
 
 `test/Aurora.Coinly.Domain.UnitTests/Budgets/BudgetData.cs` (cambios):
@@ -3750,6 +3752,8 @@ git commit -m "Plan transactions, confirm them and tell whether they can be disc
 - Test (modificar): `test/Aurora.Coinly.Domain.UnitTests/Transactions/TransactionTests.cs`
 
 Recibe todos los datos. Si cambia uno que el estado no permite, falla y no cambia nada. Lo archivado solo se rechaza si es distinto de lo que ya tenía (COI-15.1 a COI-15.4, COI-16.3).
+
+> Desviación: después de la revisión final se añadió `Update_Should_Fail_WhenPaidExpenseIsSentWithoutItsWallet`. Los tests pasan a ser 619 en total.
 
 - [x] Escribir los tests
 
@@ -7777,6 +7781,8 @@ git commit -m "Index transactions by user and date"
 
 La solución completa vuelve a compilar, y corren otra vez los tests de arquitectura. `Type` lleva `JsonStringEnumConverter` en los dos requests: sin él, `"Expense"` devuelve 400, y ningún test unitario lo detecta. `dt` pasa a ser opcional en la lista. Todavía no arranques la API: falta la migración.
 
+> Desviación: después de la revisión final, `Aurora.Coinly.Api.http` separa editar una pendiente y una pagada, que necesita el `walletId` de su detalle.
+
 - [x] Implementar
 
 Se borran:
@@ -8816,10 +8822,10 @@ git commit -m "Document the new transaction states and recalculated effects"
 
 ## Verificación final
 
-- [ ] `dotnet test "Aurora Coinly.slnx"` sale con 0.
-- [ ] `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` no informa cambios.
-- [ ] Agente `code-reviewer` con la lista de ficheros de este plan, el spec y lo que queda fuera de alcance (operaciones simultáneas, recurrentes y cuotas, la lista de presupuestos que siempre muestra cero gastado, presupuestos creados después de los gastos, balance total que suma USD y EUR, paginación).
-- [ ] Arrancar la API contra la base desechable de la tarea 20, en un puerto propio. En una terminal de Git Bash, desde la raíz del repo, después de `dotnet build "Aurora Coinly.slnx"`:
+- [x] `dotnet test "Aurora Coinly.slnx"` sale con 0.
+- [x] `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` no informa cambios.
+- [x] Agente `code-reviewer` con la lista de ficheros de este plan, el spec y lo que queda fuera de alcance (operaciones simultáneas, recurrentes y cuotas, la lista de presupuestos que siempre muestra cero gastado, presupuestos creados después de los gastos, balance total que suma USD y EUR, paginación).
+- [x] Arrancar la API contra la base desechable de la tarea 20, en un puerto propio. En una terminal de Git Bash, desde la raíz del repo, después de `dotnet build "Aurora Coinly.slnx"`:
 
 ```bash
 export ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://localhost:5099 OTEL_SDK_DISABLED=true
@@ -8841,7 +8847,7 @@ const h=b({alg:"HS256",typ:"JWT"})+"."+b({sub:id,sid:id,iss:"check",aud:"check",
 console.log(h+"."+c.createHmac("sha256","disposable-key-for-local-check-only-0123456789").update(h).digest("base64url"))')
 ```
 
-- [ ] Recorrer los criterios con las peticiones de `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http` (con `@host = http://localhost:5099/aurora/coinly` y ese token; no commitees ese cambio). Hacen falta los wallets "Banco" (100 USD) y "Otro" (500 USD), uno en EUR, un método `Immediate` por wallet, dos de crédito, las categorías "Transporte", "Vehículo" y "Salario", y un presupuesto mensual de 2026 para las dos primeras. Los efectos en el resumen y los presupuestos tardan hasta 10 s:
+- [x] Recorrer los criterios con las peticiones de `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http` (con `@host = http://localhost:5099/aurora/coinly` y ese token; no commitees ese cambio). Hacen falta los wallets "Banco" (100 USD) y "Otro" (500 USD), uno en EUR, un método `Immediate` por wallet, dos de crédito, las categorías "Transporte", "Vehículo" y "Salario", y un presupuesto mensual de 2026 para las dos primeras. Los efectos en el resumen y los presupuestos tardan hasta 10 s:
   - **COI-13.1:** registrar un gasto de contado de 30 y anularlo → 202, `Voided`, "Banco" vuelve a 100 y su historial muestra `Expense` -30 y `Voided` 30. Igual con uno a crédito ya pagado.
   - **COI-13.2:** con gastos pagados en marzo y mayo, uno en EUR y uno cuya subcategoría se movió después, anular los de marzo → marzo queda en cero en las dos monedas y en los presupuestos, y mayo no cambia.
   - **COI-13.3:** anular un ingreso → el saldo baja. Sin saldo suficiente → 400 `Wallet.InsufficientFunds`; con el wallet archivado → 400 `Wallet.IsArchived`; nada cambia.
@@ -8861,7 +8867,7 @@ console.log(h+"."+c.createHmac("sha256","disposable-key-for-local-check-only-012
   - **COI-18.3 y COI-18.4:** un gasto con la fecha máxima pasada y una planificada para ayer → `isOverdue: true` en la lista y en el detalle; con `?today=` igual a esa fecha → `false`. `today` a más de un día de hoy (UTC) → 400.
   - **COI-13.5, 14.5, 15.5, 16.5, 17.5 y 18.5:** con el token de otra persona, cada operación → 404 `Transaction.NotFound`. Usar en la propia una subcategoría, un método o un wallet ajenos → 404. Filtrar por un wallet ajeno → lista vacía.
   - **Contrato:** `type` como texto (`"Expense"`) → 201; sin `type` o con uno que no existe → 400. Un gasto con wallet o un ingreso con método → 400. `transactions/income` y `transactions/expense` → 405.
-- [ ] Comprobar los datos → las tres primeras consultas devuelven 0, y la última no tiene filas:
+- [x] Comprobar los datos → las tres primeras consultas devuelven 0, y la última no tiene filas:
 
   ```sql
   -- The history adds up to the balance
@@ -8885,7 +8891,7 @@ console.log(h+"."+c.createHmac("sha256","disposable-key-for-local-check-only-012
   SELECT type, error FROM coinly.outbox_messages WHERE NOT is_processed OR error <> '';
   ```
 
-- [ ] Detener la API que arrancaste y borrar la base desechable: `docker stop coinly-plan-check`.
-- [ ] Avisar al usuario, antes de fusionar, de dos cosas:
+- [x] Detener la API que arrancaste y borrar la base desechable: `docker stop coinly-plan-check`.
+- [x] Avisar al usuario, antes de fusionar, de dos cosas:
   - el front tiene que adaptarse a la vez: cambian rutas y campos de transacciones, sin versionado;
   - la migración espera vacías `transactions`, `budget_transactions`, `monthly_summaries`, los mensajes pendientes de `outbox_messages` y las operaciones de transacciones de `wallet_history`. No las vacía ni lo comprueba.

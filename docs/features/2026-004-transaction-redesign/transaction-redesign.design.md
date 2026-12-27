@@ -187,7 +187,7 @@ Se eligió A porque el resumen deja de ser un contador que puede desviarse y pas
   |---|---|
   | `Planned` | Se cambia todo. Una fecha distinta de la que tenía no puede ser anterior a ayer (`ExpectedDateInPast`). Un método o un wallet archivado solo se rechaza si es distinto del que tenía |
   | `Pending` | Se cambia todo. La fecha no puede ser futura (`DateInFuture`), el método tiene que ser de crédito (`CreditMethodRequired`) y no se admite wallet. Un método archivado solo se rechaza si es distinto. La fecha máxima se recalcula si cambia la fecha o el método |
-  | `Paid` | Fecha, monto, moneda, método y wallet tienen que ser los que tenía (`PaidDataNotEditable`). Si la subcategoría nueva es de otra categoría, lanza `TransactionRecategorizedEvent` |
+  | `Paid` | Fecha, monto, moneda, método y wallet tienen que ser los que tenía (`PaidDataNotEditable`), también el wallet de un gasto: enviarlo vacío cuenta como cambio. Si la subcategoría nueva es de otra categoría, lanza `TransactionRecategorizedEvent` |
 
 - **`Void`** de una pagada llama a `Wallet.Revert` y lanza `TransactionUnpaidEvent`. Conserva `PaymentDate` y `WalletId`. De una pendiente solo cambia el estado.
 - **`UndoPayment`** llama a `Wallet.Revert`, deja `PaymentDate`, `PaidOnUtc` y `WalletId` vacíos, vuelve a `Pending` con la misma fecha máxima y lanza `TransactionUnpaidEvent`. No mira si el método está archivado.
@@ -198,8 +198,7 @@ Se eligió A porque el resumen deja de ser un contador que puede desviarse y pas
 - Añade una operación `Voided` o `PaymentUndone` con el monto contrario al original, la descripción de la transacción y su id. Pasa por el mismo punto que los demás cambios de saldo, así que el historial sigue sumando el saldo.
 
 **`Budget`**:
-- `Accepts(transaction)`: es de su categoría, está pagada, su fecha de pago cae en un periodo y está en la moneda del límite de ese periodo. Una que no cumple no es un error: no cuenta en ese presupuesto.
-- `AssignTransaction(transaction)` la añade al periodo. `RemoveTransaction(Guid transactionId)` la quita del periodo en que esté, sin mirar su fecha ni su categoría.
+- `AssignTransaction(transaction)` la añade al periodo si es de su categoría, está pagada, su fecha de pago cae en un periodo y está en la moneda del límite de ese periodo. Una que no cumple no es un error: devuelve `false` y no cuenta en ese presupuesto. `RemoveTransaction(Guid transactionId)` la quita del periodo en que esté, sin mirar su fecha ni su categoría.
 - `BudgetPeriod.GetSpentAmount` suma en la moneda del límite, y solo las filas en esa moneda.
 - `BudgetTransaction` pierde `Description` y guarda su propia copia del monto.
 
@@ -261,7 +260,7 @@ Handlers y validators `internal sealed`. En los handlers que se tocan, el parám
 
 **`Budgets/ReassignTransaction/`**: `ReassignTransactionBudgetCommand(TransactionId)`. Sustituye a `AddTransaction/` y `RemoveTransaction/`.
 1. Carga los presupuestos del usuario en que la transacción tiene una fila y, si está pagada, el de su categoría actual en el año de pago.
-2. La quita de todos. Si está pagada y el de su categoría la acepta (`Accepts`), la añade.
+2. La quita de todos. Si está pagada y el de su categoría la acepta (`AssignTransaction`), la añade.
 3. Un solo guardado. Sin presupuestos, termina bien.
 
 Los dos usan el usuario de la transacción, porque en el job no hay `IUserContext`. Ejecutarlos varias veces, o en otro orden, da el mismo resultado.

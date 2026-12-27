@@ -355,7 +355,7 @@ Content-Type: application/json
 DELETE {{host}}/transactions/{{transactionId}}
 Authorization: Bearer {{token}}
 
-### Edit a transaction (send all its data; a paid one only accepts another description, subcategory or notes)
+### Edit a pending expense (send all its data)
 PUT {{host}}/transactions/{{transactionId}}
 Authorization: Bearer {{token}}
 Content-Type: application/json
@@ -369,6 +369,23 @@ Content-Type: application/json
   "currencyCode": "USD",
   "amount": 30,
   "notes": "Ida y vuelta"
+}
+
+### Edit a paid transaction (only the description, subcategory and notes can change)
+# Send the rest as its detail shows it, walletId included: null counts as a change and returns 400
+PUT {{host}}/transactions/{{transactionId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "subcategoryId": "{{subcategoryId}}",
+  "paymentMethodId": "{{methodId}}",
+  "walletId": "{{walletId}}",
+  "description": "Gasolina del viaje",
+  "transactionDate": "2026-12-10",
+  "currencyCode": "USD",
+  "amount": 30,
+  "notes": null
 }
 
 ### Void a transaction registered by mistake

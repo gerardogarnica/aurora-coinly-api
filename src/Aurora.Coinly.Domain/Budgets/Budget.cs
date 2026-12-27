@@ -73,8 +73,6 @@ public sealed class Budget : BaseEntity
     }
 
     // A transaction the budget doesn't accept is not an error: it just doesn't count here
-    public bool Accepts(Transaction transaction) => FindPeriodFor(transaction) is not null;
-
     public bool AssignTransaction(Transaction transaction)
     {
         BudgetPeriod? period = FindPeriodFor(transaction);

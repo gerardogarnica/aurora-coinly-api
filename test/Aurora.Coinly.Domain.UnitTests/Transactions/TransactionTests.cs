@@ -868,6 +868,31 @@ public class TransactionTests : BaseTest
     }
 
     [Fact]
+    public void Update_Should_Fail_WhenPaidExpenseIsSentWithoutItsWallet()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+        var transaction = TransactionData.GetPaidTransaction(TransactionType.Expense, wallet);
+
+        // Act: everything else is what it had
+        var result = transaction.Update(
+            "Other description",
+            transaction.Subcategory,
+            transaction.TransactionDate,
+            transaction.Amount,
+            transaction.PaymentMethod,
+            null,
+            transaction.Notes,
+            Today,
+            TransactionData.UpdatedOnUtc);
+
+        // Assert
+        AssertFails(result, TransactionErrors.PaidDataNotEditable);
+        transaction.Description.Should().Be(TransactionData.Description);
+        transaction.WalletId.Should().Be(wallet.Id);
+    }
+
+    [Fact]
     public void Update_Should_ChangeEverything_WhenItIsPlanned()
     {
         // Arrange
