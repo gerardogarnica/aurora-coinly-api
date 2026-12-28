@@ -1,4 +1,5 @@
 using Aurora.Coinly.Application.Categories.ArchiveSubcategory;
+using Aurora.Coinly.Application.UnitTests.AnnualGoals;
 using Aurora.Coinly.Application.UnitTests.Budgets;
 
 namespace Aurora.Coinly.Application.UnitTests.Categories.ArchiveSubcategory;
@@ -15,6 +16,8 @@ public sealed class ArchiveSubcategoryHandlerTests
         _userContext.UserId.Returns(CategoryCommandData.UserId);
         _dateTimeService.UtcNow.Returns(CategoryCommandData.UtcNow);
         _dateTimeService.Today.Returns(BudgetCommandData.Today);
+        _dbContext.Seed(c => c.AnnualGoals);
+        _dbContext.Seed(c => c.Budgets);
         _handler = new ArchiveSubcategoryHandler(_dbContext, _userContext, _dateTimeService);
     }
 
@@ -38,6 +41,23 @@ public sealed class ArchiveSubcategoryHandlerTests
         budget.LastMonth.Should().Be(BudgetCommandData.Month(3));
         other.LastMonth.Should().BeNull();
         await _dbContext.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Should_EndItsGoalThisMonth_When_SubcategoryIsActive()
+    {
+        // Arrange
+        Subcategory subcategory = AnnualGoalCommandData.GetSubcategory(CategoryCommandData.UserId);
+        AnnualGoal goal = AnnualGoalCommandData.GetAnnualGoal(subcategory);
+        _dbContext.Seed(c => c.Categories, subcategory.Category);
+        _dbContext.Seed(c => c.AnnualGoals, goal);
+
+        // Act
+        Result result = await Archive(subcategory);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        goal.LastMonth.Should().Be(AnnualGoalCommandData.Month(3));
     }
 
     [Fact]

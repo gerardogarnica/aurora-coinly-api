@@ -20,13 +20,21 @@ internal sealed class GetBudgetListHandler(
             .InForceIn(month)
             .ToListAsync(cancellationToken);
 
+        List<Guid> subcategoriesWithGoal = await dbContext
+            .AnnualGoals
+            .AsNoTracking()
+            .Where(x => x.UserId == userContext.UserId)
+            .InForceIn(month)
+            .Select(x => x.SubcategoryId)
+            .ToListAsync(cancellationToken);
+
         // Get what was spent
         List<SubcategorySpending> spending = await dbContext.GetSpendingAsync(
             userContext.UserId,
             month,
             cancellationToken);
 
-        var monthlySpending = MonthlySpending.Allocate(budgets, spending);
+        var monthlySpending = MonthlySpending.Allocate(budgets, subcategoriesWithGoal, spending);
 
         return new MonthlyBudgetsResponse(
             month.Start,

@@ -28,8 +28,14 @@ internal sealed class ArchiveSubcategoryHandler(
             return Result.Fail(result.Error);
         }
 
-        // It no longer admits budgets: this month is the last one
+        // It no longer admits budgets or goals: this month is the last one
         await dbContext.Budgets.EndAsync(
+            x => x.UserId == userContext.UserId && x.SubcategoryId == command.SubcategoryId,
+            dateTimeService.Today,
+            dateTimeService.UtcNow,
+            cancellationToken);
+
+        await dbContext.AnnualGoals.EndAsync(
             x => x.UserId == userContext.UserId && x.SubcategoryId == command.SubcategoryId,
             dateTimeService.Today,
             dateTimeService.UtcNow,

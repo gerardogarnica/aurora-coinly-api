@@ -12,7 +12,7 @@ public sealed class MonthlySpendingTests
         SubcategorySpending spent = GetSpending(budget.Subcategory, Currency.Usd);
 
         // Act
-        var result = MonthlySpending.Allocate([budget], [spent]);
+        var result = MonthlySpending.Allocate([budget], [], [spent]);
 
         // Assert
         result.GetSpent(budget).Should().Be(spent.Amount);
@@ -28,7 +28,7 @@ public sealed class MonthlySpendingTests
         SubcategorySpending spent = GetSpending(budget.Subcategory, Currency.Eur);
 
         // Act
-        var result = MonthlySpending.Allocate([budget], [spent]);
+        var result = MonthlySpending.Allocate([budget], [], [spent]);
 
         // Assert
         result.GetSpent(budget).Should().Be(0m);
@@ -43,11 +43,25 @@ public sealed class MonthlySpendingTests
         SubcategorySpending spent = GetSpending(budget.Subcategory, Currency.Usd) with { BudgetType = BudgetType.Occasional };
 
         // Act
-        var result = MonthlySpending.Allocate([budget], [spent]);
+        var result = MonthlySpending.Allocate([budget], [], [spent]);
 
         // Assert
         result.GetSpent(budget).Should().Be(spent.Amount);
         result.Occasional.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Should_StayAsOccasional_When_SubcategoryHadAGoalThatMonth()
+    {
+        // Arrange: it is variable now
+        SubcategorySpending spent = GetSpending(BudgetCommandData.GetSubcategory(BudgetCommandData.UserId), Currency.Usd);
+
+        // Act
+        var result = MonthlySpending.Allocate([], [spent.SubcategoryId], [spent]);
+
+        // Assert
+        result.Occasional.Should().Equal(spent);
+        result.Unbudgeted.Should().BeEmpty();
     }
 
     [Fact]
@@ -60,7 +74,7 @@ public sealed class MonthlySpendingTests
             Currency.Usd);
 
         // Act
-        var result = MonthlySpending.Allocate([], [variable, occasional]);
+        var result = MonthlySpending.Allocate([], [], [variable, occasional]);
 
         // Assert
         result.Unbudgeted.Should().Equal(variable);
@@ -75,7 +89,7 @@ public sealed class MonthlySpendingTests
         Budget duplicate = BudgetCommandData.GetBudget(budget.Subcategory);
 
         // Act
-        var result = MonthlySpending.Allocate([budget, duplicate], [GetSpending(budget.Subcategory, Currency.Usd)]);
+        var result = MonthlySpending.Allocate([budget, duplicate], [], [GetSpending(budget.Subcategory, Currency.Usd)]);
 
         // Assert
         (result.GetSpent(budget) + result.GetSpent(duplicate)).Should().Be(25m);

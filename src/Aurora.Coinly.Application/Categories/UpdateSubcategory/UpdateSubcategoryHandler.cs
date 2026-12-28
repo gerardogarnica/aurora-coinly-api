@@ -47,6 +47,16 @@ internal sealed class UpdateSubcategoryHandler(
                 cancellationToken);
         }
 
+        // And the other way around
+        if (command.BudgetType is not BudgetType.Occasional && previousBudgetType is BudgetType.Occasional)
+        {
+            await dbContext.AnnualGoals.EndAsync(
+                x => x.UserId == userContext.UserId && x.SubcategoryId == command.SubcategoryId,
+                dateTimeService.Today.AddMonths(-1),
+                dateTimeService.UtcNow,
+                cancellationToken);
+        }
+
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return Result.Ok();

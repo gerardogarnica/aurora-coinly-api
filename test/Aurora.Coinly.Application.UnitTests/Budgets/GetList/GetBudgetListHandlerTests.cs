@@ -1,4 +1,5 @@
 using Aurora.Coinly.Application.Budgets.GetList;
+using Aurora.Coinly.Application.UnitTests.AnnualGoals;
 using Aurora.Coinly.Application.UnitTests.Categories;
 using Aurora.Coinly.Application.UnitTests.Transactions;
 
@@ -13,6 +14,7 @@ public sealed class GetBudgetListHandlerTests
     public GetBudgetListHandlerTests()
     {
         _userContext.UserId.Returns(BudgetCommandData.UserId);
+        _dbContext.Seed(c => c.AnnualGoals);
         _dbContext.Seed(c => c.Budgets);
         _dbContext.Seed(c => c.Subcategories);
         _dbContext.Seed(c => c.Transactions);
@@ -138,6 +140,26 @@ public sealed class GetBudgetListHandlerTests
         response.Unbudgeted.Should().Equal(
             new UnbudgetedSpendingResponse(category.Id, "Víveres", budgeted.Id, "Supermercado", "EUR", 7m),
             new UnbudgetedSpendingResponse(category.Id, "Víveres", unbudgeted.Id, "Tiendas", "USD", 15m));
+    }
+
+    [Fact]
+    public async Task Should_LeaveOutOccasionalSpending_When_SubcategoryHasAGoalThatMonth()
+    {
+        // Arrange: the goal was in force until March, and now the subcategory is variable
+        Subcategory subcategory = AnnualGoalCommandData.GetSubcategory(BudgetCommandData.UserId);
+        AnnualGoal goal = AnnualGoalCommandData.GetAnnualGoal(subcategory);
+        goal.End(BudgetCommandData.Today, BudgetCommandData.UtcNow);
+        subcategory.Category.UpdateSubcategory(subcategory.Id, subcategory.Name, BudgetType.Variable, BudgetCommandData.UtcNow);
+        _dbContext.Seed(c => c.AnnualGoals, goal);
+        _dbContext.Seed(c => c.Subcategories, subcategory);
+        _dbContext.Seed(
+            c => c.Transactions,
+            TransactionCommandData.GetPendingExpense(subcategory, new DateOnly(2026, 3, 2), 900m),
+            TransactionCommandData.GetPendingExpense(subcategory, new DateOnly(2026, 4, 2), 50m));
+
+        // Act & Assert
+        (await GetMonth(3)).Unbudgeted.Should().BeEmpty();
+        (await GetMonth(4)).Unbudgeted.Single().Amount.Should().Be(50m);
     }
 
     [Fact]

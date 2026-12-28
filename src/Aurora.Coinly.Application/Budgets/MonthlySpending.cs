@@ -16,10 +16,11 @@ internal sealed class MonthlySpending
 
     internal decimal GetSpent(Budget budget) => _amountsByBudget.GetValueOrDefault(budget.Id);
 
-    // The budgets are the ones in force that month. They go before the current type of the subcategory,
+    // The budgets and goals are the ones in force that month. They go before the current type of the subcategory,
     // so changing it doesn't move what was spent in past months
     internal static MonthlySpending Allocate(
         IReadOnlyCollection<Budget> budgets,
+        IReadOnlyCollection<Guid> subcategoriesWithGoal,
         IEnumerable<SubcategorySpending> spending)
     {
         ILookup<Guid, Budget> budgetsBySubcategory = budgets.ToLookup(x => x.SubcategoryId);
@@ -35,7 +36,8 @@ internal sealed class MonthlySpending
             {
                 result._amountsByBudget[budget.Id] = result.GetSpent(budget) + spent.Amount;
             }
-            else if (!candidates.Any() && spent.BudgetType is BudgetType.Occasional)
+            else if (!candidates.Any() &&
+                (subcategoriesWithGoal.Contains(spent.SubcategoryId) || spent.BudgetType is BudgetType.Occasional))
             {
                 result._occasional.Add(spent);
             }

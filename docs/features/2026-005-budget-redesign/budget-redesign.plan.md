@@ -7908,7 +7908,7 @@ git commit -m "Create, change, end and discard an annual goal"
 
 COI-22.3 y COI-22.4. `MonthlySpending` recibe ahora qué subcategorías tienen meta ese mes: lo que estaba vigente manda sobre el tipo actual.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Budgets/GetList/GetBudgetListHandlerTests.cs` (cambios):
 
@@ -8157,9 +8157,9 @@ COI-22.3 y COI-22.4. `MonthlySpending` recibe ahora qué subcategorías tienen m
      {
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS1501`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS1501`
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Budgets/GetList/GetBudgetListHandler.cs` (cambios):
 
@@ -8291,9 +8291,9 @@ COI-22.3 y COI-22.4. `MonthlySpending` recibe ahora qué subcategorías tienen m
          return Result.Ok();
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 737 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 737 tests, 0 fallos
 
-- [ ] Commit: `End the goal and keep its spending apart when its subcategory changes` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `End the goal and keep its spending apart when its subcategory changes` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/Budgets/GetList/GetBudgetListHandler.cs

@@ -1,4 +1,5 @@
 using Aurora.Coinly.Application.Categories.UpdateSubcategory;
+using Aurora.Coinly.Application.UnitTests.AnnualGoals;
 using Aurora.Coinly.Application.UnitTests.Budgets;
 
 namespace Aurora.Coinly.Application.UnitTests.Categories.UpdateSubcategory;
@@ -15,6 +16,7 @@ public sealed class UpdateSubcategoryHandlerTests
         _userContext.UserId.Returns(CategoryCommandData.UserId);
         _dateTimeService.UtcNow.Returns(CategoryCommandData.UtcNow);
         _dateTimeService.Today.Returns(BudgetCommandData.Today);
+        _dbContext.Seed(c => c.AnnualGoals);
         _dbContext.Seed(c => c.Budgets);
         _handler = new UpdateSubcategoryHandler(_dbContext, _userContext, _dateTimeService);
     }
@@ -81,6 +83,24 @@ public sealed class UpdateSubcategoryHandlerTests
         // Assert
         budget.LastMonth.Should().BeNull();
         _dbContext.Budgets.DidNotReceive().Remove(Arg.Any<Budget>());
+    }
+
+    [Theory]
+    [InlineData(BudgetType.Fixed, 2)]
+    [InlineData(BudgetType.Occasional, null)]
+    public async Task Should_EndItsGoalInThePreviousMonth_When_ItIsNoLongerOccasional(BudgetType budgetType, int? lastMonth)
+    {
+        // Arrange
+        Subcategory subcategory = SeedSubcategory(CategoryCommandData.UserId, BudgetType.Occasional);
+        AnnualGoal goal = AnnualGoalCommandData.GetAnnualGoal(subcategory);
+        _dbContext.Seed(c => c.AnnualGoals, goal);
+
+        // Act
+        Result result = await Update(subcategory, subcategory.Name, budgetType);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        goal.LastMonth.Should().Be(lastMonth is null ? null : AnnualGoalCommandData.Month(lastMonth.Value));
     }
 
     [Fact]
