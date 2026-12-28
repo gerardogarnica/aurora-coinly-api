@@ -1,9 +1,9 @@
 # Reingeniería de transacciones (Coinly 2.0) — Diseño
 
 **Fecha:** 2026-12-25
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-13, COI-14, COI-15, COI-16, COI-17, COI-18
-**Rama:** `feature/transaction-redesign` · **PR:** —
+**Rama:** `feature/transaction-redesign` · **PR:** #16
 **Plan:** `docs/features/2026-004-transaction-redesign/transaction-redesign.plan.md`
 
 ## 1. Contexto y problema

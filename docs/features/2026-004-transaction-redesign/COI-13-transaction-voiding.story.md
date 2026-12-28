@@ -1,7 +1,7 @@
 # Anular una transacción registrada por error — Historia
 
 **Fecha:** 2026-12-24
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-13
 **Feature:** `docs/features/2026-004-transaction-redesign/feature.md`
 **Spec:** `docs/features/2026-004-transaction-redesign/transaction-redesign.design.md`

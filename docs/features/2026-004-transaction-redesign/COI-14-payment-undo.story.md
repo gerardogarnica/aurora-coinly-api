@@ -1,7 +1,7 @@
 # Deshacer el pago de un gasto a crédito — Historia
 
 **Fecha:** 2026-12-25
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-14
 **Feature:** `docs/features/2026-004-transaction-redesign/feature.md`
 **Spec:** `docs/features/2026-004-transaction-redesign/transaction-redesign.design.md`

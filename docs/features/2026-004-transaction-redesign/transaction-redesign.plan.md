@@ -1,9 +1,9 @@
 # Reingeniería de transacciones — Plan de implementación
 
 **Fecha:** 2026-12-25
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-13, COI-14, COI-15, COI-16, COI-17, COI-18
-**Rama:** `feature/transaction-redesign` · **PR:** —
+**Rama:** `feature/transaction-redesign` · **PR:** #16
 **Spec:** `docs/features/2026-004-transaction-redesign/transaction-redesign.design.md`
 
 **Objetivo:** planificar, confirmar, corregir, anular y deshacer el pago de una transacción sin que se descuadren los saldos, el resumen mensual ni los presupuestos.

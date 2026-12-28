@@ -1,7 +1,7 @@
 # Reingeniería de transacciones (Coinly 2.0) — Feature
 
 **Fecha:** 2026-12-24
-**Estado:** Aprobado
+**Estado:** Implementado
 **Milestone:** Reingeniería de Transacciones
 **Historias:** `docs/features/2026-004-transaction-redesign/COI-13-transaction-voiding.story.md`, `docs/features/2026-004-transaction-redesign/COI-14-payment-undo.story.md`, `docs/features/2026-004-transaction-redesign/COI-15-transaction-editing.story.md`, `docs/features/2026-004-transaction-redesign/COI-16-transaction-planning.story.md`, `docs/features/2026-004-transaction-redesign/COI-17-planned-confirmation.story.md`, `docs/features/2026-004-transaction-redesign/COI-18-transaction-filters.story.md`
 
