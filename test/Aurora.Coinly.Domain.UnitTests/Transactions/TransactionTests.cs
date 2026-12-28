@@ -836,17 +836,20 @@ public class TransactionTests : BaseTest
     }
 
     [Fact]
-    public void Update_Should_RaiseTransactionRecategorizedEvent_WhenPaidOneChangesCategory()
+    public void Update_Should_RaiseNoEvent_WhenPaidOneChangesCategory()
     {
         // Arrange
         var transaction = TransactionData.GetPaidTransaction(TransactionType.Expense, WalletData.GetWallet());
+        var subcategory = GetSubcategory(TransactionType.Expense);
+        transaction.ClearDomainEvents();
 
         // Act
-        var result = Update(transaction, subcategory: GetSubcategory(TransactionType.Expense));
+        var result = Update(transaction, subcategory: subcategory);
 
         // Assert
         result.IsSuccessful.Should().BeTrue();
-        AssertDomainEventWasPublished<TransactionRecategorizedEvent>(transaction).TransactionId.Should().Be(transaction.Id);
+        transaction.SubcategoryId.Should().Be(subcategory.Id);
+        transaction.DomainEvents.Should().BeEmpty();
     }
 
     [Fact]

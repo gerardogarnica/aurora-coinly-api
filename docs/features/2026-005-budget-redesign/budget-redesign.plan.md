@@ -361,7 +361,7 @@
 
 Deja el sitio libre: los presupuestos nuevos no comparten ni un tipo con los actuales, y así ningún `diff` posterior mezcla los dos. Desaparecen `BudgetPeriod`, `BudgetTransaction`, `BudgetFrequency`, `BudgetPeriodService`, sus casos de uso y endpoints, y los tres efectos por eventos. `Transaction.Update` deja de lanzar `TransactionRecategorizedEvent`; el resumen mensual conserva sus eventos.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 ```bash
 git rm test/Aurora.Coinly.Application.UnitTests/Budgets/GetById/GetBudgetByIdHandlerTests.cs
@@ -411,9 +411,9 @@ git rm test/Aurora.Coinly.Domain.UnitTests/Budgets/BudgetTests.cs
      [Fact]
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → 1 fallo: `Update_Should_RaiseNoEvent_WhenPaidOneChangesCategory`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → 1 fallo: `Update_Should_RaiseNoEvent_WhenPaidOneChangesCategory`
 
-- [ ] Implementar
+- [x] Implementar
 
 ```bash
 git rm src/Aurora.Coinly.Api/Endpoints/Budgets/CreateBudget.cs
@@ -551,9 +551,9 @@ git rm src/Aurora.Coinly.Infrastructure/Configurations/BudgetTransactionConfigur
      public DbSet<MonthlySummary> MonthlySummaries { get; set; } = null!;
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 588 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 588 tests, 0 fallos
 
-- [ ] Commit: `Retire the budgets by category and year` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Retire the budgets by category and year` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/Abstractions/Data/ICoinlyDbContext.cs

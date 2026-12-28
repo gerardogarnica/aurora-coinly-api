@@ -222,8 +222,6 @@ public sealed class Transaction : BaseEntity
             return Result.Fail<Transaction>(error);
         }
 
-        bool changesCategory = subcategory.CategoryId != Subcategory.CategoryId;
-
         Description = description.Trim();
         Notes = notes;
         UpdatedOnUtc = updatedOnUtc;
@@ -232,10 +230,6 @@ public sealed class Transaction : BaseEntity
         if (!IsPaid)
         {
             UpdatePaymentData(transactionDate, amount, paymentMethod, wallet);
-        }
-        else if (changesCategory)
-        {
-            AddDomainEvent(new TransactionRecategorizedEvent(Id));
         }
 
         return this;

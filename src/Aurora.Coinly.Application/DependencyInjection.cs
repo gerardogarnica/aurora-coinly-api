@@ -9,7 +9,6 @@ public static class DependencyInjection
         .AddMessagingHandlers()
         .AddBehaviors()
         .AddDomainHandlers()
-        .AddDomainServices()
         .AddValidatorsFromAssembly();
 
     private static IServiceCollection AddMessagingHandlers(this IServiceCollection services)
@@ -59,13 +58,6 @@ public static class DependencyInjection
             .AddClasses(classes => classes.AssignableTo(typeof(IDomainEventHandler<>)), publicOnly: false)
             .AsImplementedInterfaces()
             .WithScopedLifetime());
-
-        return services;
-    }
-
-    private static IServiceCollection AddDomainServices(this IServiceCollection services)
-    {
-        services.AddTransient<BudgetPeriodService>();
 
         return services;
     }
