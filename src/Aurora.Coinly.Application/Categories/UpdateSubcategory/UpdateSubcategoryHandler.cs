@@ -20,6 +20,11 @@ internal sealed class UpdateSubcategoryHandler(
             return Result.Fail(CategoryErrors.NotFound);
         }
 
+        BudgetType? previousBudgetType = category
+            .Subcategories
+            .SingleOrDefault(x => x.Id == command.SubcategoryId)?
+            .BudgetType;
+
         // Update subcategory
         var result = category.UpdateSubcategory(
             command.SubcategoryId,
@@ -30,6 +35,16 @@ internal sealed class UpdateSubcategoryHandler(
         if (!result.IsSuccessful)
         {
             return Result.Fail(result.Error);
+        }
+
+        // Its monthly budget ends in the previous month, so a goal can start in this one
+        if (command.BudgetType is BudgetType.Occasional && previousBudgetType is not BudgetType.Occasional)
+        {
+            await dbContext.Budgets.EndAsync(
+                x => x.UserId == userContext.UserId && x.SubcategoryId == command.SubcategoryId,
+                dateTimeService.Today.AddMonths(-1),
+                dateTimeService.UtcNow,
+                cancellationToken);
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);

@@ -27,6 +27,13 @@ internal sealed class ArchiveCategoryHandler(
             return Result.Fail(result.Error);
         }
 
+        // Its subcategories no longer admit budgets: this month is the last one
+        await dbContext.Budgets.EndAsync(
+            x => x.UserId == userContext.UserId && x.Subcategory.CategoryId == command.Id,
+            dateTimeService.Today,
+            dateTimeService.UtcNow,
+            cancellationToken);
+
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return Result.Ok();

@@ -4619,7 +4619,7 @@ git commit -m "Change, end and discard a monthly budget"
 
 COI-20.3 y COI-22.4. Va en el mismo guardado, no por el outbox. `EndAsync` termina y elimina lo que se queda sin ningún mes, para que ningún handler olvide el segundo caso.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Categories/Archive/ArchiveCategoryHandlerTests.cs` (cambios):
 
@@ -4816,9 +4816,9 @@ public sealed class ArchiveSubcategoryHandlerTests
      {
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 4 fallos: `Should_EndOnlyItsBudgetThisMonth_When_SubcategoryIsActive`, `Should_EndItsBudgetsThisMonth_When_CategoryIsActive`, `Should_EndItsBudgetInThePreviousMonth_When_ItBecomesOccasional`, `Should_RemoveItsBudget_When_ItBecomesOccasionalInItsFirstMonth`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 4 fallos: `Should_EndOnlyItsBudgetThisMonth_When_SubcategoryIsActive`, `Should_EndItsBudgetsThisMonth_When_CategoryIsActive`, `Should_EndItsBudgetInThePreviousMonth_When_ItBecomesOccasional`, `Should_RemoveItsBudget_When_ItBecomesOccasionalInItsFirstMonth`
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Abstractions/Data/RecurringAmountExtensions.cs` (nuevo):
 
@@ -4921,9 +4921,9 @@ internal static class RecurringAmountExtensions
          return Result.Ok();
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 669 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 669 tests, 0 fallos
 
-- [ ] Commit: `End the budget when its subcategory is archived or becomes occasional` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `End the budget when its subcategory is archived or becomes occasional` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/Abstractions/Data/RecurringAmountExtensions.cs

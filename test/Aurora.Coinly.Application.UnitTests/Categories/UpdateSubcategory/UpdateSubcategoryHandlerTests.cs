@@ -1,4 +1,5 @@
 using Aurora.Coinly.Application.Categories.UpdateSubcategory;
+using Aurora.Coinly.Application.UnitTests.Budgets;
 
 namespace Aurora.Coinly.Application.UnitTests.Categories.UpdateSubcategory;
 
@@ -13,6 +14,8 @@ public sealed class UpdateSubcategoryHandlerTests
     {
         _userContext.UserId.Returns(CategoryCommandData.UserId);
         _dateTimeService.UtcNow.Returns(CategoryCommandData.UtcNow);
+        _dateTimeService.Today.Returns(BudgetCommandData.Today);
+        _dbContext.Seed(c => c.Budgets);
         _handler = new UpdateSubcategoryHandler(_dbContext, _userContext, _dateTimeService);
     }
 
@@ -30,6 +33,54 @@ public sealed class UpdateSubcategoryHandlerTests
         subcategory.Name.Should().Be("Revisiones");
         subcategory.BudgetType.Should().Be(BudgetType.Occasional);
         await _dbContext.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Should_EndItsBudgetInThePreviousMonth_When_ItBecomesOccasional()
+    {
+        // Arrange
+        Subcategory subcategory = SeedSubcategory(CategoryCommandData.UserId, BudgetType.Fixed);
+        Budget budget = BudgetCommandData.GetBudget(subcategory, startMonth: BudgetCommandData.Month(1));
+        _dbContext.Seed(c => c.Budgets, budget);
+
+        // Act
+        Result result = await Update(subcategory, subcategory.Name, BudgetType.Occasional);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        budget.LastMonth.Should().Be(BudgetCommandData.Month(2));
+        budget.GetAmount(BudgetCommandData.Month(2)).Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task Should_RemoveItsBudget_When_ItBecomesOccasionalInItsFirstMonth()
+    {
+        // Arrange
+        Subcategory subcategory = SeedSubcategory(CategoryCommandData.UserId, BudgetType.Variable);
+        Budget budget = BudgetCommandData.GetBudget(subcategory);
+        _dbContext.Seed(c => c.Budgets, budget);
+
+        // Act
+        await Update(subcategory, subcategory.Name, BudgetType.Occasional);
+
+        // Assert
+        _dbContext.Budgets.Received(1).Remove(budget);
+    }
+
+    [Fact]
+    public async Task Should_KeepItsBudget_When_ItChangesBetweenFixedAndVariable()
+    {
+        // Arrange
+        Subcategory subcategory = SeedSubcategory(CategoryCommandData.UserId, BudgetType.Fixed);
+        Budget budget = BudgetCommandData.GetBudget(subcategory);
+        _dbContext.Seed(c => c.Budgets, budget);
+
+        // Act
+        await Update(subcategory, subcategory.Name, BudgetType.Variable);
+
+        // Assert
+        budget.LastMonth.Should().BeNull();
+        _dbContext.Budgets.DidNotReceive().Remove(Arg.Any<Budget>());
     }
 
     [Fact]
