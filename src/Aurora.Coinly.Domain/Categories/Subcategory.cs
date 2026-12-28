@@ -79,6 +79,16 @@ public sealed class Subcategory
         return budgetType is null ? CategoryErrors.BudgetTypeRequired : null;
     }
 
+    internal BaseError? ValidateAvailability()
+    {
+        if (Category.IsArchived)
+        {
+            return CategoryErrors.IsArchived;
+        }
+
+        return IsArchived ? CategoryErrors.SubcategoryIsArchived : null;
+    }
+
     internal void Update(string name, BudgetType? budgetType, DateTime updatedOnUtc)
     {
         Name = name;

@@ -470,12 +470,7 @@ public sealed class Transaction : BaseEntity
             return CategoryErrors.InvalidType;
         }
 
-        if (subcategory.Category.IsArchived)
-        {
-            return CategoryErrors.IsArchived;
-        }
-
-        return subcategory.IsArchived ? CategoryErrors.SubcategoryIsArchived : null;
+        return subcategory.ValidateAvailability();
     }
 
     // An expense goes with a payment method and an income with a wallet, never the other way around

@@ -2376,7 +2376,7 @@ COI-20.1 y COI-20.4. La lógica de un monto que se repite cada mes va en una cla
 
 `_amounts` es `private protected` y no `private`: EF no encuentra un campo privado en una clase base que no está mapeada.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Domain.UnitTests/Budgets/BudgetData.cs` (nuevo):
 
@@ -2570,9 +2570,9 @@ public class BudgetTests : BaseTest
  global using Aurora.Coinly.Domain.Shared;
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → no compila: `CS0234`, `CS0246`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → no compila: `CS0234`, `CS0246`
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Domain/Budgets/Budget.cs` (nuevo):
 
@@ -2827,9 +2827,9 @@ public static class RecurringAmountErrors
      // An expense goes with a payment method and an income with a wallet, never the other way around
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 626 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 626 tests, 0 fallos
 
-- [ ] Commit: `Add monthly budgets that repeat until they end` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Add monthly budgets that repeat until they end` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Domain/Budgets/Budget.cs
