@@ -18,10 +18,15 @@ internal sealed class CreateCategoryValidator : AbstractValidator<CreateCategory
 
         RuleFor(x => x.Subcategories).NotNull();
 
-        RuleForEach(x => x.Subcategories).MustBeValidName(Subcategory.MaxNameLength);
+        RuleForEach(x => x.Subcategories).ChildRules(subcategory =>
+        {
+            subcategory.RuleFor(x => x.Name).MustBeValidName(Subcategory.MaxNameLength);
+
+            subcategory.RuleFor(x => x.BudgetType).IsInEnum();
+        });
 
         RuleFor(x => x.Subcategories)
-            .Must(x => x.Select(name => name?.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() == x.Count)
+            .Must(x => x.Select(subcategory => subcategory.Name?.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() == x.Count)
             .When(x => x.Subcategories is not null)
             .WithMessage("'{PropertyName}' cannot contain repeated names.");
     }

@@ -51,7 +51,7 @@ public sealed class Category : BaseEntity
         Icon icon,
         Color color,
         string? notes,
-        IReadOnlyCollection<string> subcategoryNames,
+        IReadOnlyCollection<(string Name, BudgetType? BudgetType)> subcategories,
         DateTime createdOnUtc)
     {
         BaseError? nameError = ValidateName(name);
@@ -70,9 +70,9 @@ public sealed class Category : BaseEntity
             notes,
             createdOnUtc);
 
-        foreach (string subcategoryName in subcategoryNames)
+        foreach ((string subcategoryName, BudgetType? budgetType) in subcategories)
         {
-            Result<Subcategory> result = category.AppendSubcategory(subcategoryName, createdOnUtc);
+            Result<Subcategory> result = category.AppendSubcategory(subcategoryName, budgetType, createdOnUtc);
             if (!result.IsSuccessful)
             {
                 return Result.Fail<Category>(result.Error);
@@ -109,14 +109,14 @@ public sealed class Category : BaseEntity
         return this;
     }
 
-    public Result<Subcategory> AddSubcategory(string name, DateTime createdOnUtc)
+    public Result<Subcategory> AddSubcategory(string name, BudgetType? budgetType, DateTime createdOnUtc)
     {
         if (IsArchived)
         {
             return Result.Fail<Subcategory>(CategoryErrors.IsArchived);
         }
 
-        Result<Subcategory> result = AppendSubcategory(name, createdOnUtc);
+        Result<Subcategory> result = AppendSubcategory(name, budgetType, createdOnUtc);
         if (result.IsSuccessful)
         {
             UpdatedOnUtc = createdOnUtc;
@@ -290,9 +290,9 @@ public sealed class Category : BaseEntity
         return name.Trim().Length > MaxNameLength ? CategoryErrors.NameTooLong : null;
     }
 
-    private Result<Subcategory> AppendSubcategory(string name, DateTime createdOnUtc)
+    private Result<Subcategory> AppendSubcategory(string name, BudgetType? budgetType, DateTime createdOnUtc)
     {
-        Result<Subcategory> result = Subcategory.Create(this, name, createdOnUtc);
+        Result<Subcategory> result = Subcategory.Create(this, name, budgetType, createdOnUtc);
         if (!result.IsSuccessful)
         {
             return result;

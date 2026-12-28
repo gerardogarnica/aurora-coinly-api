@@ -9,5 +9,7 @@ internal sealed class CreateSubcategoryValidator : AbstractValidator<CreateSubca
         RuleFor(x => x.CategoryId).NotEmpty();
 
         RuleFor(x => x.Name).MustBeValidName(Subcategory.MaxNameLength);
+
+        RuleFor(x => x.BudgetType).IsInEnum();
     }
 }

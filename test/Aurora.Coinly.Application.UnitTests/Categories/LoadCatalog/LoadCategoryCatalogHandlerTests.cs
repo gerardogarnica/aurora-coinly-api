@@ -39,7 +39,9 @@ public sealed class LoadCategoryCatalogHandlerTests
 
         foreach ((Category category, StarterCategoryCatalog.CatalogCategory entry) in added.Zip(StarterCategoryCatalog.Categories))
         {
-            category.Subcategories.Select(x => x.Name).Should().Equal(entry.Subcategories);
+            category.Subcategories.Select(x => (x.Name, x.BudgetType))
+                .Should()
+                .Equal(entry.Subcategories.Select(x => (x.Name, x.BudgetType)));
             category.Subcategories.Should().OnlyContain(x => !x.IsArchived);
         }
 

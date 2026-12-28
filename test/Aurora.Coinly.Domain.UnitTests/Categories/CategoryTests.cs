@@ -20,7 +20,7 @@ public class CategoryTests : BaseTest
             CategoryData.Icon,
             CategoryData.Color,
             CategoryData.Notes,
-            [CategoryData.SubcategoryName, CategoryData.SecondSubcategoryName],
+            [(CategoryData.SubcategoryName, BudgetType.Variable), (CategoryData.SecondSubcategoryName, BudgetType.Occasional)],
             CategoryData.CreatedOnUtc);
 
         // Assert
@@ -36,6 +36,7 @@ public class CategoryTests : BaseTest
         category.CreatedOnUtc.Should().Be(CategoryData.CreatedOnUtc);
         category.UpdatedOnUtc.Should().BeNull();
         category.Subcategories.Select(x => x.Name).Should().Equal(CategoryData.SubcategoryName, CategoryData.SecondSubcategoryName);
+        category.Subcategories.Select(x => x.BudgetType).Should().Equal(BudgetType.Variable, BudgetType.Occasional);
         category.Subcategories.Should().AllSatisfy(x =>
         {
             x.CategoryId.Should().Be(category.Id);
@@ -57,12 +58,95 @@ public class CategoryTests : BaseTest
             CategoryData.Icon,
             CategoryData.Color,
             CategoryData.Notes,
-            ["Peajes", "peajes"],
+            [("Peajes", BudgetType.Variable), ("peajes", BudgetType.Fixed)],
             CategoryData.CreatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeFalse();
         result.Error.Should().Be(CategoryErrors.SubcategoryNameAlreadyExists);
+    }
+
+    [Fact]
+    public void Create_Should_Fail_WhenExpenseSubcategoryHasNoBudgetType()
+    {
+        // Arrange
+
+        // Act
+        var result = CategoryData.CreateCategory(
+            TransactionType.Expense,
+            (CategoryData.SubcategoryName, BudgetType.Variable),
+            (CategoryData.SecondSubcategoryName, null));
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(CategoryErrors.BudgetTypeRequired);
+    }
+
+    [Fact]
+    public void Create_Should_Fail_WhenIncomeSubcategoryHasBudgetType()
+    {
+        // Arrange
+
+        // Act
+        var result = CategoryData.CreateCategory(TransactionType.Income, ("Sueldo", BudgetType.Fixed));
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(CategoryErrors.BudgetTypeNotAllowed);
+    }
+
+    [Theory]
+    [InlineData(BudgetType.Fixed)]
+    [InlineData(BudgetType.Variable)]
+    [InlineData(BudgetType.Occasional)]
+    public void AddSubcategory_Should_SetBudgetType(BudgetType budgetType)
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+
+        // Act
+        var result = category.AddSubcategory("Matrícula", budgetType, CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        result.Value.BudgetType.Should().Be(budgetType);
+    }
+
+    [Theory]
+    [InlineData(TransactionType.Expense, null)]
+    [InlineData(TransactionType.Income, BudgetType.Fixed)]
+    public void AddSubcategory_Should_Fail_WhenBudgetTypeDoesNotMatchTheCategory(TransactionType type, BudgetType? budgetType)
+    {
+        // Arrange
+        var category = CategoryData.GetCategory(type);
+
+        // Act
+        var result = category.AddSubcategory("Otra", budgetType, CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(type is TransactionType.Expense
+            ? CategoryErrors.BudgetTypeRequired
+            : CategoryErrors.BudgetTypeNotAllowed);
+        category.Subcategories.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public void BudgetType_Should_StayTheSame_WhenSubcategoryIsMovedArchivedOrReactivated()
+    {
+        // Arrange
+        var subcategory = CategoryData.GetSubcategory(BudgetType.Occasional);
+        var target = CategoryData.GetCategoryWithSubcategories(TransactionType.Expense, "Mantenimiento");
+
+        // Act
+        subcategory.Category.MoveSubcategory(subcategory.Id, target, CategoryData.UpdatedOnUtc);
+        target.ArchiveSubcategory(subcategory.Id, CategoryData.UpdatedOnUtc);
+        target.ReactivateSubcategory(subcategory.Id, CategoryData.UpdatedOnUtc);
+
+        // Assert
+        subcategory.CategoryId.Should().Be(target.Id);
+        subcategory.IsAvailable.Should().BeTrue();
+        subcategory.BudgetType.Should().Be(BudgetType.Occasional);
     }
 
     [Fact]
@@ -93,12 +177,13 @@ public class CategoryTests : BaseTest
         var category = CategoryData.GetCategory(TransactionType.Income);
 
         // Act
-        var result = category.AddSubcategory("Bonos", CategoryData.UpdatedOnUtc);
+        var result = category.AddSubcategory("Bonos", null, CategoryData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeTrue();
         result.Value.Name.Should().Be("Bonos");
         result.Value.Type.Should().Be(TransactionType.Income);
+        result.Value.BudgetType.Should().BeNull();
         result.Value.CategoryId.Should().Be(category.Id);
         category.Subcategories.Should().Contain(result.Value);
         category.UpdatedOnUtc.Should().Be(CategoryData.UpdatedOnUtc);
@@ -111,7 +196,7 @@ public class CategoryTests : BaseTest
         var category = CategoryData.GetCategory();
 
         // Act
-        var result = category.AddSubcategory(CategoryData.SubcategoryName.ToUpperInvariant(), CategoryData.UpdatedOnUtc);
+        var result = category.AddSubcategory(CategoryData.SubcategoryName.ToUpperInvariant(), BudgetType.Variable, CategoryData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeFalse();
@@ -448,7 +533,7 @@ public class CategoryTests : BaseTest
         category.Archive(CategoryData.UpdatedOnUtc);
 
         // Act
-        var result = category.AddSubcategory("Parqueo", CategoryData.UpdatedOnUtc);
+        var result = category.AddSubcategory("Parqueo", BudgetType.Variable, CategoryData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeFalse();
@@ -518,7 +603,7 @@ public void Create_Should_TrimNames()
         CategoryData.Icon,
         CategoryData.Color,
         CategoryData.Notes,
-        [" Combustible "],
+        [(" Combustible ", BudgetType.Variable)],
         CategoryData.CreatedOnUtc);
 
     // Assert
@@ -587,7 +672,7 @@ public void Create_Should_Fail_WhenSubcategoryNameIsEmpty(string subcategoryName
         CategoryData.Icon,
         CategoryData.Color,
         CategoryData.Notes,
-        [subcategoryName],
+        [(subcategoryName, BudgetType.Variable)],
         CategoryData.CreatedOnUtc);
 
     // Assert
@@ -608,7 +693,7 @@ public void Create_Should_Fail_WhenSubcategoryNamesDifferOnlyBySpaces()
         CategoryData.Icon,
         CategoryData.Color,
         CategoryData.Notes,
-        ["Peajes", " peajes "],
+        [("Peajes", BudgetType.Variable), (" peajes ", BudgetType.Fixed)],
         CategoryData.CreatedOnUtc);
 
     // Assert
@@ -669,7 +754,7 @@ public void AddSubcategory_Should_TrimName()
     var category = CategoryData.GetCategory();
 
     // Act
-    var result = category.AddSubcategory("  Estacionamiento  ", CategoryData.UpdatedOnUtc);
+    var result = category.AddSubcategory("  Estacionamiento  ", BudgetType.Variable, CategoryData.UpdatedOnUtc);
 
     // Assert
     result.IsSuccessful.Should().BeTrue();
@@ -685,7 +770,7 @@ public void AddSubcategory_Should_Fail_WhenNameIsEmpty(string name)
     var category = CategoryData.GetCategory();
 
     // Act
-    var result = category.AddSubcategory(name, CategoryData.UpdatedOnUtc);
+    var result = category.AddSubcategory(name, BudgetType.Variable, CategoryData.UpdatedOnUtc);
 
     // Assert
     result.IsSuccessful.Should().BeFalse();
@@ -700,7 +785,7 @@ public void AddSubcategory_Should_Fail_WhenNameIsTooLong()
     var category = CategoryData.GetCategory();
 
     // Act
-    var result = category.AddSubcategory(new string('a', Subcategory.MaxNameLength + 1), CategoryData.UpdatedOnUtc);
+    var result = category.AddSubcategory(new string('a', Subcategory.MaxNameLength + 1), BudgetType.Variable, CategoryData.UpdatedOnUtc);
 
     // Assert
     result.IsSuccessful.Should().BeFalse();
@@ -715,7 +800,7 @@ public void AddSubcategory_Should_Fail_WhenNameExistsWithSpaces()
     var category = CategoryData.GetCategory();
 
     // Act
-    var result = category.AddSubcategory($"  {CategoryData.SubcategoryName}  ", CategoryData.UpdatedOnUtc);
+    var result = category.AddSubcategory($"  {CategoryData.SubcategoryName}  ", BudgetType.Variable, CategoryData.UpdatedOnUtc);
 
     // Assert
     result.IsSuccessful.Should().BeFalse();

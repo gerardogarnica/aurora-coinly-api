@@ -599,7 +599,7 @@ git commit -m "Retire the budgets by category and year"
 
 COI-19.1, COI-19.3 y COI-19.4. El tipo entra por las tres vías que crean subcategorías: la categoría, la subcategoría suelta y el catálogo sugerido. El dominio lo exige en las de gasto y lo rechaza en las de ingreso.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Categories/CategoryCommandData.cs` (cambios):
 
@@ -1127,11 +1127,11 @@ public sealed class CreateSubcategoryHandlerTests
      result.IsSuccessful.Should().BeFalse();
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → no compila: `CS0103`, `CS0246`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → no compila: `CS0103`, `CS0246`
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS0246`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS0246`
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Api/Endpoints/Categories/CreateCategory.cs` (cambios):
 
@@ -1700,9 +1700,9 @@ public enum BudgetType
  
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 602 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 602 tests, 0 fallos
 
-- [ ] Commit: `Require a budget type when an expense subcategory is created` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Require a budget type when an expense subcategory is created` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Api/Endpoints/Categories/CreateCategory.cs

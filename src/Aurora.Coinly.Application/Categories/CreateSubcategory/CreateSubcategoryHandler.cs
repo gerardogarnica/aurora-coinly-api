@@ -21,7 +21,7 @@ internal sealed class CreateSubcategoryHandler(
         }
 
         // Add subcategory
-        Result<Subcategory> result = category.AddSubcategory(command.Name, dateTimeService.UtcNow);
+        Result<Subcategory> result = category.AddSubcategory(command.Name, command.BudgetType, dateTimeService.UtcNow);
 
         if (!result.IsSuccessful)
         {
