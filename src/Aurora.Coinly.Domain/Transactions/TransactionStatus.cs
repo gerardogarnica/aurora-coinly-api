@@ -2,7 +2,8 @@
 
 public enum TransactionStatus
 {
+    Planned,
     Pending,
     Paid,
-    Removed
+    Voided
 }

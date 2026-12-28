@@ -12,7 +12,9 @@ public sealed record BudgetPeriodModel(
 
 internal static class BudgetPeriodModelExtensions
 {
-    internal static BudgetPeriodModel ToModel(this BudgetPeriod period) => new(
+    internal static BudgetPeriodModel ToModel(
+        this BudgetPeriod period,
+        IReadOnlyDictionary<Guid, string> descriptions) => new(
         period.Id,
         period.Period.Start,
         period.Period.End,
@@ -20,5 +22,5 @@ internal static class BudgetPeriodModelExtensions
         period.Limit.Amount,
         period.GetSpentAmount().Amount,
         period.IsExceeded(),
-        [.. period.Transactions.Select(x => x.ToModel()).OrderBy(x => x.Date)]);
+        [.. period.Transactions.Select(x => x.ToModel(descriptions)).OrderBy(x => x.Date)]);
 }

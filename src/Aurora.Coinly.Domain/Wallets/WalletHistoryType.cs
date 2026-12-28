@@ -6,5 +6,7 @@ public enum WalletHistoryType
     Income,
     Expense,
     Transfer,
-    Adjustment
+    Adjustment,
+    Voided,
+    PaymentUndone
 }

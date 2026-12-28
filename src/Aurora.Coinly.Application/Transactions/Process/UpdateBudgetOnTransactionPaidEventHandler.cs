@@ -1,21 +1,21 @@
-﻿using Aurora.Coinly.Application.Budgets.AddTransaction;
+using Aurora.Coinly.Application.Budgets.ReassignTransaction;
 
 namespace Aurora.Coinly.Application.Transactions.Process;
 
 internal sealed class UpdateBudgetOnTransactionPaidEventHandler(
-    ICommandHandler<AddTransactionToBudgetCommand> handler) : IDomainEventHandler<TransactionPaidEvent>
+    ICommandHandler<ReassignTransactionBudgetCommand> handler) : IDomainEventHandler<TransactionPaidEvent>
 {
     public async Task Handle(
         TransactionPaidEvent notification,
         CancellationToken cancellationToken)
     {
-        var command = new AddTransactionToBudgetCommand(notification.TransactionId);
+        var command = new ReassignTransactionBudgetCommand(notification.TransactionId);
 
         Result result = await handler.Handle(command, cancellationToken);
 
         if (!result.IsSuccessful)
         {
-            throw new AuroraCoinlyException(nameof(AddTransactionToBudgetCommand), result.Error);
+            throw new AuroraCoinlyException(nameof(ReassignTransactionBudgetCommand), result.Error);
         }
     }
 }

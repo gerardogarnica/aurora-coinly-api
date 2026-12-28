@@ -8,9 +8,11 @@ public sealed record BudgetTransactionModel(
 
 internal static class BudgetTransactionModelExtensions
 {
-    internal static BudgetTransactionModel ToModel(this BudgetTransaction budgetTransaction) => new(
-        budgetTransaction.Id,
-        budgetTransaction.Description,
+    internal static BudgetTransactionModel ToModel(
+        this BudgetTransaction budgetTransaction,
+        IReadOnlyDictionary<Guid, string> descriptions) => new(
+        budgetTransaction.TransactionId,
+        descriptions[budgetTransaction.TransactionId],
         budgetTransaction.TransactionDate,
         budgetTransaction.Amount.Amount);
 }

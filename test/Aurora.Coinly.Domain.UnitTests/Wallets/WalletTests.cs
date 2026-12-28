@@ -8,6 +8,7 @@ namespace Aurora.Coinly.Domain.UnitTests.Wallets;
 public class WalletTests : BaseTest
 {
     private static readonly DateOnly OperationDate = new(2026, 3, 10);
+    private static readonly DateOnly RevertedOn = new(2026, 3, 15);
 
     [Theory]
     [InlineData(true)]
@@ -269,15 +270,13 @@ public class WalletTests : BaseTest
     {
         // Arrange
         var wallet = GetWallet(type);
-        var income = GetTransaction(TransactionType.Income);
 
         // Act
-        var result = income.Pay(wallet, OperationDate, WalletData.UpdatedOnUtc);
+        var income = TransactionData.GetPaidTransaction(TransactionType.Income, wallet);
 
         // Assert
-        result.IsSuccessful.Should().BeTrue();
         wallet.Balance.Should().Be(new Money(110.0m, Currency.Usd));
-        wallet.UpdatedOnUtc.Should().Be(WalletData.UpdatedOnUtc);
+        wallet.UpdatedOnUtc.Should().Be(TransactionData.CreatedOnUtc);
 
         var operation = wallet.Operations.Last();
         operation.Type.Should().Be(WalletHistoryType.Income);
@@ -295,7 +294,7 @@ public class WalletTests : BaseTest
         var wallet = WalletData.GetWallet();
 
         // Act
-        var result = wallet.Deposit(GetTransaction(TransactionType.Income), WalletData.UpdatedOnUtc);
+        var result = wallet.Deposit(GetPendingExpense(), WalletData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeFalse();
@@ -307,7 +306,7 @@ public class WalletTests : BaseTest
     {
         // Arrange
         var wallet = WalletData.GetWallet();
-        var expense = GetTransaction(TransactionType.Expense);
+        var expense = GetPendingExpense();
 
         // Act
         var result = expense.Pay(wallet, OperationDate, WalletData.UpdatedOnUtc);
@@ -330,11 +329,109 @@ public class WalletTests : BaseTest
         var wallet = WalletData.GetWallet();
 
         // Act
-        var result = wallet.Withdraw(GetTransaction(TransactionType.Expense), WalletData.UpdatedOnUtc);
+        var result = wallet.Withdraw(GetPendingExpense(), WalletData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeFalse();
         result.Error.Should().Be(TransactionErrors.NotPaid);
+    }
+
+    [Theory]
+    [InlineData(WalletHistoryType.Voided)]
+    [InlineData(WalletHistoryType.PaymentUndone)]
+    public void Revert_Should_ReturnTheMoney_WhenExpenseWasPaid(WalletHistoryType type)
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+        var transaction = TransactionData.GetPaidTransaction(TransactionType.Expense, wallet);
+
+        // Act
+        var result = wallet.Revert(transaction, type, RevertedOn, WalletData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        wallet.Balance.Should().Be(WalletData.InitialBalance);
+        wallet.LastOperationOn.Should().Be(RevertedOn);
+        wallet.UpdatedOnUtc.Should().Be(WalletData.UpdatedOnUtc);
+        wallet.Operations.Should().HaveCount(3);
+        var operation = wallet.Operations.Single(x => x.Type == type);
+        operation.Amount.Should().Be(TransactionData.Amount);
+        operation.TransactionId.Should().Be(transaction.Id);
+        operation.Description.Should().Be(TransactionData.Description);
+        operation.Date.Should().Be(RevertedOn);
+        AssertHistoryAddsUpToBalance(wallet);
+    }
+
+    [Theory]
+    [InlineData(WalletType.Daily)]
+    [InlineData(WalletType.Savings)]
+    public void Revert_Should_TakeTheMoneyOut_WhenIncomeWasPaid(WalletType walletType)
+    {
+        // Arrange
+        var wallet = GetWallet(walletType);
+        var transaction = TransactionData.GetPaidTransaction(TransactionType.Income, wallet);
+
+        // Act
+        var result = wallet.Revert(transaction, WalletHistoryType.Voided, RevertedOn, WalletData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        wallet.Balance.Should().Be(WalletData.InitialBalance);
+        wallet.Operations.Should().ContainSingle(x => x.Type == WalletHistoryType.Voided && x.Amount.Amount == -10m);
+        AssertHistoryAddsUpToBalance(wallet);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Revert_Should_CheckTheBalance_WhenIncomeWasAlreadySpent(bool allowNegative)
+    {
+        // Arrange: 10 USD come in and 5 USD are left
+        var wallet = WalletData.GetWallet(Money.Zero(Currency.Usd), allowNegative);
+        var transaction = TransactionData.GetPaidTransaction(TransactionType.Income, wallet);
+        wallet.AdjustBalance(new Money(5m, Currency.Usd), null, OperationDate, WalletData.UpdatedOnUtc);
+
+        // Act
+        var result = wallet.Revert(transaction, WalletHistoryType.Voided, RevertedOn, WalletData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().Be(allowNegative);
+        wallet.Balance.Should().Be(new Money(allowNegative ? -5m : 5m, Currency.Usd));
+        result.Error.Should().Be(allowNegative ? BaseError.None : WalletErrors.InsufficientFunds);
+        AssertHistoryAddsUpToBalance(wallet);
+    }
+
+    [Fact]
+    public void Revert_Should_Fail_WhenWalletIsArchived()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet(TransactionData.Amount, false);
+        var transaction = TransactionData.GetPaidTransaction(TransactionType.Expense, wallet);
+        wallet.Archive(WalletData.UpdatedOnUtc);
+
+        // Act
+        var result = wallet.Revert(transaction, WalletHistoryType.Voided, RevertedOn, WalletData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(WalletErrors.IsArchived);
+        wallet.Balance.IsZero().Should().BeTrue();
+        wallet.Operations.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public void Revert_Should_Fail_WhenTransactionIsNotPaid()
+    {
+        // Arrange
+        var wallet = WalletData.GetWallet();
+
+        // Act
+        var result = wallet.Revert(GetPendingExpense(), WalletHistoryType.Voided, RevertedOn, WalletData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(TransactionErrors.NotPaid);
+        wallet.Operations.Should().ContainSingle();
     }
 
     [Fact]
@@ -342,10 +439,11 @@ public class WalletTests : BaseTest
     {
         // Arrange
         var wallet = WalletData.GetWallet();
-        GetTransaction(TransactionType.Income).Pay(wallet, OperationDate.AddDays(5), WalletData.UpdatedOnUtc);
+        var subcategory = CategoryData.GetCategory(TransactionType.Income).Subcategories.First();
+        TransactionData.GetPaidTransaction(subcategory, wallet, OperationDate.AddDays(5));
 
         // Act
-        GetTransaction(TransactionType.Income).Pay(wallet, OperationDate, WalletData.UpdatedOnUtc);
+        TransactionData.GetPaidTransaction(subcategory, wallet, OperationDate);
 
         // Assert
         wallet.Operations.Last().Date.Should().Be(OperationDate);
@@ -614,7 +712,7 @@ public class WalletTests : BaseTest
     {
         // Arrange: a payment leaves the wallet with the given balance
         var wallet = WalletData.GetWallet(new Money((decimal)balance + TransactionData.Amount.Amount, Currency.Usd), true);
-        GetTransaction(TransactionType.Expense).Pay(wallet, OperationDate, WalletData.CreatedOnUtc);
+        GetPendingExpense().Pay(wallet, OperationDate, WalletData.CreatedOnUtc);
 
         // Act
         bool canBeArchived = wallet.CanBeArchived();
@@ -767,10 +865,8 @@ public class WalletTests : BaseTest
         wallet.Operations.Should().ContainSingle();
     }
 
-    private static Transaction GetTransaction(TransactionType type) => TransactionData.CreateTransaction(
-        CategoryData.GetCategory(type).Subcategories.First(),
-        null,
-        WalletData.OpenedOn).Value;
+    private static Transaction GetPendingExpense() =>
+        TransactionData.GetTransaction(CategoryData.GetCategory(), PaymentMethodData.GetPaymentMethod());
 
     private static void AssertHistoryAddsUpToBalance(Wallet wallet) =>
         wallet.Operations.Sum(x => x.Amount.Amount).Should().Be(wallet.Balance.Amount);

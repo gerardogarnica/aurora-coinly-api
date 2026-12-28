@@ -20,7 +20,7 @@ public sealed record BudgetCategoryModel(
 
 internal static class BudgetModelExtensions
 {
-    internal static BudgetModel ToModel(this Budget budget) => new(
+    internal static BudgetModel ToModel(this Budget budget, IReadOnlyDictionary<Guid, string> descriptions) => new(
         budget.Id,
         budget.Category.Id,
         new BudgetCategoryModel(
@@ -32,5 +32,5 @@ internal static class BudgetModelExtensions
             budget.Category.IsArchived),
         budget.Year,
         budget.Frequency,
-        [.. budget.Periods.Select(x => x.ToModel()).OrderBy(x => x.PeriodBegins)]);
+        [.. budget.Periods.Select(x => x.ToModel(descriptions)).OrderBy(x => x.PeriodBegins)]);
 }

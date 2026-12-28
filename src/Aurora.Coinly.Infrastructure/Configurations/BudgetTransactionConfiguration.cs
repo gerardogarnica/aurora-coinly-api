@@ -10,8 +10,6 @@ internal sealed class BudgetTransactionConfiguration : IEntityTypeConfiguration<
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Description).HasMaxLength(100);
-
         builder.OwnsOne(x => x.Amount, y =>
         {
             y.Property(x => x.Amount).HasMoneyColumnType();
@@ -19,6 +17,8 @@ internal sealed class BudgetTransactionConfiguration : IEntityTypeConfiguration<
                 .HasConversion(x => x.Code, code => Currency.FromCode(code))
                 .HasMaxLength(3);
         });
+
+        builder.HasIndex(x => x.TransactionId);
 
         builder
             .HasOne<BudgetPeriod>()

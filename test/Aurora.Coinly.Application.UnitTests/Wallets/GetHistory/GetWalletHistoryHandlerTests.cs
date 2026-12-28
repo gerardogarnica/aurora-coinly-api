@@ -1,3 +1,4 @@
+using Aurora.Coinly.Application.UnitTests.Transactions;
 using Aurora.Coinly.Application.Wallets.GetHistory;
 
 namespace Aurora.Coinly.Application.UnitTests.Wallets.GetHistory;
@@ -46,6 +47,39 @@ public sealed class GetWalletHistoryHandlerTests
     }
 
     [Fact]
+    public async Task Should_ShowTheCurrentDescription_When_TransactionWasEdited()
+    {
+        // Arrange
+        Wallet bank = WalletCommandData.GetDailyWallet(WalletCommandData.UserId, 500m);
+        Subcategory subcategory = TransactionCommandData.GetSubcategory(WalletCommandData.UserId);
+        Transaction transaction = TransactionCommandData.GetPaidTransaction(subcategory, new DateOnly(2026, 3, 10), bank);
+        transaction.Update(
+            "Gasolina",
+            subcategory,
+            transaction.TransactionDate,
+            transaction.Amount,
+            transaction.PaymentMethod,
+            bank,
+            null,
+            WalletCommandData.Today,
+            WalletCommandData.UtcNow);
+        transaction.Void(new DateOnly(2026, 3, 15), WalletCommandData.UtcNow);
+        Seed(bank);
+        _dbContext.Seed(c => c.Transactions, transaction);
+
+        // Act
+        Result<IReadOnlyCollection<WalletOperationResponse>> result = await _handler.Handle(
+            new GetWalletHistoryQuery(bank.Id, From, To),
+            CancellationToken.None);
+
+        // Assert
+        result.Value.Select(x => (x.Type, x.Description, x.Amount)).Should().Equal(
+            (WalletHistoryType.InitialBalance, "Initial balance", 500m),
+            (WalletHistoryType.Expense, "Gasolina", -10m),
+            (WalletHistoryType.Voided, "Gasolina", 10m));
+    }
+
+    [Fact]
     public async Task Should_ReturnOnlyThePeriod_When_ThereAreOlderOperations()
     {
         // Arrange
@@ -81,6 +115,7 @@ public sealed class GetWalletHistoryHandlerTests
 
     private void Seed(params Wallet[] wallets)
     {
+        _dbContext.Seed(c => c.Transactions);
         _dbContext.Seed(c => c.Wallets, wallets);
         _dbContext.Seed(c => c.WalletHistories, wallets.SelectMany(x => x.Operations));
     }

@@ -11,6 +11,7 @@ global using Aurora.Coinly.Domain.Methods;
 global using Aurora.Coinly.Domain.Shared;
 global using Aurora.Coinly.Domain.Summary;
 global using Aurora.Coinly.Domain.Transactions;
+global using Aurora.Coinly.Domain.Transactions.Events;
 global using Aurora.Coinly.Domain.Users;
 global using Aurora.Coinly.Domain.Wallets;
 global using FluentValidation;

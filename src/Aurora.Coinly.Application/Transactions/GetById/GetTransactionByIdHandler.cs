@@ -2,35 +2,34 @@
 
 internal sealed class GetTransactionByIdHandler(
     ICoinlyDbContext dbContext,
-    IUserContext userContext) : IQueryHandler<GetTransactionByIdQuery, TransactionModel>
+    IUserContext userContext,
+    IDateTimeService dateTimeService) : IQueryHandler<GetTransactionByIdQuery, TransactionResponse>
 {
-    public async Task<Result<TransactionModel>> Handle(
-        GetTransactionByIdQuery request,
+    public async Task<Result<TransactionResponse>> Handle(
+        GetTransactionByIdQuery query,
         CancellationToken cancellationToken)
     {
+        DateOnly today = query.Today ?? dateTimeService.Today;
+
         // Get transaction
-        var query = dbContext
+        TransactionResponse? transaction = await dbContext
             .Transactions
             .AsNoTracking()
-            .Where(x => x.Id == request.Id && x.UserId == userContext.UserId)
-            .AsQueryable();
-
-        // Project to transaction models
-        TransactionModel transaction = await query
-            .Select(x => new TransactionModel(
+            .Where(x => x.Id == query.Id && x.UserId == userContext.UserId)
+            .Select(x => new TransactionResponse(
                 x.Id,
                 x.Description,
                 x.TransactionDate,
                 x.MaxPaymentDate,
                 x.PaymentDate,
-                x.TransactionDate,
-                DisplayDateType.TransactionDate,
                 x.Amount.Currency.Code,
                 x.Amount.Amount,
                 x.Subcategory.Category.Type,
                 x.Status,
-                x.IsPaid,
-                new TransactionCategoryModel(
+                x.Status == TransactionStatus.Paid,
+                (x.Status == TransactionStatus.Pending && x.MaxPaymentDate < today) ||
+                (x.Status == TransactionStatus.Planned && x.TransactionDate < today),
+                new TransactionCategoryResponse(
                     x.Subcategory.Category.Id,
                     x.Subcategory.Category.Name,
                     x.Subcategory.Id,
@@ -40,29 +39,26 @@ internal sealed class GetTransactionByIdHandler(
                     x.Subcategory.Category.Color.Value),
                 x.PaymentMethod == null
                     ? null
-                    : new TransactionPaymentMethodModel(
+                    : new TransactionPaymentMethodResponse(
                         x.PaymentMethod.Id,
                         x.PaymentMethod.Name,
                         x.PaymentMethod.Type),
                 x.Wallet == null
                     ? null
-                    : new TransactionWalletModel(
+                    : new TransactionWalletResponse(
                         x.Wallet.Id,
                         x.Wallet.Name,
                         x.Wallet.Type,
                         x.Wallet.Icon.Value,
                         x.Wallet.Color.Value),
-                x.Notes,
-                x.IsRecurring,
-                x.InstallmentNumber))
-            .FirstOrDefaultAsync(cancellationToken);
+                x.Notes))
+            .SingleOrDefaultAsync(cancellationToken);
 
         if (transaction is null)
         {
-            return Result.Fail<TransactionModel>(TransactionErrors.NotFound);
+            return Result.Fail<TransactionResponse>(TransactionErrors.NotFound);
         }
 
-        // Return transaction model
         return transaction;
     }
 }
