@@ -10,7 +10,7 @@ There is no repository pattern; handlers query `ICoinlyDbContext` directly with 
 
 ## Every query is scoped to the current user
 
-Coinly is single-tenant per user: wallets, categories, methods, transactions, budgets and summaries all carry `UserId`.
+Coinly is single-tenant per user: wallets, categories, methods, transactions, budgets, goals, contributions, expected incomes and summaries all carry `UserId`.
 
 - Every handler that reads or mutates user data filters by `x.UserId == userContext.UserId` in the same predicate that selects the row: `SingleOrDefaultAsync(x => x.Id == command.Id && x.UserId == userContext.UserId, ...)`.
 - No match → `{Entity}Errors.NotFound` (404). A row that exists but belongs to someone else is indistinguishable from one that doesn't exist; never return a "forbidden" error that would confirm it.
@@ -29,6 +29,15 @@ Coinly is single-tenant per user: wallets, categories, methods, transactions, bu
 - **Query handlers use `AsNoTracking()`.** Some older get-by-id handlers load tracked; that's wasted work but harmless. New ones don't.
 - **Expression trees cannot contain `switch` expressions (CS8514)** or collection expressions (CS9175). Inside an `IQueryable` projection, use a ternary chain and `Array.Empty<T>()`.
 
+## Spending and savings of a month
+
+What was spent and what was set aside is never stored. Use the shared queries, so that two endpoints can't show different figures:
+
+- `GetSpendingAsync` (`Budgets/SpendingExtensions.cs`): paid and pending expenses by **purchase date**, grouped by subcategory and currency. The monthly summary still counts by payment date.
+- `MonthlySpending.Allocate`: puts each sum in one place only: its budget, occasional spending, or unbudgeted. What was in force that month goes before the current type of the subcategory.
+- `GetSavingsMovementsAsync` (`SavingsContributions/SavingsMovementExtensions.cs`): what came into each savings wallet from daily wallets and incomes, and what went back to daily wallets.
+- `InForceIn(dateRange)` (`Abstractions/Data/RecurringAmountExtensions.cs`): the recurring amounts in force in a month or a year. Their `Amounts` are owned, so they load without `Include`.
+
 ## Raw SQL
 
 Raw SQL is used in Infrastructure (`ProcessOutboxJob`) and is acceptable in handlers when LINQ can't express the query. Always schema-qualify (`coinly.`, via `ApplicationDbContext.DEFAULT_SCHEMA` in Infrastructure) and pass values as parameters (`NpgsqlParameter`, or the interpolated overloads `FromSql`/`ExecuteSql`, which parameterize). Never interpolate a value into a string passed to `FromSqlRaw`/`SqlQueryRaw`/`ExecuteSqlRaw`. Column names in raw SQL are snake_case.
@@ -37,7 +46,7 @@ Raw SQL is used in Infrastructure (`ProcessOutboxJob`) and is acceptable in hand
 
 - **Command handlers load the aggregate they mutate without `AsNoTracking()`**, mutate it through its domain methods and call `SaveChangesAsync`.
 - **Don't call `dbContext.X.Update(entity)` on an entity loaded from the context.** It is already tracked, so `Update()` is redundant, and it marks every entity in the graph whose key is set as `Modified`. No handler calls it.
-- **Guid keys are assigned by the domain, never by EF.** `ApplicationDbContext.OnModelCreating` sets every Guid primary key to `ValueGenerated.Never`, so a new child appended to a tracked aggregate (`user.IssueToken`, `wallet` history entries, budget periods and transactions) is tracked as `Added` and inserted on save, with no explicit `Add`. The flip side: every entity must assign its own key (`Guid.NewGuid()` in the constructor or factory, as `BaseEntity` subclasses, `WalletHistory`, `BudgetPeriod`, `BudgetTransaction` and `UserToken` do). A new entity that leaves its key unset is inserted with `Guid.Empty`, and the second one fails with a primary key violation.
+- **Guid keys are assigned by the domain, never by EF.** `ApplicationDbContext.OnModelCreating` sets every Guid primary key to `ValueGenerated.Never`, so a new child appended to a tracked aggregate (`user.IssueToken`, `wallet` history entries, the amounts of a budget) is tracked as `Added` and inserted on save, with no explicit `Add`. The flip side: every entity must assign its own key (`Guid.NewGuid()` in the constructor or factory, as `BaseEntity` subclasses, `WalletHistory`, `AmountVersion` and `UserToken` do). A new entity that leaves its key unset is inserted with `Guid.Empty`, and the second one fails with a primary key violation.
 - **Optimistic concurrency uses PostgreSQL's `xmin`**, and a handler that saves an entity with that token catches `DbUpdateConcurrencyException`. See `concurrency.md`.
 - **Any entity assigned to a navigation property on a tracked aggregate must itself be tracked.** Loading it with `AsNoTracking()` makes EF treat it as `Added` and try to insert it again (duplicate key). Entities read only for their `Id` can stay `AsNoTracking()`.
 

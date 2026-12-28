@@ -1,7 +1,7 @@
 ---
 name: unit-testing
 description: Generates unit tests for the Domain layer with xUnit and AwesomeAssertions — entity invariants, state transitions, domain events, value objects and domain services. Use when the user asks to write, fix, or extend tests, wants coverage for a new entity or domain method, reports a failing test, or after adding domain logic that needs regression coverage.
-argument-hint: <what to test, e.g. "Wallet.TransferTo" or "the Budget period rules">
+argument-hint: <what to test, e.g. "Wallet.TransferTo" or "the AnnualGoal contributions">
 ---
 
 # Unit Testing Skill – Domain Layer
@@ -12,7 +12,7 @@ argument-hint: <what to test, e.g. "Wallet.TransferTo" or "the Budget period rul
 
 - Entities (aggregate roots and their children, through the root)
 - Value objects (`Money`, `Color`, `DateRange`...)
-- Domain services (`BudgetPeriodService`)
+- Domain services, when there is one
 
 There is **no Application test project**: handlers and validators have no unit tests yet. Creating one means adding NSubstitute (or another mocking library) and an async `DbSet` helper — a new project and a new dependency, so it goes through `spec` → `write-plan`, not into an ad-hoc test. Until then, keep business rules in the domain, where these tests reach them.
 
@@ -29,8 +29,7 @@ test/Aurora.Coinly.Domain.UnitTests/
 │   └── BaseTest.cs                  → AssertDomainEventWasPublished<T>
 ├── {Aggregate}/
 │   ├── {Entity}Data.cs              → WalletData, UserData, CategoryData
-│   ├── {Entity}Tests.cs             → WalletTests
-│   └── {DomainService}Tests.cs      → BudgetPeriodServiceTests
+│   └── {Entity}Tests.cs             → WalletTests
 ├── GlobalUsings.cs
 └── Aurora.Coinly.Domain.UnitTests.csproj
 ```

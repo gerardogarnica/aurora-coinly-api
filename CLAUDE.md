@@ -60,7 +60,7 @@ Handlers return `Result` / `Result<T>` (Domain `Abstractions/Result.cs`) instead
 - Entities inherit `BaseEntity` (Guid `Id`, domain event list), are `sealed`, have a private parameterless ctor (for EF), and are constructed only through a `public static Create(...)` factory. Behavior lives on the entity and returns `Result`.
 - Value objects are `sealed record`s that implement the marker `IValueObject`: `Money`, `Currency`, `Color`, `Icon`, `DateRange` in `Domain/Shared`, `BillingCycle` in `Domain/Methods`, and `Email` and `Password` in `Domain/Users`.
 - Domain events derive from `DomainEvent`, are `sealed`, and end with `Event` (e.g. `TransactionPaidEvent`). They go in the `Events/` folder of their aggregate, one file per event, as in `Transactions/Events/`.
-- `BudgetPeriodService` is a domain service registered in Application DI.
+- `Budget`, `AnnualGoal`, `SavingsContribution` and `ExpectedIncome` inherit `RecurringAmount` (`Domain/Shared`), the only base class between `BaseEntity` and an aggregate: a monthly amount that repeats until it changes or ends.
 
 ### Domain events via Outbox
 
@@ -69,7 +69,7 @@ Domain events are **not** dispatched in-process on save. Flow:
 2. `InsertOutboxMessagesInterceptor` (EF `SaveChangesInterceptor`) serializes events (Newtonsoft + `SerializerSettings.Instance`, type-name handling) into the `outbox_messages` table in the same transaction.
 3. Quartz `ProcessOutboxJob` polls (`Outbox:IntervalInSeconds`, `Outbox:BatchSize`), deserializes, and dispatches through `DomainEventsDispatcher` to all `IDomainEventHandler<T>` implementations, each in its own scope.
 
-Event handlers typically delegate to another command handler (e.g. `UpdateSummaryOnTransactionPaidEventHandler` → `RecalculateMonthlySummaryCommand`), which is how side effects like `MonthlySummary` and budget updates happen. They recalculate from the transactions instead of adding and subtracting, so they can run twice or out of order. Changing an event's shape affects already-persisted outbox rows.
+Event handlers typically delegate to another command handler (e.g. `UpdateSummaryOnTransactionPaidEventHandler` → `RecalculateMonthlySummaryCommand`), which is how side effects like `MonthlySummary` happen. Budgets use no events: what was spent is added up on every query. They recalculate from the transactions instead of adding and subtracting, so they can run twice or out of order. Changing an event's shape affects already-persisted outbox rows.
 
 ### Persistence
 

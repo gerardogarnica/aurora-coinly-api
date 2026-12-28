@@ -38,7 +38,7 @@ Once the entity exists, continue with the `create-feature` skill for the use cas
 | Concept | Purpose | Base type | Example |
 |---------|---------|-----------|---------|
 | Aggregate root | Entry point for the aggregate | `BaseEntity` | `Wallet`, `Budget`, `Transaction` |
-| Child entity | Part of an aggregate, changed only through the root | none | `WalletHistory`, `BudgetPeriod`, `BudgetTransaction` |
+| Child entity | Part of an aggregate, changed only through the root | none | `WalletHistory`, `Subcategory`, `AmountVersion` |
 | Value object | Immutable, no identity | `IValueObject` (`sealed record`) | `Money`, `Currency`, `Color`, `Icon`, `DateRange`, `Email`, `Password` |
 | Domain event | Signals a state change other aggregates react to | `DomainEvent` | `TransactionPaidEvent` |
 

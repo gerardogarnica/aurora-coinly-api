@@ -34,7 +34,7 @@ if (!color.IsSuccessful)
 }
 ```
 
-Domain code that builds a value from input it controls (`BudgetPeriodService`, `MonthlySummary.GetSummaryPeriod`) reads `.Value` directly. Tests do the same with literal input: `Color.Create("#000000").Value`.
+Domain code that builds a value from input it controls (`DateRange.OfMonth`, `MonthlySummary.GetSummaryPeriod`) reads `.Value` directly. Tests do the same with literal input: `Color.Create("#000000").Value`.
 
 ## Template
 

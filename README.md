@@ -69,7 +69,7 @@ The current version is **1.0.0**.
 ### Transactions
 
 - **Record** (`POST /aurora/coinly/transactions`): Record an income or an expense that already happened. An income goes into a wallet at once. An expense takes a payment method, whose type decides the rest: an immediate method pays it at once from its wallet, and a credit method leaves it pending with its max payment date.
-- **Plan** (`POST /aurora/coinly/transactions/planned`): Write down an income or an expense that is expected to happen. It doesn't change any balance, summary, or budget.
+- **Plan** (`POST /aurora/coinly/transactions/planned`): Write down an income or an expense that is expected to happen. It doesn't change any balance or summary, and doesn't count as spent in a budget.
 - **Confirm** (`PUT /aurora/coinly/transactions/{id}/confirm`): Turn a planned transaction into a real one, with its actual date and amount.
 - **Discard** (`DELETE /aurora/coinly/transactions/{id}`): Delete a planned transaction that won't happen.
 - **Statuses**: Planned, Pending, Paid, Voided.
@@ -82,17 +82,23 @@ The current version is **1.0.0**.
 
 ### Budgets
 
-- **Budget CRUD**: Create, list by year, get by ID, and update.
-- **Frequencies**: Weekly, Biweekly, Monthly, Quarterly, SemiAnnual, Annual.
-- **Budget periods**: Period management and association with transactions. A paid expense counts in the budget of its category, in its currency and payment date, and moves when its category changes.
-- Query budgets by year: `GET /aurora/coinly/budgets/year/{year}`.
+Everything here is a monthly amount that repeats until it changes or ends: it is set once, not every year. Changing it from a month on keeps the previous months as they were.
+
+- **Monthly budgets** (`/aurora/coinly/budgets`): An amount for each fixed or variable subcategory. The list of a month (`GET /aurora/coinly/budgets?month=2026-12-01`) shows what was spent and what is left, added up by category and currency, and what was spent without a budget.
+- **Spending by purchase date**: An expense counts in the month it was bought, whether it is paid or pending. It is added up on every query, so it also includes expenses recorded before the budget and any later correction.
+- **Annual goals** (`/aurora/coinly/annualgoals`): A yearly amount for each occasional subcategory, split into what to set aside each month for the rest of the year.
+- **Savings contributions** (`/aurora/coinly/contributions`): What to move every month to each savings wallet, compared with what was contributed and withdrawn.
+- **Expected income** (`/aurora/coinly/expectedincomes`): What is expected every month, in each currency.
+- **Plan of a month** (`GET /aurora/coinly/plan?month=2026-12-01`): Expected income, fixed and variable expenses, occasional contributions, and savings, next to what happened, and what is left. One plan per currency.
+- Archiving a subcategory, a category, or a wallet ends its budget, goal, or contribution. Past months don't change.
 
 ### Categories
 
-- **Category CRUD**: Create, list, get by ID, update, and delete.
-- **Predefined groups**: Clothing, Education, Entertainment, Finances, FoodAndDining, Groceries, Health, Housing, Income, Insurance, Miscellaneous, Other, PersonalCare, Pets, Savings, Subscriptions, Transportation, Travel, Utilities, Vehicle.
-- **Category type**: Income or Expense.
-- **Color**: Per-category customization for UI.
+- **Category management**: Create, list, get by ID, update, archive, and reactivate. A category is for income or for expenses.
+- **Subcategories**: Transactions point to a subcategory, which can move to another category of the same type.
+- **Budget type**: Each expense subcategory is fixed, variable, or occasional, which decides how it is budgeted.
+- **Starter catalog** (`POST /aurora/coinly/categories/catalog`): Suggested categories and subcategories for a new user, with their budget type.
+- **Icon and color**: Per-category customization for UI.
 
 ### Payment Methods
 
@@ -121,13 +127,13 @@ The current version is **1.0.0**.
 ### Operations
 
 - **Health check** (`GET /health`): Outside the `aurora/coinly/` prefix. It tells whether the API is running, but does not check the database.
-- **Outbox**: A background job delivers domain events every `Outbox:IntervalInSeconds`, so their effects (monthly summary, budgets) are not immediate. Each event is tried once; a failure is recorded in the `error` column of `coinly.outbox_messages`.
+- **Outbox**: A background job delivers domain events every `Outbox:IntervalInSeconds`, so their effects (the monthly summary) are not immediate. Each event is tried once; a failure is recorded in the `error` column of `coinly.outbox_messages`.
 
 ### Architecture and Quality
 
 - **Business validations**: Rules in domain and application layers.
 - **Error handling**: `Result<T>`, problem details, and global exception handlers.
-- **Domain events**: For side effects (e.g. summary and budget updates when a transaction is paid).
+- **Domain events**: For side effects (e.g. updating the monthly summary when a transaction is paid).
 - **RESTful API** documented with Swagger and easy to consume.
 - **Observability**: OpenTelemetry (traces, metrics, logs) with OTLP (Seq in Docker).
 - **Architecture tests**: The test suite fails when a layer dependency or a naming convention is broken.
@@ -236,7 +242,7 @@ Aurora Coinly follows Clean Architecture:
 
 | Layer | Project | Contents |
 |-------|---------|----------|
-| **Domain** | `Aurora.Coinly.Domain` | Entities, value objects, business rules, domain events, enums (TransactionType, TransactionStatus, BudgetFrequency, CategoryGroup, WalletType, etc.). |
+| **Domain** | `Aurora.Coinly.Domain` | Entities, value objects, business rules, domain events, enums (TransactionType, TransactionStatus, BudgetType, SavingsPurpose, WalletType, etc.). |
 | **Application** | `Aurora.Coinly.Application` | Use cases, DTOs, FluentValidation validators, infrastructure interfaces. |
 | **Infrastructure** | `Aurora.Coinly.Infrastructure` | DbContext, EF configurations, migrations, JWT, password hashing, Outbox implementation, time services. |
 | **API** | `Aurora.Coinly.Api` | Minimal endpoints, middlewares, Swagger, observability, global exception handling. |

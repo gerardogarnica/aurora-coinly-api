@@ -26,12 +26,12 @@ What they enforce is listed in `CLAUDE.md` ("Conventions enforced by architectur
 
 ## Scope
 
-The selectors see `BaseEntity` subclasses, `IDomainEvent` implementations, public static `*Errors` classes, `IValueObject` implementations, `ICommand*`/`IQuery*` implementations, `AbstractValidator<>` subclasses, `IDomainEventHandler<>` implementations and `IBaseEndpoint` implementations. Child entities (`WalletHistory`, `BudgetPeriod`, `BudgetTransaction`) and models are not checked.
+The selectors see `BaseEntity` subclasses, `IDomainEvent` implementations, public static `*Errors` classes, `IValueObject` implementations, `ICommand*`/`IQuery*` implementations, `AbstractValidator<>` subclasses, `IDomainEventHandler<>` implementations and `IBaseEndpoint` implementations. `BaseEntity` subclasses include the ones that inherit it through the abstract `RecurringAmount`, which is not selected itself. Child entities (`WalletHistory`, `AmountVersion`) and models are not checked.
 
 Value objects are selected by the marker they declare, not by inference, and `Records_Should_ImplementValueObject` is the completeness net that catches a record missing it. These tests use plain reflection with Shouldly instead of NetArchTest rules. When a new kind of record legitimately belongs in Domain without being a value object, exclude it in that test with a comment.
 
 Value objects need a private constructor and a `public static Create` returning `Result<T>`, with two exceptions listed at the top of `DomainLayerTests`: `Money` (`PositionalValueObjects`) is a positional record built with `new`, so it skips both checks, and `Currency` (`CatalogValueObjects`) is a closed catalog resolved through `FromCode`, so it skips the `Create` check. A new exception goes in one of those arrays with its reason.
 
-Domain events go in the `Events/` folder and namespace of their aggregate, as in `Users`; `Transactions` and `Budgets` still keep the namespace of the aggregate, and no test enforces either. Moving an event to another namespace changes the `$type` stored in `outbox_messages`, so pending rows of that event can no longer be deserialized.
+Domain events go in the `Events/` folder and namespace of their aggregate, as in `Users` and `Transactions`; no test enforces it. Moving an event to another namespace changes the `$type` stored in `outbox_messages`, so pending rows of that event can no longer be deserialized.
 
 `*Errors` classes expose `static readonly BaseError` fields whose code starts with `{Aggregate}.` (`WalletErrors.NotFound` → `Wallet.NotFound`). A parameterized error is a `public static` method returning `BaseError` (`TransactionErrors.InvalidPaymentDate(DateOnly)`); its code isn't checked, because the method would have to be invoked.

@@ -21,11 +21,12 @@ Side effects on other aggregates are handled this way:
 
 | Event | Raised when | Recalculates |
 |---|---|---|
-| `TransactionPaidEvent` | A transaction is registered as paid, confirmed or paid | The summary and the budget |
-| `TransactionUnpaidEvent` | A paid transaction is voided or its payment undone. Carries the payment date it had | The summary of that month and the budget |
-| `TransactionRecategorizedEvent` | A paid transaction moves to another category | The budget |
+| `TransactionPaidEvent` | A transaction is registered as paid, confirmed or paid | The summary |
+| `TransactionUnpaidEvent` | A paid transaction is voided or its payment undone. Carries the payment date it had | The summary of that month |
 
-Planning, discarding and voiding a pending transaction raise no event, because it counted nowhere. Neither do wallet transfers and balance adjustments, so they never reach the summary or the budgets. These effects are **eventually consistent**: the monthly summary and the budget lag the transaction by up to one job interval (60 s in `appsettings.Development.json`).
+Planning, discarding and voiding a pending transaction raise no event, because it counted nowhere. Neither do wallet transfers and balance adjustments, so they never reach the summary. This effect is **eventually consistent**: the monthly summary lags the transaction by up to one job interval (60 s in `appsettings.Development.json`).
+
+Budgets, goals, contributions and the plan of a month use no events: what was spent or set aside is added up on every query, so it is never late or wrong because of a failed message. Prefer this for a figure that can be calculated with one grouped query over a month or a year. Ending a budget when its subcategory is archived isn't an event either: it goes in the same save, because the next request may already depend on it.
 
 The `Users` events (`UserCreatedDomainEvent`, `UserPasswordChangedDomainEvent`, `UserTokenIssuedDomainEvent`, `UserTokenRevokedDomainEvent`) have no handlers yet: every refresh and password change writes outbox rows that the job marks processed without dispatching anything. Login loads the user with `AsNoTracking()` and adds the token directly, so its `UserTokenIssuedDomainEvent` never reaches the outbox; track the user there before adding a handler for that event.
 
@@ -34,7 +35,7 @@ The `Users` events (`UserCreatedDomainEvent`, `UserPasswordChangedDomainEvent`, 
 - An event handler builds a command and calls that command's handler (`ICommandHandler<TCommand>` injected); it holds no logic of its own. If the result fails it throws `AuroraCoinlyException`, so the job records the error.
 - A handler writes through its own scope's `DbContext`, outside the job's transaction, and commits on its own. Its writes stay even if a later message in the batch fails.
 - There is no `IUserContext` in the job: the `UserId` comes from the event, or from the transaction it points to.
-- **Recalculate, don't add or subtract.** `RecalculateMonthlySummaryCommand` adds up the paid transactions of the month again, for every currency, and `ReassignTransactionBudgetCommand` takes the transaction out of wherever it was and puts it in the budget it belongs to now, or in none. Both read the current state, so running one twice, late or out of order (paid and voided within the same minute) gives the same result, and the next event of a month repairs it if one failed. A new effect follows the same shape.
+- **Recalculate, don't add or subtract.** `RecalculateMonthlySummaryCommand` adds up the paid transactions of the month again, for every currency. It reads the current state, so running it twice, late or out of order (paid and voided within the same minute) gives the same result, and the next event of a month repairs it if one failed. A new effect follows the same shape.
 
 ## Delivery: one attempt, failures are recorded, not retried
 

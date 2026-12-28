@@ -13576,7 +13576,7 @@ git commit -m "Add the migration of the budget redesign"
 
 Quita lo que describía los presupuestos anteriores y recoge las decisiones que sirven para lo siguiente: `RecurringAmount`, el gasto calculado al consultar y el fin en el mismo guardado. El README también corrige la sección de categorías, que seguía hablando de grupos que ya no existen.
 
-- [ ] Actualizar la documentación
+- [x] Actualizar la documentación
 
 `.claude/rules/architecture-tests.md` (cambios):
 
@@ -14010,11 +14010,11 @@ Quita lo que describía los presupuestos anteriores y recoge las decisiones que 
  | **API** | `Aurora.Coinly.Api` | Minimal endpoints, middlewares, Swagger, observability, global exception handling. |
 ```
 
-- [ ] Comprobar que no quedan nombres antiguos: `grep -rnE 'BudgetPeriod|BudgetTransaction|BudgetFrequency|Recategorized|ReassignTransaction|BudgetCategoryModel|CategoryGroup' README.md CLAUDE.md .claude` → sin resultados
+- [x] Comprobar que no quedan nombres antiguos: `grep -rnE 'BudgetPeriod|BudgetTransaction|BudgetFrequency|Recategorized|ReassignTransaction|BudgetCategoryModel|CategoryGroup' README.md CLAUDE.md .claude` → sin resultados
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 823 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 823 tests, 0 fallos
 
-- [ ] Commit: `Document the budget redesign` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Document the budget redesign` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add .claude/rules/architecture-tests.md

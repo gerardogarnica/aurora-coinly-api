@@ -14,7 +14,7 @@ src/Aurora.Coinly.Application/{Feature}/
     └── {Entity}SummaryResponse.cs       ← one item of the list, with its nested records
 ```
 
-`Users/GetUserById` (`UserProfileResponse`), and `GetById` and `GetList` of Categories, Methods, Wallets and Transactions (`CategoryResponse`, `CategorySummaryResponse`) follow this shape. Budgets, Summary and Dashboard still return a `{Entity}Model` shared one level up, with a `ToModel()` extension: move a feature to per-use-case responses when you change its queries, not in an unrelated change. A record nested in an older model keeps the `Model` suffix of its folder (`BudgetCategoryModel`).
+`Users/GetUserById` (`UserProfileResponse`), and `GetById` and `GetList` of Categories, Methods, Wallets, Transactions, Budgets and AnnualGoals (`CategoryResponse`, `CategorySummaryResponse`) follow this shape. Summary and Dashboard still return a `{Entity}Model` shared one level up, with a `ToModel()` extension: move a feature to per-use-case responses when you change its queries, not in an unrelated change.
 
 **Queries are validated like commands.** `ValidationBehavior.QueryHandler<,>` decorates `IQueryHandler<,>` (`Application/DependencyInjection.cs`), so a `{UseCase}Validator` runs before the handler and a failure returns a `ValidationError` (400). Write one only when the query has input rules beyond route constraints and model binding (`GetWalletHistoryValidator`: `DateTo >= DateFrom`). A handler that builds a value object still checks the factory's `Result` (`DateRange.Create`).
 
@@ -155,7 +155,7 @@ internal sealed class Get{Entity}ListHandler(
 
 ## Another feature's entity inside a response
 
-When a response includes an entity of another feature (the category of a budget or a transaction), it declares its own nested record with only the fields it shows (`BudgetCategoryModel`, `TransactionCategoryResponse`), never the other feature's response. Each query then loads only what its record needs: `GetBudgetByIdHandler` includes the category, not its subcategories.
+When a response includes an entity of another feature (the category of a budget or a transaction), it declares its own nested record with only the fields it shows (`BudgetCategoryResponse`, `TransactionCategoryResponse`), never the other feature's response. Each query then loads only what its record needs: `GetBudgetByIdHandler` includes the subcategory and its category, not the other subcategories.
 
 ## Materialize-then-map vs. projection
 

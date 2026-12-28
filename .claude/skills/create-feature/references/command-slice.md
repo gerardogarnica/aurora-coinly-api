@@ -200,7 +200,10 @@ RuleFor(x => x.CurrencyCode).MustBeValidCurrencyCode();
 
 // Money amounts — MoneyRuleExtensions matches the numeric(9, 2) column
 RuleFor(x => x.Amount).MustBePositiveAmount();      // > 0: transactions, transfers, assignments
-RuleFor(x => x.AmountLimit).MustBeNonNegativeAmount(); // >= 0: opening balances, budget limits
+RuleFor(x => x.Balance).MustBeNonNegativeAmount();   // >= 0: opening balances
+
+// Months and years: from 5 years ago to 5 years from now (PeriodRuleExtensions)
+RuleFor(x => x.StartMonth).MustBeNearbyMonth(dateTimeService);
 
 // Guids
 RuleFor(x => x.WalletId)
