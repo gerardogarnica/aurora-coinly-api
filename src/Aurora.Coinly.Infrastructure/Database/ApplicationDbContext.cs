@@ -1,4 +1,5 @@
 ﻿using Aurora.Coinly.Application.Abstractions.Data;
+using Aurora.Coinly.Domain.AnnualGoals;
 using Aurora.Coinly.Domain.Budgets;
 using Aurora.Coinly.Domain.Categories;
 using Aurora.Coinly.Domain.Methods;
@@ -15,6 +16,7 @@ public sealed class ApplicationDbContext(
 {
     internal const string DEFAULT_SCHEMA = "coinly";
 
+    public DbSet<AnnualGoal> AnnualGoals { get; set; } = null!;
     public DbSet<Budget> Budgets { get; set; } = null!;
     public DbSet<Category> Categories { get; set; } = null!;
     public DbSet<Subcategory> Subcategories { get; set; } = null!;

@@ -6939,7 +6939,7 @@ git commit -m "Add annual goals with a monthly contribution"
 
 COI-22.1, COI-22.3 y COI-22.5. Al crearla se guarda lo ya gastado ese año en su moneda, para que el aporte no cambie con las compras posteriores.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/AnnualGoals/AnnualGoalCommandData.cs` (nuevo):
 
@@ -7456,9 +7456,9 @@ public sealed class EndAnnualGoalHandlerTests
  global using Aurora.Coinly.Domain.Methods;
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS0234`, `CS0246`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS0234`, `CS0246`
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Abstractions/Data/ICoinlyDbContext.cs` (cambios):
 
@@ -7857,9 +7857,9 @@ internal sealed class AnnualGoalConfiguration : IEntityTypeConfiguration<AnnualG
      public DbSet<Subcategory> Subcategories { get; set; } = null!;
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 731 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 731 tests, 0 fallos
 
-- [ ] Commit: `Create, change, end and discard an annual goal` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Create, change, end and discard an annual goal` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/Abstractions/Data/ICoinlyDbContext.cs
