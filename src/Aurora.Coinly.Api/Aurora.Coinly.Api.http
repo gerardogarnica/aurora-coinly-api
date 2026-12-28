@@ -10,6 +10,7 @@
 @transactionId = <id de una transacción>
 @budgetId = <id de un presupuesto>
 @annualGoalId = <id de una meta anual>
+@contributionId = <id de un aporte de ahorro>
 @occasionalSubcategoryId = <id de una subcategoría ocasional>
 
 ### Login
@@ -505,6 +506,45 @@ Authorization: Bearer {{token}}
 
 ### Delete an annual goal (only if it didn't count in a past month)
 DELETE {{host}}/annualgoals/{{annualGoalId}}
+Authorization: Bearer {{token}}
+
+### Plan a monthly contribution to a savings wallet (in the currency of the wallet)
+POST {{host}}/contributions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "walletId": "{{savingsWalletId}}",
+  "amount": 400.00,
+  "startMonth": "2026-12-01",
+  "lastMonth": null
+}
+
+### Contributions of a month, with what was contributed and withdrawn
+GET {{host}}/contributions?month=2026-12-01
+Authorization: Bearer {{token}}
+
+### Change the amount of a contribution from a month on
+PUT {{host}}/contributions/{{contributionId}}/amount
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "amount": 500.00,
+  "fromMonth": "2027-02-01"
+}
+
+### Set the last month of a contribution (null: no end)
+PUT {{host}}/contributions/{{contributionId}}/lastmonth
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "lastMonth": "2027-06-01"
+}
+
+### Delete a contribution (only if it didn't count in a past month)
+DELETE {{host}}/contributions/{{contributionId}}
 Authorization: Bearer {{token}}
 
 ### Dashboard

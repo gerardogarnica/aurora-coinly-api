@@ -11105,7 +11105,7 @@ git commit -m "Compare the savings contributions of a month with what was contri
 
 COI-23. Sin tests propios, como en la tarea 13.
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http` (cambios):
 
@@ -11381,9 +11381,9 @@ public sealed class SetSavingsContributionLastMonth : IBaseEndpoint
 }
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 790 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 790 tests, 0 fallos
 
-- [ ] Commit: `Expose the savings contribution endpoints` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Expose the savings contribution endpoints` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Api/Aurora.Coinly.Api.http
