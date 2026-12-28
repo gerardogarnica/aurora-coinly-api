@@ -2858,7 +2858,7 @@ git commit -m "Add monthly budgets that repeat until they end"
 
 COI-20.2, COI-20.3 y COI-20.4. Los tests se escriben sobre `Budget`, que es el primer agregado que lo usa, y cubren la lógica común de los cuatro.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Domain.UnitTests/Budgets/BudgetTests.cs` (completo):
 
@@ -3204,9 +3204,9 @@ public class BudgetTests : BaseTest
 }
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → no compila: `CS0117`, `CS1061`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → no compila: `CS0117`, `CS1061`
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Domain/Shared/AmountVersion.cs` (cambios):
 
@@ -3435,9 +3435,9 @@ public abstract class RecurringAmount : BaseEntity
  }
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 639 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 639 tests, 0 fallos
 
-- [ ] Commit: `Change, end and discard a recurring amount` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Change, end and discard a recurring amount` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Domain/Shared/AmountVersion.cs

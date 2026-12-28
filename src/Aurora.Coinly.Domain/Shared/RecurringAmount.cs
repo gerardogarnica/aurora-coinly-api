@@ -52,6 +52,72 @@ public abstract class RecurringAmount : BaseEntity
         StartMonth <= ToMonth(lastMonth ?? DateOnly.MaxValue) &&
         ToMonth(startMonth) <= (LastMonth ?? DateOnly.MaxValue);
 
+    // Later changes stay as they were. What it is for must be loaded: see ValidateTarget
+    public Result ChangeAmount(decimal amount, DateOnly fromMonth, DateOnly today, DateTime updatedOnUtc)
+    {
+        DateOnly month = ToMonth(fromMonth);
+
+        BaseError? error = ValidateEditable(today) ?? ValidateAmountChange(amount, month, today);
+        if (error is not null)
+        {
+            return Result.Fail(error);
+        }
+
+        var newAmount = new Money(amount, Currency);
+        AmountVersion? version = _amounts.Find(x => x.FromMonth == month);
+
+        if (version is null)
+        {
+            _amounts.Add(AmountVersion.Create(month, newAmount));
+        }
+        else
+        {
+            version.Change(newAmount);
+        }
+
+        UpdatedOnUtc = updatedOnUtc;
+
+        return Result.Ok();
+    }
+
+    // Without a last month it repeats with no end. What it is for must be loaded: see ValidateTarget
+    public Result SetLastMonth(DateOnly? lastMonth, DateOnly today, DateTime updatedOnUtc)
+    {
+        DateOnly? month = lastMonth is null ? null : ToMonth(lastMonth.Value);
+
+        BaseError? error = ValidateEditable(today) ?? ValidateLastMonth(month, today);
+        if (error is not null)
+        {
+            return Result.Fail(error);
+        }
+
+        ApplyLastMonth(month, updatedOnUtc);
+
+        return Result.Ok();
+    }
+
+    // Ends it because what it is for no longer admits it. False when no month is left: whoever calls removes it
+    public bool EndBy(DateOnly lastMonth, DateTime updatedOnUtc)
+    {
+        DateOnly month = ToMonth(lastMonth);
+        if (StartMonth > month)
+        {
+            return false;
+        }
+
+        if (LastMonth is null || LastMonth > month)
+        {
+            ApplyLastMonth(month, updatedOnUtc);
+        }
+
+        return true;
+    }
+
+    // Only says whether it can be removed: it must not have counted in a past month
+    public Result Discard(DateOnly today) => StartMonth < GetCurrentMonth(today)
+        ? Result.Fail(RecurringAmountErrors.AlreadyStarted)
+        : Result.Ok();
+
     // What the amount is for (a subcategory, a wallet) may stop admitting it: archived, or with other type
     protected abstract BaseError? ValidateTarget();
 
@@ -76,7 +142,46 @@ public abstract class RecurringAmount : BaseEntity
         return LastMonth < StartMonth ? RecurringAmountErrors.LastMonthBeforeStart : null;
     }
 
+    protected bool HasEnded(DateOnly today) => LastMonth < GetCurrentMonth(today);
+
     protected static DateOnly ToMonth(DateOnly date) => new(date.Year, date.Month, 1);
+
+    private BaseError? ValidateEditable(DateOnly today) =>
+        HasEnded(today) ? RecurringAmountErrors.HasEnded : ValidateTarget();
+
+    private BaseError? ValidateAmountChange(decimal amount, DateOnly month, DateOnly today)
+    {
+        if (amount <= 0)
+        {
+            return RecurringAmountErrors.InvalidAmount;
+        }
+
+        if (month < GetCurrentMonth(today))
+        {
+            return RecurringAmountErrors.MonthInPast;
+        }
+
+        return Overlaps(month, month) ? null : RecurringAmountErrors.MonthOutOfRange;
+    }
+
+    // The previous month is allowed: it means that the current one no longer counts
+    private BaseError? ValidateLastMonth(DateOnly? month, DateOnly today)
+    {
+        if (month < StartMonth)
+        {
+            return RecurringAmountErrors.LastMonthBeforeStart;
+        }
+
+        return month < GetCurrentMonth(today).AddMonths(-1) ? RecurringAmountErrors.MonthInPast : null;
+    }
+
+    private void ApplyLastMonth(DateOnly? month, DateTime updatedOnUtc)
+    {
+        LastMonth = month;
+        UpdatedOnUtc = updatedOnUtc;
+
+        _amounts.RemoveAll(x => x.FromMonth > month);
+    }
 
     // Today is in UTC: on the last night of the month it is already the next one, so yesterday counts too
     private static DateOnly GetCurrentMonth(DateOnly today) => ToMonth(today.AddDays(-1));

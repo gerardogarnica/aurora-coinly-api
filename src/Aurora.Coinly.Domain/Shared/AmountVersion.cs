@@ -17,4 +17,6 @@ public sealed class AmountVersion
     }
 
     internal static AmountVersion Create(DateOnly fromMonth, Money amount) => new(Guid.NewGuid(), fromMonth, amount);
+
+    internal void Change(Money amount) => Amount = amount;
 }
