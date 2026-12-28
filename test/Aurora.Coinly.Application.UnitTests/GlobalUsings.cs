@@ -6,6 +6,7 @@ global using Aurora.Coinly.Domain.Abstractions;
 global using Aurora.Coinly.Domain.AnnualGoals;
 global using Aurora.Coinly.Domain.Budgets;
 global using Aurora.Coinly.Domain.Categories;
+global using Aurora.Coinly.Domain.ExpectedIncomes;
 global using Aurora.Coinly.Domain.Methods;
 global using Aurora.Coinly.Domain.SavingsContributions;
 global using Aurora.Coinly.Domain.Shared;
