@@ -45,4 +45,30 @@ public class DateRangeTests
         result.IsSuccessful.Should().BeFalse();
         result.Error.Should().Be(DateRangeErrors.StartAfterEnd);
     }
+
+    [Theory]
+    [InlineData(2026, 2, 28)]
+    [InlineData(2028, 2, 29)]
+    [InlineData(2026, 12, 31)]
+    public void OfMonth_Should_CoverTheWholeMonth(int year, int month, int lastDay)
+    {
+        // Act
+        var range = DateRange.OfMonth(new DateOnly(year, month, 15));
+
+        // Assert
+        range.Start.Should().Be(new DateOnly(year, month, 1));
+        range.End.Should().Be(new DateOnly(year, month, lastDay));
+    }
+
+    [Fact]
+    public void OfYear_Should_CoverTheWholeYear()
+    {
+        // Act
+        var range = DateRange.OfYear(2028);
+
+        // Assert
+        range.Start.Should().Be(new DateOnly(2028, 1, 1));
+        range.End.Should().Be(new DateOnly(2028, 12, 31));
+        range.TotalDays.Should().Be(366);
+    }
 }

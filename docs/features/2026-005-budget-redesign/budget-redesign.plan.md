@@ -4952,7 +4952,7 @@ git commit -m "End the budget when its subcategory is archived or becomes occasi
 
 COI-21.1, COI-21.2 y COI-21.4. `GetSpendingAsync` suma en la base, y `MonthlySpending` coloca cada suma en un solo lugar. Las metas se añaden al reparto en la tarea 16.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Budgets/MonthlySpendingTests.cs` (nuevo):
 
@@ -5153,11 +5153,11 @@ public sealed class SpendingExtensionsTests
  }
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → no compila: `CS0117`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → no compila: `CS0117`
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS0246`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS0246`
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Budgets/MonthlySpending.cs` (nuevo):
 
@@ -5288,9 +5288,9 @@ internal sealed record SubcategorySpending(
      public bool IsWithinSameYear() => Start.Year == End.Year;
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 680 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 680 tests, 0 fallos
 
-- [ ] Commit: `Add up what was spent in a month by purchase date` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Add up what was spent in a month by purchase date` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/Budgets/MonthlySpending.cs
