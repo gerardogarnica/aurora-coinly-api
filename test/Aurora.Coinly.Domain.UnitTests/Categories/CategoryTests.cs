@@ -205,14 +205,72 @@ public class CategoryTests : BaseTest
     }
 
     [Fact]
-    public void RenameSubcategory_Should_SetName()
+    public void UpdateSubcategory_Should_ChangeOnlyTheBudgetType_WhenNameIsTheSame()
+    {
+        // Arrange
+        var subcategory = CategoryData.GetSubcategory(BudgetType.Variable);
+        var category = subcategory.Category;
+        var transaction = TransactionData.GetTransaction(subcategory, PaymentMethodData.GetPaymentMethod());
+
+        // Act
+        var result = category.UpdateSubcategory(subcategory.Id, subcategory.Name, BudgetType.Occasional, CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        subcategory.BudgetType.Should().Be(BudgetType.Occasional);
+        subcategory.Name.Should().Be(CategoryData.SubcategoryName);
+        subcategory.CategoryId.Should().Be(category.Id);
+        transaction.SubcategoryId.Should().Be(subcategory.Id);
+    }
+
+    [Theory]
+    [InlineData(TransactionType.Expense, null)]
+    [InlineData(TransactionType.Income, BudgetType.Fixed)]
+    public void UpdateSubcategory_Should_Fail_WhenBudgetTypeDoesNotMatchTheCategory(TransactionType type, BudgetType? budgetType)
+    {
+        // Arrange
+        var category = CategoryData.GetCategory(type);
+        var subcategory = category.Subcategories.First();
+        var previousBudgetType = subcategory.BudgetType;
+
+        // Act
+        var result = category.UpdateSubcategory(subcategory.Id, "Gasolina", budgetType, CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(type is TransactionType.Expense
+            ? CategoryErrors.BudgetTypeRequired
+            : CategoryErrors.BudgetTypeNotAllowed);
+        subcategory.Name.Should().Be(CategoryData.SubcategoryName);
+        subcategory.BudgetType.Should().Be(previousBudgetType);
+    }
+
+    [Fact]
+    public void UpdateSubcategory_Should_Fail_WhenCategoryIsArchived()
+    {
+        // Arrange
+        var category = CategoryData.GetCategory();
+        var subcategory = category.Subcategories.First();
+        category.Archive(CategoryData.UpdatedOnUtc);
+
+        // Act
+        var result = category.UpdateSubcategory(subcategory.Id, subcategory.Name, BudgetType.Occasional, CategoryData.UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(CategoryErrors.IsArchived);
+        subcategory.BudgetType.Should().Be(BudgetType.Variable);
+    }
+
+    [Fact]
+    public void UpdateSubcategory_Should_SetName()
     {
         // Arrange
         var category = CategoryData.GetCategory();
         var subcategory = category.Subcategories.First();
 
         // Act
-        var result = category.RenameSubcategory(subcategory.Id, "Gasolina", CategoryData.UpdatedOnUtc);
+        var result = category.UpdateSubcategory(subcategory.Id, "Gasolina", BudgetType.Variable, CategoryData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeTrue();
@@ -222,13 +280,13 @@ public class CategoryTests : BaseTest
     }
 
     [Fact]
-    public void RenameSubcategory_Should_Fail_WhenSubcategoryNotFound()
+    public void UpdateSubcategory_Should_Fail_WhenSubcategoryNotFound()
     {
         // Arrange
         var category = CategoryData.GetCategory();
 
         // Act
-        var result = category.RenameSubcategory(Guid.NewGuid(), "Gasolina", CategoryData.UpdatedOnUtc);
+        var result = category.UpdateSubcategory(Guid.NewGuid(), "Gasolina", BudgetType.Variable, CategoryData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeFalse();
@@ -236,14 +294,14 @@ public class CategoryTests : BaseTest
     }
 
     [Fact]
-    public void RenameSubcategory_Should_Fail_WhenNameExists()
+    public void UpdateSubcategory_Should_Fail_WhenNameExists()
     {
         // Arrange
         var category = CategoryData.GetCategory();
         var subcategory = category.Subcategories.First();
 
         // Act
-        var result = category.RenameSubcategory(subcategory.Id, CategoryData.SecondSubcategoryName, CategoryData.UpdatedOnUtc);
+        var result = category.UpdateSubcategory(subcategory.Id, CategoryData.SecondSubcategoryName, BudgetType.Variable, CategoryData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeFalse();
@@ -541,7 +599,7 @@ public class CategoryTests : BaseTest
     }
 
     [Fact]
-    public void RenameSubcategory_Should_Fail_WhenSubcategoryIsArchived()
+    public void UpdateSubcategory_Should_Fail_WhenSubcategoryIsArchived()
     {
         // Arrange
         var category = CategoryData.GetCategory();
@@ -549,7 +607,7 @@ public class CategoryTests : BaseTest
         category.ArchiveSubcategory(subcategory.Id, CategoryData.UpdatedOnUtc);
 
         // Act
-        var result = category.RenameSubcategory(subcategory.Id, "Gasolina", CategoryData.UpdatedOnUtc);
+        var result = category.UpdateSubcategory(subcategory.Id, "Gasolina", BudgetType.Variable, CategoryData.UpdatedOnUtc);
 
         // Assert
         result.IsSuccessful.Should().BeFalse();
@@ -809,14 +867,14 @@ public void AddSubcategory_Should_Fail_WhenNameExistsWithSpaces()
 }
 
 [Fact]
-public void RenameSubcategory_Should_TrimName()
+public void UpdateSubcategory_Should_TrimName()
 {
     // Arrange
     var category = CategoryData.GetCategory();
     var subcategory = category.Subcategories.First();
 
     // Act
-    var result = category.RenameSubcategory(subcategory.Id, "  Gasolina  ", CategoryData.UpdatedOnUtc);
+    var result = category.UpdateSubcategory(subcategory.Id, "  Gasolina  ", BudgetType.Variable, CategoryData.UpdatedOnUtc);
 
     // Assert
     result.IsSuccessful.Should().BeTrue();
@@ -826,14 +884,14 @@ public void RenameSubcategory_Should_TrimName()
 [Theory]
 [InlineData("")]
 [InlineData("   ")]
-public void RenameSubcategory_Should_Fail_WhenNameIsEmpty(string name)
+public void UpdateSubcategory_Should_Fail_WhenNameIsEmpty(string name)
 {
     // Arrange
     var category = CategoryData.GetCategory();
     var subcategory = category.Subcategories.First();
 
     // Act
-    var result = category.RenameSubcategory(subcategory.Id, name, CategoryData.UpdatedOnUtc);
+    var result = category.UpdateSubcategory(subcategory.Id, name, BudgetType.Variable, CategoryData.UpdatedOnUtc);
 
     // Assert
     result.IsSuccessful.Should().BeFalse();
@@ -842,14 +900,14 @@ public void RenameSubcategory_Should_Fail_WhenNameIsEmpty(string name)
 }
 
 [Fact]
-public void RenameSubcategory_Should_Fail_WhenNameIsTooLong()
+public void UpdateSubcategory_Should_Fail_WhenNameIsTooLong()
 {
     // Arrange
     var category = CategoryData.GetCategory();
     var subcategory = category.Subcategories.First();
 
     // Act
-    var result = category.RenameSubcategory(subcategory.Id, new string('a', Subcategory.MaxNameLength + 1), CategoryData.UpdatedOnUtc);
+    var result = category.UpdateSubcategory(subcategory.Id, new string('a', Subcategory.MaxNameLength + 1), BudgetType.Variable, CategoryData.UpdatedOnUtc);
 
     // Assert
     result.IsSuccessful.Should().BeFalse();
@@ -858,14 +916,14 @@ public void RenameSubcategory_Should_Fail_WhenNameIsTooLong()
 }
 
 [Fact]
-public void RenameSubcategory_Should_Fail_WhenNameExistsWithSpaces()
+public void UpdateSubcategory_Should_Fail_WhenNameExistsWithSpaces()
 {
     // Arrange
     var category = CategoryData.GetCategory();
     var subcategory = category.Subcategories.First();
 
     // Act
-    var result = category.RenameSubcategory(subcategory.Id, $" {CategoryData.SecondSubcategoryName} ", CategoryData.UpdatedOnUtc);
+    var result = category.UpdateSubcategory(subcategory.Id, $" {CategoryData.SecondSubcategoryName} ", BudgetType.Variable, CategoryData.UpdatedOnUtc);
 
     // Assert
     result.IsSuccessful.Should().BeFalse();

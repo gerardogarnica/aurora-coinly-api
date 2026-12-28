@@ -20,8 +20,12 @@ internal sealed class UpdateSubcategoryHandler(
             return Result.Fail(CategoryErrors.NotFound);
         }
 
-        // Rename subcategory
-        var result = category.RenameSubcategory(command.SubcategoryId, command.Name, dateTimeService.UtcNow);
+        // Update subcategory
+        var result = category.UpdateSubcategory(
+            command.SubcategoryId,
+            command.Name,
+            command.BudgetType,
+            dateTimeService.UtcNow);
 
         if (!result.IsSuccessful)
         {

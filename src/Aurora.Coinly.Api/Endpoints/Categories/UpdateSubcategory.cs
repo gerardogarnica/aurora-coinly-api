@@ -1,4 +1,5 @@
 using Aurora.Coinly.Application.Categories.UpdateSubcategory;
+using Aurora.Coinly.Domain.Categories;
 
 namespace Aurora.Coinly.Api.Endpoints.Categories;
 
@@ -15,7 +16,7 @@ public sealed class UpdateSubcategory : IBaseEndpoint
                 ICommandHandler<UpdateSubcategoryCommand> handler,
                 CancellationToken cancellationToken) =>
             {
-                var command = new UpdateSubcategoryCommand(id, subcategoryId, request.Name);
+                var command = new UpdateSubcategoryCommand(id, subcategoryId, request.Name, request.BudgetType);
 
                 Result result = await handler.Handle(command, cancellationToken);
 
@@ -33,5 +34,8 @@ public sealed class UpdateSubcategory : IBaseEndpoint
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     }
 
-    internal sealed record UpdateSubcategoryRequest(string Name);
+    internal sealed record UpdateSubcategoryRequest(
+        string Name,
+        [property: JsonConverter(typeof(JsonStringEnumConverter))]
+        BudgetType? BudgetType);
 }

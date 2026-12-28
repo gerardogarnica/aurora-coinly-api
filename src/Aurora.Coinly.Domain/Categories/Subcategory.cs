@@ -79,9 +79,10 @@ public sealed class Subcategory
         return budgetType is null ? CategoryErrors.BudgetTypeRequired : null;
     }
 
-    internal void Rename(string name, DateTime updatedOnUtc)
+    internal void Update(string name, BudgetType? budgetType, DateTime updatedOnUtc)
     {
         Name = name;
+        BudgetType = budgetType;
         UpdatedOnUtc = updatedOnUtc;
     }
 

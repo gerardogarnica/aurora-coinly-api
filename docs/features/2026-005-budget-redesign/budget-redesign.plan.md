@@ -1749,7 +1749,7 @@ git commit -m "Require a budget type when an expense subcategory is created"
 
 COI-19.2, COI-19.3 y COI-19.5. `Category.UpdateSubcategory` sustituye a `RenameSubcategory`, con las mismas comprobaciones.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Categories/UpdateSubcategory/UpdateSubcategoryHandlerTests.cs` (nuevo):
 
@@ -2017,11 +2017,11 @@ public sealed class UpdateSubcategoryHandlerTests
      result.IsSuccessful.Should().BeFalse();
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → no compila: `CS1061`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → no compila: `CS1061`
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS1729`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS1729`
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Api/Endpoints/Categories/UpdateSubcategory.cs` (cambios):
 
@@ -2156,9 +2156,9 @@ public sealed class UpdateSubcategoryHandlerTests
  
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 608 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 608 tests, 0 fallos
 
-- [ ] Commit: `Edit the budget type of a subcategory with its name` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Edit the budget type of a subcategory with its name` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Api/Endpoints/Categories/UpdateSubcategory.cs

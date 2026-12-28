@@ -125,7 +125,11 @@ public sealed class Category : BaseEntity
         return result;
     }
 
-    public Result<Category> RenameSubcategory(Guid subcategoryId, string name, DateTime updatedOnUtc)
+    public Result<Category> UpdateSubcategory(
+        Guid subcategoryId,
+        string name,
+        BudgetType? budgetType,
+        DateTime updatedOnUtc)
     {
         if (IsArchived)
         {
@@ -143,10 +147,10 @@ public sealed class Category : BaseEntity
             return Result.Fail<Category>(CategoryErrors.SubcategoryIsArchived);
         }
 
-        BaseError? nameError = Subcategory.ValidateName(name);
-        if (nameError is not null)
+        BaseError? error = Subcategory.ValidateName(name) ?? Subcategory.ValidateBudgetType(Type, budgetType);
+        if (error is not null)
         {
-            return Result.Fail<Category>(nameError);
+            return Result.Fail<Category>(error);
         }
 
         string trimmedName = name.Trim();
@@ -155,7 +159,7 @@ public sealed class Category : BaseEntity
             return Result.Fail<Category>(CategoryErrors.SubcategoryNameAlreadyExists);
         }
 
-        subcategory.Rename(trimmedName, updatedOnUtc);
+        subcategory.Update(trimmedName, budgetType, updatedOnUtc);
         UpdatedOnUtc = updatedOnUtc;
 
         return this;
