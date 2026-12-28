@@ -1,3 +1,4 @@
+using Aurora.Coinly.Application.UnitTests.SavingsContributions;
 using Aurora.Coinly.Application.Wallets.Archive;
 
 namespace Aurora.Coinly.Application.UnitTests.Wallets.Archive;
@@ -13,6 +14,8 @@ public sealed class ArchiveWalletHandlerTests
     {
         _userContext.UserId.Returns(WalletCommandData.UserId);
         _dateTimeService.UtcNow.Returns(WalletCommandData.UtcNow);
+        _dateTimeService.Today.Returns(WalletCommandData.Today);
+        _dbContext.Seed(c => c.SavingsContributions);
         _handler = new ArchiveWalletHandler(_dbContext, _userContext, _dateTimeService);
     }
 
@@ -31,6 +34,25 @@ public sealed class ArchiveWalletHandlerTests
         wallet.IsArchived.Should().BeTrue();
         wallet.ArchivedOnUtc.Should().Be(WalletCommandData.UtcNow);
         await _dbContext.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Should_EndItsContributionThisMonth_When_BalanceIsZero()
+    {
+        // Arrange
+        Wallet wallet = WalletCommandData.GetSavingsWallet(WalletCommandData.UserId, 0m);
+        Wallet otherWallet = WalletCommandData.GetSavingsWallet(WalletCommandData.UserId, 0m);
+        SavingsContribution contribution = SavingsContributionCommandData.GetContribution(wallet);
+        SavingsContribution otherContribution = SavingsContributionCommandData.GetContribution(otherWallet);
+        _dbContext.Seed(c => c.Wallets, wallet, otherWallet);
+        _dbContext.Seed(c => c.SavingsContributions, contribution, otherContribution);
+
+        // Act
+        await _handler.Handle(new ArchiveWalletCommand(wallet.Id), CancellationToken.None);
+
+        // Assert
+        contribution.LastMonth.Should().Be(SavingsContributionCommandData.Month(3));
+        otherContribution.LastMonth.Should().BeNull();
     }
 
     [Fact]

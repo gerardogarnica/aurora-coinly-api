@@ -10460,7 +10460,7 @@ git commit -m "Create, change, end and discard a savings contribution"
 
 COI-23.4. Reutiliza `EndAsync`.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Wallets/Archive/ArchiveWalletHandlerTests.cs` (cambios):
 
@@ -10555,9 +10555,9 @@ COI-23.4. Reutiliza `EndAsync`.
      {
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 2 fallos: `Should_EndItsContributionThisMonth_When_BalanceIsZero`, `Should_EndItsContributionInThePreviousMonth_When_ItIsNowForOccasionalExpenses`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → 2 fallos: `Should_EndItsContributionThisMonth_When_BalanceIsZero`, `Should_EndItsContributionInThePreviousMonth_When_ItIsNowForOccasionalExpenses`
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Wallets/Archive/ArchiveWalletHandler.cs` (cambios):
 
@@ -10609,9 +10609,9 @@ COI-23.4. Reutiliza `EndAsync`.
          return Result.Ok();
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 778 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 778 tests, 0 fallos
 
-- [ ] Commit: `End the contribution when its wallet is archived or changes its purpose` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `End the contribution when its wallet is archived or changes its purpose` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/Wallets/Archive/ArchiveWalletHandler.cs

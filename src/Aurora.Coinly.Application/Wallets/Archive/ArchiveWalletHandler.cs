@@ -28,6 +28,13 @@ internal sealed class ArchiveWalletHandler(
             return Result.Fail(result.Error);
         }
 
+        // It no longer admits contributions: this month is the last one
+        await dbContext.SavingsContributions.EndAsync(
+            x => x.UserId == userContext.UserId && x.WalletId == command.Id,
+            dateTimeService.Today,
+            dateTimeService.UtcNow,
+            cancellationToken);
+
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return Result.Ok();
