@@ -13172,7 +13172,7 @@ git commit -m "Show the plan of a month by currency with what is left"
 
 COI-24. Sin tests propios, como en la tarea 13.
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http` (cambios):
 
@@ -13486,9 +13486,9 @@ public sealed class GetMonthlyPlan : IBaseEndpoint
 }
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 823 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 823 tests, 0 fallos
 
-- [ ] Commit: `Expose the expected income and monthly plan endpoints` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Expose the expected income and monthly plan endpoints` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Api/Aurora.Coinly.Api.http

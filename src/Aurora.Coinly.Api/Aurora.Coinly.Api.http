@@ -11,6 +11,7 @@
 @budgetId = <id de un presupuesto>
 @annualGoalId = <id de una meta anual>
 @contributionId = <id de un aporte de ahorro>
+@expectedIncomeId = <id de un ingreso esperado>
 @occasionalSubcategoryId = <id de una subcategoría ocasional>
 
 ### Login
@@ -545,6 +546,49 @@ Content-Type: application/json
 
 ### Delete a contribution (only if it didn't count in a past month)
 DELETE {{host}}/contributions/{{contributionId}}
+Authorization: Bearer {{token}}
+
+### Set the expected monthly income in a currency
+POST {{host}}/expectedincomes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "currencyCode": "USD",
+  "amount": 2500.00,
+  "startMonth": "2026-12-01",
+  "lastMonth": null
+}
+
+### Expected income of a month, by currency
+GET {{host}}/expectedincomes?month=2026-12-01
+Authorization: Bearer {{token}}
+
+### Change the expected income from a month on
+PUT {{host}}/expectedincomes/{{expectedIncomeId}}/amount
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "amount": 2700.00,
+  "fromMonth": "2027-02-01"
+}
+
+### Set the last month of an expected income (null: no end)
+PUT {{host}}/expectedincomes/{{expectedIncomeId}}/lastmonth
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "lastMonth": "2027-06-01"
+}
+
+### Delete an expected income (only if it didn't count in a past month)
+DELETE {{host}}/expectedincomes/{{expectedIncomeId}}
+Authorization: Bearer {{token}}
+
+### Plan of a month, by currency
+GET {{host}}/plan?month=2026-12-01
 Authorization: Bearer {{token}}
 
 ### Dashboard

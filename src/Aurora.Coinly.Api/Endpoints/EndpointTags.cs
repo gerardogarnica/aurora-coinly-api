@@ -7,6 +7,8 @@ internal static class EndpointTags
     internal const string Budgets = "Budgets";
     internal const string Categories = "Categories";
     internal const string Dashboard = "Dashboard";
+    internal const string ExpectedIncomes = "ExpectedIncomes";
+    internal const string MonthlyPlan = "MonthlyPlan";
     internal const string PaymentMethods = "PaymentMethods";
     internal const string SavingsContributions = "SavingsContributions";
     internal const string Users = "Users";
