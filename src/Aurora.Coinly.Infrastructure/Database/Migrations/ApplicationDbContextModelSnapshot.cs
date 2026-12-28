@@ -23,25 +23,27 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Aurora.Coinly.Domain.Budgets.Budget", b =>
+            modelBuilder.Entity("Aurora.Coinly.Domain.AnnualGoals.AnnualGoal", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<Guid>("CategoryId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("category_id");
-
                     b.Property<DateTime>("CreatedOnUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_on_utc");
 
-                    b.Property<string>("Frequency")
-                        .IsRequired()
-                        .HasMaxLength(40)
-                        .HasColumnType("character varying(40)")
-                        .HasColumnName("frequency");
+                    b.Property<DateOnly?>("LastMonth")
+                        .HasColumnType("date")
+                        .HasColumnName("last_month");
+
+                    b.Property<DateOnly>("StartMonth")
+                        .HasColumnType("date")
+                        .HasColumnName("start_month");
+
+                    b.Property<Guid>("SubcategoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("subcategory_id");
 
                     b.Property<DateTime?>("UpdatedOnUtc")
                         .HasColumnType("timestamp with time zone")
@@ -51,74 +53,58 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("user_id");
 
-                    b.Property<int>("Year")
-                        .HasColumnType("integer")
-                        .HasColumnName("year");
-
                     b.HasKey("Id")
-                        .HasName("pk_budgets");
+                        .HasName("pk_annual_goals");
 
-                    b.HasIndex("CategoryId")
-                        .HasDatabaseName("ix_budgets_category_id");
+                    b.HasIndex("SubcategoryId")
+                        .HasDatabaseName("ix_annual_goals_subcategory_id");
 
-                    b.ToTable("budgets", "coinly");
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_annual_goals_user_id");
+
+                    b.ToTable("annual_goals", "coinly");
                 });
 
-            modelBuilder.Entity("Aurora.Coinly.Domain.Budgets.BudgetPeriod", b =>
+            modelBuilder.Entity("Aurora.Coinly.Domain.Budgets.Budget", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
-
-                    b.Property<Guid>("BudgetId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("budget_id");
 
                     b.Property<DateTime>("CreatedOnUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_on_utc");
 
+                    b.Property<DateOnly?>("LastMonth")
+                        .HasColumnType("date")
+                        .HasColumnName("last_month");
+
+                    b.Property<DateOnly>("StartMonth")
+                        .HasColumnType("date")
+                        .HasColumnName("start_month");
+
+                    b.Property<Guid>("SubcategoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("subcategory_id");
+
                     b.Property<DateTime?>("UpdatedOnUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_on_utc");
 
-                    b.HasKey("Id")
-                        .HasName("pk_budget_periods");
-
-                    b.HasIndex("BudgetId")
-                        .HasDatabaseName("ix_budget_periods_budget_id");
-
-                    b.ToTable("budget_periods", "coinly");
-                });
-
-            modelBuilder.Entity("Aurora.Coinly.Domain.Budgets.BudgetTransaction", b =>
-                {
-                    b.Property<Guid>("Id")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<Guid>("BudgetPeriodId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("budget_period_id");
-
-                    b.Property<DateOnly>("TransactionDate")
-                        .HasColumnType("date")
-                        .HasColumnName("transaction_date");
-
-                    b.Property<Guid>("TransactionId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("transaction_id");
+                        .HasColumnName("user_id");
 
                     b.HasKey("Id")
-                        .HasName("pk_budget_transactions");
+                        .HasName("pk_budgets");
 
-                    b.HasIndex("BudgetPeriodId")
-                        .HasDatabaseName("ix_budget_transactions_budget_period_id");
+                    b.HasIndex("SubcategoryId")
+                        .HasDatabaseName("ix_budgets_subcategory_id");
 
-                    b.HasIndex("TransactionId")
-                        .HasDatabaseName("ix_budget_transactions_transaction_id");
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_budgets_user_id");
 
-                    b.ToTable("budget_transactions", "coinly");
+                    b.ToTable("budgets", "coinly");
                 });
 
             modelBuilder.Entity("Aurora.Coinly.Domain.Categories.Category", b =>
@@ -183,6 +169,11 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("archived_on_utc");
 
+                    b.Property<string>("BudgetType")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("budget_type");
+
                     b.Property<Guid>("CategoryId")
                         .HasColumnType("uuid")
                         .HasColumnName("category_id");
@@ -212,6 +203,41 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                         .HasDatabaseName("ix_subcategories_category_id");
 
                     b.ToTable("subcategories", "coinly");
+                });
+
+            modelBuilder.Entity("Aurora.Coinly.Domain.ExpectedIncomes.ExpectedIncome", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedOnUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_on_utc");
+
+                    b.Property<DateOnly?>("LastMonth")
+                        .HasColumnType("date")
+                        .HasColumnName("last_month");
+
+                    b.Property<DateOnly>("StartMonth")
+                        .HasColumnType("date")
+                        .HasColumnName("start_month");
+
+                    b.Property<DateTime?>("UpdatedOnUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_on_utc");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_expected_incomes");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_expected_incomes_user_id");
+
+                    b.ToTable("expected_incomes", "coinly");
                 });
 
             modelBuilder.Entity("Aurora.Coinly.Domain.Methods.PaymentMethod", b =>
@@ -275,6 +301,48 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                         .HasDatabaseName("ix_payment_methods_wallet_id");
 
                     b.ToTable("payment_methods", "coinly");
+                });
+
+            modelBuilder.Entity("Aurora.Coinly.Domain.SavingsContributions.SavingsContribution", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedOnUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_on_utc");
+
+                    b.Property<DateOnly?>("LastMonth")
+                        .HasColumnType("date")
+                        .HasColumnName("last_month");
+
+                    b.Property<DateOnly>("StartMonth")
+                        .HasColumnType("date")
+                        .HasColumnName("start_month");
+
+                    b.Property<DateTime?>("UpdatedOnUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_on_utc");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("WalletId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("wallet_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_savings_contributions");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_savings_contributions_user_id");
+
+                    b.HasIndex("WalletId")
+                        .HasDatabaseName("ix_savings_contributions_wallet_id");
+
+                    b.ToTable("savings_contributions", "coinly");
                 });
 
             modelBuilder.Entity("Aurora.Coinly.Domain.Summary.MonthlySummary", b =>
@@ -666,118 +734,172 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                     b.ToTable("outbox_messages", "coinly");
                 });
 
+            modelBuilder.Entity("Aurora.Coinly.Domain.AnnualGoals.AnnualGoal", b =>
+                {
+                    b.HasOne("Aurora.Coinly.Domain.Categories.Subcategory", "Subcategory")
+                        .WithMany()
+                        .HasForeignKey("SubcategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_annual_goals_subcategories_subcategory_id");
+
+                    b.OwnsMany("Aurora.Coinly.Domain.Shared.AmountVersion", "Amounts", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<Guid>("AnnualGoalId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("annual_goal_id");
+
+                            b1.Property<DateOnly>("FromMonth")
+                                .HasColumnType("date")
+                                .HasColumnName("from_month");
+
+                            b1.HasKey("Id")
+                                .HasName("pk_annual_goal_amounts");
+
+                            b1.HasIndex("AnnualGoalId", "FromMonth")
+                                .IsUnique()
+                                .HasDatabaseName("ix_annual_goal_amounts_annual_goal_id_from_month");
+
+                            b1.ToTable("annual_goal_amounts", "coinly");
+
+                            b1.WithOwner()
+                                .HasForeignKey("AnnualGoalId")
+                                .HasConstraintName("fk_annual_goal_amounts_annual_goals_annual_goal_id");
+
+                            b1.OwnsOne("Aurora.Coinly.Domain.Shared.Money", "Amount", b2 =>
+                                {
+                                    b2.Property<Guid>("AmountVersionId")
+                                        .HasColumnType("uuid")
+                                        .HasColumnName("id");
+
+                                    b2.Property<decimal>("Amount")
+                                        .HasColumnType("numeric(9, 2)")
+                                        .HasColumnName("amount");
+
+                                    b2.Property<string>("Currency")
+                                        .IsRequired()
+                                        .HasMaxLength(3)
+                                        .HasColumnType("character varying(3)")
+                                        .HasColumnName("amount_currency");
+
+                                    b2.HasKey("AmountVersionId");
+
+                                    b2.ToTable("annual_goal_amounts", "coinly");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("AmountVersionId")
+                                        .HasConstraintName("fk_annual_goal_amounts_annual_goal_amounts_id");
+                                });
+
+                            b1.Navigation("Amount")
+                                .IsRequired();
+                        });
+
+                    b.OwnsOne("Aurora.Coinly.Domain.Shared.Money", "SpentBefore", b1 =>
+                        {
+                            b1.Property<Guid>("AnnualGoalId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<decimal>("Amount")
+                                .HasColumnType("numeric(9, 2)")
+                                .HasColumnName("spent_before");
+
+                            b1.Property<string>("Currency")
+                                .IsRequired()
+                                .HasMaxLength(3)
+                                .HasColumnType("character varying(3)")
+                                .HasColumnName("spent_before_currency");
+
+                            b1.HasKey("AnnualGoalId");
+
+                            b1.ToTable("annual_goals", "coinly");
+
+                            b1.WithOwner()
+                                .HasForeignKey("AnnualGoalId")
+                                .HasConstraintName("fk_annual_goals_annual_goals_id");
+                        });
+
+                    b.Navigation("Amounts");
+
+                    b.Navigation("SpentBefore")
+                        .IsRequired();
+
+                    b.Navigation("Subcategory");
+                });
+
             modelBuilder.Entity("Aurora.Coinly.Domain.Budgets.Budget", b =>
                 {
-                    b.HasOne("Aurora.Coinly.Domain.Categories.Category", "Category")
+                    b.HasOne("Aurora.Coinly.Domain.Categories.Subcategory", "Subcategory")
                         .WithMany()
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasForeignKey("SubcategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_budgets_categories_category_id");
+                        .HasConstraintName("fk_budgets_subcategories_subcategory_id");
 
-                    b.Navigation("Category");
-                });
-
-            modelBuilder.Entity("Aurora.Coinly.Domain.Budgets.BudgetPeriod", b =>
-                {
-                    b.HasOne("Aurora.Coinly.Domain.Budgets.Budget", null)
-                        .WithMany("Periods")
-                        .HasForeignKey("BudgetId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_budget_periods_budgets_budget_id");
-
-                    b.OwnsOne("Aurora.Coinly.Domain.Shared.Money", "Limit", b1 =>
+                    b.OwnsMany("Aurora.Coinly.Domain.Shared.AmountVersion", "Amounts", b1 =>
                         {
-                            b1.Property<Guid>("BudgetPeriodId")
+                            b1.Property<Guid>("Id")
                                 .HasColumnType("uuid")
                                 .HasColumnName("id");
 
-                            b1.Property<decimal>("Amount")
-                                .HasColumnType("numeric(9, 2)")
-                                .HasColumnName("limit_amount");
-
-                            b1.Property<string>("Currency")
-                                .IsRequired()
-                                .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("limit_currency");
-
-                            b1.HasKey("BudgetPeriodId");
-
-                            b1.ToTable("budget_periods", "coinly");
-
-                            b1.WithOwner()
-                                .HasForeignKey("BudgetPeriodId")
-                                .HasConstraintName("fk_budget_periods_budget_periods_id");
-                        });
-
-                    b.OwnsOne("Aurora.Coinly.Domain.Shared.DateRange", "Period", b1 =>
-                        {
-                            b1.Property<Guid>("BudgetPeriodId")
+                            b1.Property<Guid>("BudgetId")
                                 .HasColumnType("uuid")
-                                .HasColumnName("id");
+                                .HasColumnName("budget_id");
 
-                            b1.Property<DateOnly>("End")
+                            b1.Property<DateOnly>("FromMonth")
                                 .HasColumnType("date")
-                                .HasColumnName("period_end");
+                                .HasColumnName("from_month");
 
-                            b1.Property<DateOnly>("Start")
-                                .HasColumnType("date")
-                                .HasColumnName("period_start");
+                            b1.HasKey("Id")
+                                .HasName("pk_budget_amounts");
 
-                            b1.HasKey("BudgetPeriodId");
+                            b1.HasIndex("BudgetId", "FromMonth")
+                                .IsUnique()
+                                .HasDatabaseName("ix_budget_amounts_budget_id_from_month");
 
-                            b1.ToTable("budget_periods", "coinly");
-
-                            b1.WithOwner()
-                                .HasForeignKey("BudgetPeriodId")
-                                .HasConstraintName("fk_budget_periods_budget_periods_id");
-                        });
-
-                    b.Navigation("Limit")
-                        .IsRequired();
-
-                    b.Navigation("Period")
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Aurora.Coinly.Domain.Budgets.BudgetTransaction", b =>
-                {
-                    b.HasOne("Aurora.Coinly.Domain.Budgets.BudgetPeriod", null)
-                        .WithMany("Transactions")
-                        .HasForeignKey("BudgetPeriodId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_budget_transactions_budget_periods_budget_period_id");
-
-                    b.OwnsOne("Aurora.Coinly.Domain.Shared.Money", "Amount", b1 =>
-                        {
-                            b1.Property<Guid>("BudgetTransactionId")
-                                .HasColumnType("uuid")
-                                .HasColumnName("id");
-
-                            b1.Property<decimal>("Amount")
-                                .HasColumnType("numeric(9, 2)")
-                                .HasColumnName("amount_amount");
-
-                            b1.Property<string>("Currency")
-                                .IsRequired()
-                                .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("amount_currency");
-
-                            b1.HasKey("BudgetTransactionId");
-
-                            b1.ToTable("budget_transactions", "coinly");
+                            b1.ToTable("budget_amounts", "coinly");
 
                             b1.WithOwner()
-                                .HasForeignKey("BudgetTransactionId")
-                                .HasConstraintName("fk_budget_transactions_budget_transactions_id");
+                                .HasForeignKey("BudgetId")
+                                .HasConstraintName("fk_budget_amounts_budgets_budget_id");
+
+                            b1.OwnsOne("Aurora.Coinly.Domain.Shared.Money", "Amount", b2 =>
+                                {
+                                    b2.Property<Guid>("AmountVersionId")
+                                        .HasColumnType("uuid")
+                                        .HasColumnName("id");
+
+                                    b2.Property<decimal>("Amount")
+                                        .HasColumnType("numeric(9, 2)")
+                                        .HasColumnName("amount");
+
+                                    b2.Property<string>("Currency")
+                                        .IsRequired()
+                                        .HasMaxLength(3)
+                                        .HasColumnType("character varying(3)")
+                                        .HasColumnName("amount_currency");
+
+                                    b2.HasKey("AmountVersionId");
+
+                                    b2.ToTable("budget_amounts", "coinly");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("AmountVersionId")
+                                        .HasConstraintName("fk_budget_amounts_budget_amounts_id");
+                                });
+
+                            b1.Navigation("Amount")
+                                .IsRequired();
                         });
 
-                    b.Navigation("Amount")
-                        .IsRequired();
+                    b.Navigation("Amounts");
+
+                    b.Navigation("Subcategory");
                 });
 
             modelBuilder.Entity("Aurora.Coinly.Domain.Categories.Category", b =>
@@ -843,6 +965,67 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("Aurora.Coinly.Domain.ExpectedIncomes.ExpectedIncome", b =>
+                {
+                    b.OwnsMany("Aurora.Coinly.Domain.Shared.AmountVersion", "Amounts", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<Guid>("ExpectedIncomeId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("expected_income_id");
+
+                            b1.Property<DateOnly>("FromMonth")
+                                .HasColumnType("date")
+                                .HasColumnName("from_month");
+
+                            b1.HasKey("Id")
+                                .HasName("pk_expected_income_amounts");
+
+                            b1.HasIndex("ExpectedIncomeId", "FromMonth")
+                                .IsUnique()
+                                .HasDatabaseName("ix_expected_income_amounts_expected_income_id_from_month");
+
+                            b1.ToTable("expected_income_amounts", "coinly");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ExpectedIncomeId")
+                                .HasConstraintName("fk_expected_income_amounts_expected_incomes_expected_income_id");
+
+                            b1.OwnsOne("Aurora.Coinly.Domain.Shared.Money", "Amount", b2 =>
+                                {
+                                    b2.Property<Guid>("AmountVersionId")
+                                        .HasColumnType("uuid")
+                                        .HasColumnName("id");
+
+                                    b2.Property<decimal>("Amount")
+                                        .HasColumnType("numeric(9, 2)")
+                                        .HasColumnName("amount");
+
+                                    b2.Property<string>("Currency")
+                                        .IsRequired()
+                                        .HasMaxLength(3)
+                                        .HasColumnType("character varying(3)")
+                                        .HasColumnName("amount_currency");
+
+                                    b2.HasKey("AmountVersionId");
+
+                                    b2.ToTable("expected_income_amounts", "coinly");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("AmountVersionId")
+                                        .HasConstraintName("fk_expected_income_amounts_expected_income_amounts_id");
+                                });
+
+                            b1.Navigation("Amount")
+                                .IsRequired();
+                        });
+
+                    b.Navigation("Amounts");
+                });
+
             modelBuilder.Entity("Aurora.Coinly.Domain.Methods.PaymentMethod", b =>
                 {
                     b.HasOne("Aurora.Coinly.Domain.Wallets.Wallet", "Wallet")
@@ -874,6 +1057,76 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                         });
 
                     b.Navigation("BillingCycle");
+
+                    b.Navigation("Wallet");
+                });
+
+            modelBuilder.Entity("Aurora.Coinly.Domain.SavingsContributions.SavingsContribution", b =>
+                {
+                    b.HasOne("Aurora.Coinly.Domain.Wallets.Wallet", "Wallet")
+                        .WithMany()
+                        .HasForeignKey("WalletId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_savings_contributions_wallets_wallet_id");
+
+                    b.OwnsMany("Aurora.Coinly.Domain.Shared.AmountVersion", "Amounts", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<DateOnly>("FromMonth")
+                                .HasColumnType("date")
+                                .HasColumnName("from_month");
+
+                            b1.Property<Guid>("SavingsContributionId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("savings_contribution_id");
+
+                            b1.HasKey("Id")
+                                .HasName("pk_savings_contribution_amounts");
+
+                            b1.HasIndex("SavingsContributionId", "FromMonth")
+                                .IsUnique()
+                                .HasDatabaseName("ix_savings_contribution_amounts_savings_contribution_id_from_m");
+
+                            b1.ToTable("savings_contribution_amounts", "coinly");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SavingsContributionId")
+                                .HasConstraintName("fk_savings_contribution_amounts_savings_contributions_savings_");
+
+                            b1.OwnsOne("Aurora.Coinly.Domain.Shared.Money", "Amount", b2 =>
+                                {
+                                    b2.Property<Guid>("AmountVersionId")
+                                        .HasColumnType("uuid")
+                                        .HasColumnName("id");
+
+                                    b2.Property<decimal>("Amount")
+                                        .HasColumnType("numeric(9, 2)")
+                                        .HasColumnName("amount");
+
+                                    b2.Property<string>("Currency")
+                                        .IsRequired()
+                                        .HasMaxLength(3)
+                                        .HasColumnType("character varying(3)")
+                                        .HasColumnName("amount_currency");
+
+                                    b2.HasKey("AmountVersionId");
+
+                                    b2.ToTable("savings_contribution_amounts", "coinly");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("AmountVersionId")
+                                        .HasConstraintName("fk_savings_contribution_amounts_savings_contribution_amounts_id");
+                                });
+
+                            b1.Navigation("Amount")
+                                .IsRequired();
+                        });
+
+                    b.Navigation("Amounts");
 
                     b.Navigation("Wallet");
                 });
@@ -1145,16 +1398,6 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                         .IsRequired();
 
                     b.Navigation("CounterpartWallet");
-                });
-
-            modelBuilder.Entity("Aurora.Coinly.Domain.Budgets.Budget", b =>
-                {
-                    b.Navigation("Periods");
-                });
-
-            modelBuilder.Entity("Aurora.Coinly.Domain.Budgets.BudgetPeriod", b =>
-                {
-                    b.Navigation("Transactions");
                 });
 
             modelBuilder.Entity("Aurora.Coinly.Domain.Categories.Category", b =>

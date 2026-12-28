@@ -13514,13 +13514,13 @@ git commit -m "Expose the expected income and monthly plan endpoints"
 
 La genera `dotnet ef`, sin SQL a mano, y se confirma tal como sale. Espera una base sin categorías ni presupuestos y no lo comprueba (supuestos 2 y 24 del spec).
 
-- [ ] Generarla:
+- [x] Generarla:
 
 ```bash
 dotnet ef migrations add RedesignBudgets --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api --output-dir Database/Migrations
 ```
 
-- [ ] Revisar el `Up` generado. EF avisa de una posible pérdida de datos, y es lo esperado:
+- [x] Revisar el `Up` generado. EF avisa de una posible pérdida de datos, y es lo esperado:
   - elimina `budget_transactions`, `budget_periods` y las columnas `frequency` y `year` de `budgets`;
   - renombra `budgets.category_id` a `subcategory_id`, con su índice, y añade `start_month` y `last_month`;
   - añade `subcategories.budget_type`, opcional;
@@ -13528,7 +13528,7 @@ dotnet ef migrations add RedesignBudgets --project src/Aurora.Coinly.Infrastruct
   - cada tabla de montos tiene un índice único por dueño y `from_month`, y las cuatro principales, un índice por `user_id`;
   - las relaciones con `subcategories` y `wallets` son `Restrict`;
   - ningún nombre lleva mayúsculas (`grep -n 'PK_' src/Aurora.Coinly.Infrastructure/Database/Migrations/*_RedesignBudgets.cs` → sin resultados).
-- [ ] Probarla en una base desechable, sin tocar los contenedores `Aurora.Coinly.*`. Los cuatro comandos `database update` terminan con `Done.`:
+- [x] Probarla en una base desechable, sin tocar los contenedores `Aurora.Coinly.*`. Los cuatro comandos `database update` terminan con `Done.`:
 
 ```bash
 docker run -d --rm --name coinly-plan-check -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=coinlycheck -p 55432:5432 postgres:17
@@ -13539,9 +13539,9 @@ for m in 20261225185109_RedesignTransactions RedesignBudgets 20261225185109_Rede
 done
 ```
 
-- [ ] `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` → `No changes have been made to the model since the last migration.`
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 823 tests, 0 fallos
-- [ ] Commit: `Add the migration of the budget redesign` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` → `No changes have been made to the model since the last migration.`
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 823 tests, 0 fallos
+- [x] Commit: `Add the migration of the budget redesign` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Infrastructure/Database/Migrations/*_RedesignBudgets.cs
