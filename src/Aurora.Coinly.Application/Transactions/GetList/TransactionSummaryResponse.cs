@@ -6,9 +6,6 @@ public sealed record TransactionSummaryResponse(
     DateOnly TransactionDate,
     DateOnly MaxPaymentDate,
     DateOnly? PaymentDate,
-    DateOnly DisplayDate,
-    [property: JsonConverter(typeof(JsonStringEnumConverter))]
-    DisplayDateType DisplayDateType,
     string Currency,
     decimal Amount,
     [property: JsonConverter(typeof(JsonStringEnumConverter))]

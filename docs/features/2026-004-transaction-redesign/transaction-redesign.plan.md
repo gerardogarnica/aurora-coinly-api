@@ -6624,6 +6624,8 @@ git commit -m "Void transactions registered by mistake"
 
 La lista y el detalle tienen cada uno su respuesta. `isOverdue` se calcula en SQL con el día que envía el cliente, o con hoy en UTC si no lo envía. Sin estado, la lista oculta las anuladas (COI-18.1 a COI-18.5).
 
+> Desviación: después de la revisión final se eliminaron `DisplayDateType` y los campos `DisplayDate` y `DisplayDateType` de la lista, que filtra solo por la fecha de la transacción.
+
 - [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Transactions/GetById/GetTransactionByIdHandlerTests.cs` (nuevo):
@@ -7782,6 +7784,8 @@ git commit -m "Index transactions by user and date"
 La solución completa vuelve a compilar, y corren otra vez los tests de arquitectura. `Type` lleva `JsonStringEnumConverter` en los dos requests: sin él, `"Expense"` devuelve 400, y ningún test unitario lo detecta. `dt` pasa a ser opcional en la lista. Todavía no arranques la API: falta la migración.
 
 > Desviación: después de la revisión final, `Aurora.Coinly.Api.http` separa editar una pendiente y una pagada, que necesita el `walletId` de su detalle.
+
+> Desviación: después de la revisión final se eliminó el parámetro `dt` de `GET transactions` en vez de dejarlo opcional.
 
 - [x] Implementar
 

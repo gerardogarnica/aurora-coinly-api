@@ -9,5 +9,4 @@ public sealed record GetTransactionListQuery(
     Guid? PaymentMethodId,
     Guid? WalletId,
     TransactionType? Type,
-    DisplayDateType DisplayDateType,
     DateOnly? Today) : IQuery<IReadOnlyCollection<TransactionSummaryResponse>>;

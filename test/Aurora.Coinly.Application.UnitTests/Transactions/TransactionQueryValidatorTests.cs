@@ -30,7 +30,6 @@ public sealed class TransactionQueryValidatorTests
             null,
             null,
             null,
-            DisplayDateType.TransactionDate,
             today);
 
         // Act & Assert

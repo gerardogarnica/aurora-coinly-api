@@ -22,11 +22,8 @@ internal sealed class GetTransactionListHandler(
         IQueryable<Transaction> transactionsQuery = dbContext
             .Transactions
             .AsNoTracking()
-            .Where(x => x.UserId == userContext.UserId);
-
-        transactionsQuery = query.DisplayDateType == DisplayDateType.TransactionDate
-            ? transactionsQuery.Where(x => x.TransactionDate >= dateRange.Start && x.TransactionDate <= dateRange.End)
-            : transactionsQuery.Where(x => x.PaymentDate >= dateRange.Start && x.PaymentDate <= dateRange.End);
+            .Where(x => x.UserId == userContext.UserId)
+            .Where(x => x.TransactionDate >= dateRange.Start && x.TransactionDate <= dateRange.End);
 
         // Voided transactions are only shown when they are asked for
         transactionsQuery = query.Status is null
@@ -68,8 +65,6 @@ internal sealed class GetTransactionListHandler(
                 x.TransactionDate,
                 x.MaxPaymentDate,
                 x.PaymentDate,
-                query.DisplayDateType == DisplayDateType.TransactionDate ? x.TransactionDate : x.PaymentDate ?? x.TransactionDate,
-                query.DisplayDateType,
                 x.Amount.Currency.Code,
                 x.Amount.Amount,
                 x.Subcategory.Category.Type,

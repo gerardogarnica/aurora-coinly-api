@@ -243,7 +243,7 @@ Handlers y validators `internal sealed`. En los handlers que se tocan, el parám
   - `Void` y `UndoPayment`: fecha entre `Today` menos un día y `Today`.
   - `GetList` y `GetById`: `Today`, si se indica, con un día de diferencia como máximo respecto a UTC.
   - Las fechas relativas a hoy se evalúan en cada llamada, no al construir el validator.
-- **Respuestas** (sustituyen a `TransactionModel`): los mismos datos que hoy sin `IsRecurring` ni `InstallmentNumber`, y con `IsOverdue`. `TransactionSummaryResponse` conserva `DisplayDate` y `DisplayDateType`, que solo tienen sentido en la lista. Cada una tiene sus tipos anidados, con nombres únicos.
+- **Respuestas** (sustituyen a `TransactionModel`): los mismos datos que hoy sin `IsRecurring` ni `InstallmentNumber`, y con `IsOverdue`. `TransactionSummaryResponse` no lleva `DisplayDate` ni `DisplayDateType`: repetían `TransactionDate` o `PaymentDate`. La lista filtra solo por la fecha de la transacción, sin el parámetro `dt`, que nadie usaba con la fecha de pago. Cada una tiene sus tipos anidados, con nombres únicos.
 
 **Eventos**, junto a la operación que los origina y sin lógica propia:
 

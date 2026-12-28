@@ -24,9 +24,6 @@ public sealed class GetTransactions : IBaseEndpoint
                     queryParams.PaymentMethodId,
                     queryParams.WalletId,
                     queryParams.Type,
-                    queryParams.DateFilterType == TransactionDateFilterType.Payment
-                        ? DisplayDateType.PaymentDate
-                        : DisplayDateType.TransactionDate,
                     queryParams.Today);
 
                 Result<IReadOnlyCollection<TransactionSummaryResponse>> result = await handler.Handle(query, cancellationToken);
@@ -67,17 +64,7 @@ public sealed class GetTransactions : IBaseEndpoint
         [FromQuery(Name = "type")]
         public TransactionType? Type { get; set; }
 
-        // Nullable because [AsParameters] ignores a default value and would require it
-        [FromQuery(Name = "dt")]
-        public TransactionDateFilterType? DateFilterType { get; set; }
-
         [FromQuery(Name = "today")]
         public DateOnly? Today { get; set; }
-    }
-
-    internal enum TransactionDateFilterType
-    {
-        Transaction = 0,
-        Payment = 1
     }
 }

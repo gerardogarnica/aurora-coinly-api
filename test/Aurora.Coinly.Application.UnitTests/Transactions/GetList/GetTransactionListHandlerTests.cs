@@ -18,7 +18,6 @@ public sealed class GetTransactionListHandlerTests
         null,
         null,
         null,
-        DisplayDateType.TransactionDate,
         null);
 
     private readonly ICoinlyDbContext _dbContext = Substitute.For<ICoinlyDbContext>();
@@ -86,7 +85,6 @@ public sealed class GetTransactionListHandlerTests
         await AssertList(MarchQuery with { CategoryId = food.Id }, groceries);
         await AssertList(MarchQuery with { SubcategoryId = _expense.Id }, fuel);
         await AssertList(MarchQuery with { PaymentMethodId = fuel.PaymentMethodId }, fuel);
-        await AssertList(MarchQuery with { DisplayDateType = DisplayDateType.PaymentDate });
     }
 
     [Theory]
