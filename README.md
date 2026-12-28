@@ -77,7 +77,7 @@ The current version is **1.0.0**.
 - **Pay transactions** (`PUT /aurora/coinly/transactions/pay`): Pay one or more transactions from a wallet.
 - **Undo payment** (`PUT /aurora/coinly/transactions/{id}/undopayment`): Return a paid credit expense to Pending. The money goes back to its wallet.
 - **Void** (`PUT /aurora/coinly/transactions/{id}/void`): Cancel a pending or paid transaction registered by mistake. The money goes back, and both operations stay in the wallet history.
-- **Filtered listing**: By date range, status, type, category, subcategory, payment method, wallet, and date type (transaction or payment). Voided transactions are hidden unless they are asked for, and overdue ones are flagged.
+- **Filtered listing**: By transaction date range, status, type, category, subcategory, payment method, and wallet. Voided transactions are hidden unless they are asked for, and overdue ones are flagged.
 - **Automatic monthly summary**: Paid income and expenses automatically update monthly totals (MonthlySummary), one per currency. Voiding or undoing a payment corrects them.
 
 ### Budgets
