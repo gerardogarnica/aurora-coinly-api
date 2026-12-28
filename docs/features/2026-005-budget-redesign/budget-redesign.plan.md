@@ -10639,7 +10639,7 @@ git commit -m "End the contribution when its wallet is archived or changes its p
 
 COI-23.1, COI-23.2 y COI-23.3. Lo aportado y lo retirado salen del historial de los wallets, sumados en la base.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/SavingsContributions/GetList/GetSavingsContributionListHandlerTests.cs` (nuevo):
 
@@ -10872,9 +10872,9 @@ public sealed class SavingsMovementExtensionsTests
 }
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS0234`, `CS0246`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS0234`, `CS0246`
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/SavingsContributions/GetList/GetSavingsContributionListHandler.cs` (nuevo):
 
@@ -11072,9 +11072,9 @@ internal static class SavingsMovementExtensions
 }
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 790 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 790 tests, 0 fallos
 
-- [ ] Commit: `Compare the savings contributions of a month with what was contributed` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Compare the savings contributions of a month with what was contributed` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/SavingsContributions/GetList/GetSavingsContributionListHandler.cs
