@@ -4026,7 +4026,7 @@ git commit -m "Create a monthly budget"
 
 COI-20.2, COI-20.3 y COI-20.5. Alargar un presupuesto comprueba que no se cruce con otro de la misma subcategoría.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Budgets/ChangeAmount/ChangeBudgetAmountHandlerTests.cs` (nuevo):
 
@@ -4360,9 +4360,9 @@ public sealed class SetBudgetLastMonthValidatorTests
 }
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS0234`, `CS0246`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS0234`, `CS0246`
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Budgets/ChangeAmount/ChangeBudgetAmountCommand.cs` (nuevo):
 
@@ -4581,9 +4581,9 @@ internal sealed class SetBudgetLastMonthValidator : AbstractValidator<SetBudgetL
 }
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 663 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 663 tests, 0 fallos
 
-- [ ] Commit: `Change, end and discard a monthly budget` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Change, end and discard a monthly budget` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/Budgets/ChangeAmount/ChangeBudgetAmountCommand.cs
