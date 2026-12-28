@@ -9239,7 +9239,7 @@ git commit -m "Expose the annual goal endpoints"
 
 COI-23.1 y COI-23.5. Hereda la lógica común y añade solo su destino: un wallet de ahorro activo que no sea para gastos ocasionales. El monto va en la moneda del wallet.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Domain.UnitTests/GlobalUsings.cs` (cambios):
 
@@ -9361,9 +9361,9 @@ public class SavingsContributionTests : BaseTest
 }
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → no compila: `CS0234`, `CS0246`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → no compila: `CS0234`, `CS0246`
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Domain/SavingsContributions/SavingsContribution.cs` (nuevo):
 
@@ -9452,9 +9452,9 @@ public static class SavingsContributionErrors
 }
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 758 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 758 tests, 0 fallos
 
-- [ ] Commit: `Add monthly contributions to savings wallets` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Add monthly contributions to savings wallets` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Domain/SavingsContributions/SavingsContribution.cs
