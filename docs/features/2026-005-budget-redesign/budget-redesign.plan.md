@@ -5322,7 +5322,7 @@ git commit -m "Add up what was spent in a month by purchase date"
 
 COI-20.1, COI-21.1, COI-21.3 y COI-21.4. En un mes pasado, un presupuesto cuya subcategoría es ahora ocasional figura como variable: no se guarda un historial de tipos (supuesto 11 del spec).
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Budgets/GetList/GetBudgetListHandlerTests.cs` (nuevo):
 
@@ -5566,11 +5566,11 @@ public sealed class GetBudgetListValidatorTests
      {
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → no compila: `CS1061`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → no compila: `CS1061`
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS0234`, `CS0246`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS0234`, `CS0246`
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Abstractions/Data/RecurringAmountExtensions.cs` (cambios):
 
@@ -5814,9 +5814,9 @@ public sealed record UnbudgetedSpendingResponse(
              .WithMany()
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 698 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 698 tests, 0 fallos
 
-- [ ] Commit: `List the budgets of a month with what was spent and what is left` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `List the budgets of a month with what was spent and what is left` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/Abstractions/Data/RecurringAmountExtensions.cs

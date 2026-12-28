@@ -8,6 +8,9 @@ internal sealed class BudgetConfiguration : IEntityTypeConfiguration<Budget>
     {
         builder.ConfigureRecurringAmount("budgets", "budget_amounts", "BudgetId");
 
+        // Read from its subcategory
+        builder.Ignore(x => x.Type);
+
         builder
             .HasOne(x => x.Subcategory)
             .WithMany()

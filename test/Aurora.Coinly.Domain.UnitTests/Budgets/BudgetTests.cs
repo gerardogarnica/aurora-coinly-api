@@ -126,6 +126,26 @@ public class BudgetTests : BaseTest
         overlaps.Should().Be(expected);
     }
 
+    [Theory]
+    [InlineData(BudgetType.Fixed, BudgetType.Fixed)]
+    [InlineData(BudgetType.Variable, BudgetType.Variable)]
+    [InlineData(BudgetType.Occasional, BudgetType.Variable)]
+    public void Type_Should_FollowItsSubcategory(BudgetType currentType, BudgetType expected)
+    {
+        // Arrange
+        var budget = GetBudget();
+
+        // Act
+        budget.Subcategory.Category.UpdateSubcategory(
+            budget.SubcategoryId,
+            budget.Subcategory.Name,
+            currentType,
+            UpdatedOnUtc);
+
+        // Assert
+        budget.Type.Should().Be(expected);
+    }
+
     [Fact]
     public void ChangeAmount_Should_KeepThePreviousMonths()
     {

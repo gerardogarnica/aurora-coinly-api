@@ -8,6 +8,9 @@ public sealed class Budget : RecurringAmount
     public Guid SubcategoryId { get; private set; }
     public Subcategory Subcategory { get; private set; } = null!;
 
+    // The current type of its subcategory. If it became occasional, the past months stay among the variable ones
+    public BudgetType Type => Subcategory.BudgetType is BudgetType.Fixed ? BudgetType.Fixed : BudgetType.Variable;
+
     private Budget() { } // EF Core
 
     private Budget(
