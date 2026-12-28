@@ -9,6 +9,8 @@
 @methodId = <id de un método de pago>
 @transactionId = <id de una transacción>
 @budgetId = <id de un presupuesto>
+@annualGoalId = <id de una meta anual>
+@occasionalSubcategoryId = <id de una subcategoría ocasional>
 
 ### Login
 POST {{host}}/auth/login
@@ -465,6 +467,44 @@ Content-Type: application/json
 
 ### Delete a budget (only if it didn't count in a past month)
 DELETE {{host}}/budgets/{{budgetId}}
+Authorization: Bearer {{token}}
+
+### Create an annual goal for an occasional subcategory
+POST {{host}}/annualgoals
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "subcategoryId": "{{occasionalSubcategoryId}}",
+  "currencyCode": "USD",
+  "amount": 1200.00,
+  "startMonth": "2026-12-01"
+}
+
+### Annual goals of a year, with the contribution of each month
+GET {{host}}/annualgoals?year=2026
+Authorization: Bearer {{token}}
+
+### An annual goal of a year, with its purchases
+GET {{host}}/annualgoals/{{annualGoalId}}?year=2026
+Authorization: Bearer {{token}}
+
+### Change an annual goal from a month on
+PUT {{host}}/annualgoals/{{annualGoalId}}/amount
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "amount": 1800.00,
+  "fromMonth": "2027-07-01"
+}
+
+### End an annual goal (this month is the last one)
+PUT {{host}}/annualgoals/{{annualGoalId}}/end
+Authorization: Bearer {{token}}
+
+### Delete an annual goal (only if it didn't count in a past month)
+DELETE {{host}}/annualgoals/{{annualGoalId}}
 Authorization: Bearer {{token}}
 
 ### Dashboard
