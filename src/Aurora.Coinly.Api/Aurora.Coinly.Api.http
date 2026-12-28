@@ -8,6 +8,7 @@
 @today = <fecha de hoy en UTC, YYYY-MM-DD>
 @methodId = <id de un método de pago>
 @transactionId = <id de una transacción>
+@budgetId = <id de un presupuesto>
 
 ### Login
 POST {{host}}/auth/login
@@ -421,6 +422,50 @@ Content-Type: application/json
 {
   "undoneOn": "2026-12-20"
 }
+
+### Create a monthly budget (it repeats until its last month; without one, it has no end)
+POST {{host}}/budgets
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "subcategoryId": "{{subcategoryId}}",
+  "currencyCode": "USD",
+  "amount": 400.00,
+  "startMonth": "2026-12-01",
+  "lastMonth": null
+}
+
+### Budgets of a month, with what was spent and what is left (any day of the month)
+GET {{host}}/budgets?month=2026-12-01
+Authorization: Bearer {{token}}
+
+### A budget of a month, with its purchases
+GET {{host}}/budgets/{{budgetId}}?month=2026-12-01
+Authorization: Bearer {{token}}
+
+### Change the amount of a budget from a month on
+PUT {{host}}/budgets/{{budgetId}}/amount
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "amount": 450.00,
+  "fromMonth": "2027-02-01"
+}
+
+### Set the last month of a budget (null: no end)
+PUT {{host}}/budgets/{{budgetId}}/lastmonth
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "lastMonth": "2027-06-01"
+}
+
+### Delete a budget (only if it didn't count in a past month)
+DELETE {{host}}/budgets/{{budgetId}}
+Authorization: Bearer {{token}}
 
 ### Dashboard
 GET {{host}}/dashboard

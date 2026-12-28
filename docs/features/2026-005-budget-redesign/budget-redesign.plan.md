@@ -6145,7 +6145,7 @@ git commit -m "Show a budget of a month with the purchases that add up"
 
 COI-20 y COI-21. No tiene tests propios: los tests de arquitectura revisan los endpoints, y el comportamiento se comprueba por HTTP en la verificación final.
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http` (cambios):
 
@@ -6451,9 +6451,9 @@ public sealed class SetBudgetLastMonth : IBaseEndpoint
 }
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 702 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 702 tests, 0 fallos
 
-- [ ] Commit: `Expose the budget endpoints` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Expose the budget endpoints` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Api/Aurora.Coinly.Api.http
