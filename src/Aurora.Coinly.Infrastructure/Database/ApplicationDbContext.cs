@@ -3,6 +3,7 @@ using Aurora.Coinly.Domain.AnnualGoals;
 using Aurora.Coinly.Domain.Budgets;
 using Aurora.Coinly.Domain.Categories;
 using Aurora.Coinly.Domain.Methods;
+using Aurora.Coinly.Domain.SavingsContributions;
 using Aurora.Coinly.Domain.Summary;
 using Aurora.Coinly.Domain.Transactions;
 using Aurora.Coinly.Domain.Users;
@@ -22,6 +23,7 @@ public sealed class ApplicationDbContext(
     public DbSet<Subcategory> Subcategories { get; set; } = null!;
     public DbSet<MonthlySummary> MonthlySummaries { get; set; } = null!;
     public DbSet<PaymentMethod> PaymentMethods { get; set; } = null!;
+    public DbSet<SavingsContribution> SavingsContributions { get; set; } = null!;
     public DbSet<Transaction> Transactions { get; set; } = null!;
     public DbSet<User> Users { get; set; } = null!;
     public DbSet<UserToken> UserTokens { get; set; } = null!;

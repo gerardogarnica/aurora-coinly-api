@@ -9498,7 +9498,7 @@ git commit -m "Add monthly contributions to savings wallets"
 
 COI-23.1 y COI-23.5.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/GlobalUsings.cs` (cambios):
 
@@ -10030,9 +10030,9 @@ public sealed class SetSavingsContributionLastMonthValidatorTests
 }
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS0234`, `CS0246`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS0234`, `CS0246`
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Abstractions/Data/ICoinlyDbContext.cs` (cambios):
 
@@ -10414,9 +10414,9 @@ internal sealed class SavingsContributionConfiguration : IEntityTypeConfiguratio
      public DbSet<UserToken> UserTokens { get; set; } = null!;
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 775 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 775 tests, 0 fallos
 
-- [ ] Commit: `Create, change, end and discard a savings contribution` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Create, change, end and discard a savings contribution` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/Abstractions/Data/ICoinlyDbContext.cs
