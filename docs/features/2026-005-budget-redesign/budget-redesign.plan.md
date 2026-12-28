@@ -11409,7 +11409,7 @@ git commit -m "Expose the savings contribution endpoints"
 
 COI-24.1 y COI-24.5. No se ata a nada que se pueda archivar.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Domain.UnitTests/ExpectedIncomes/ExpectedIncomeTests.cs` (nuevo):
 
@@ -11484,9 +11484,9 @@ public class ExpectedIncomeTests : BaseTest
  global using Aurora.Coinly.Domain.Shared;
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → no compila: `CS0234`, `CS0246`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → no compila: `CS0234`, `CS0246`
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Domain/ExpectedIncomes/ExpectedIncome.cs` (nuevo):
 
@@ -11551,9 +11551,9 @@ public static class ExpectedIncomeErrors
 }
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 792 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 792 tests, 0 fallos
 
-- [ ] Commit: `Add the expected monthly income` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Add the expected monthly income` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Domain/ExpectedIncomes/ExpectedIncome.cs
