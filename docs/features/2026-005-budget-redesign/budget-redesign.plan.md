@@ -8331,7 +8331,7 @@ git commit -m "End the goal and keep its spending apart when its subcategory cha
 
 COI-22.1 y COI-22.2. Lo gastado va desde enero hasta el último mes de la meta, o hasta diciembre.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/AnnualGoals/GetById/GetAnnualGoalByIdHandlerTests.cs` (nuevo):
 
@@ -8572,9 +8572,9 @@ public sealed class GetAnnualGoalListValidatorTests
 }
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS0234`, `CS0246`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS0234`, `CS0246`
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/AnnualGoals/AnnualGoalExtensions.cs` (nuevo):
 
@@ -8864,9 +8864,9 @@ internal sealed class GetAnnualGoalListValidator : AbstractValidator<GetAnnualGo
 }
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 750 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 750 tests, 0 fallos
 
-- [ ] Commit: `Show the annual goals with what was spent and their contributions` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Show the annual goals with what was spent and their contributions` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/AnnualGoals/AnnualGoalExtensions.cs
