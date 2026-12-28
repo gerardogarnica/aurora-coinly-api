@@ -120,6 +120,20 @@ public sealed class GetMonthlyPlanHandlerTests
     }
 
     [Fact]
+    public async Task Should_CountAsSavings_When_WalletHasNoContribution()
+    {
+        // Arrange
+        Transfer(_bank, _emergency, 300m);
+
+        // Act
+        CurrencyPlanResponse plan = (await GetMonth(3)).Currencies.Should().ContainSingle().Which;
+
+        // Assert
+        plan.Savings.Should().Be(new PlannedPartResponse(0m, 300m));
+        plan.OccasionalContributions.Should().Be(new PlannedPartResponse(0m, 0m));
+    }
+
+    [Fact]
     public async Task Should_ReturnOnePlanPerCurrency_When_ThereAreSeveral()
     {
         // Arrange: no income is expected in euros

@@ -14040,10 +14040,10 @@ git commit -m "Document the budget redesign"
 
 ## Verificación final
 
-- [ ] `dotnet test "Aurora Coinly.slnx"` sale con 0.
-- [ ] `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` no informa cambios.
-- [ ] Agente `code-reviewer` con la lista de ficheros de este plan, el spec y lo que queda fuera de alcance (operaciones simultáneas, meta y progreso de un fondo, alertas, transacciones recurrentes, dashboard, conversión de monedas y el resumen mensual por fecha de compra).
-- [ ] Arrancar la API contra la base desechable de la tarea 28, en un puerto propio. En una terminal de Git Bash, desde la raíz del repo, después de `dotnet build "Aurora Coinly.slnx"`:
+- [x] `dotnet test "Aurora Coinly.slnx"` sale con 0.
+- [x] `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` no informa cambios.
+- [x] Agente `code-reviewer` con la lista de ficheros de este plan, el spec y lo que queda fuera de alcance (operaciones simultáneas, meta y progreso de un fondo, alertas, transacciones recurrentes, dashboard, conversión de monedas y el resumen mensual por fecha de compra).
+- [x] Arrancar la API contra la base desechable de la tarea 28, en un puerto propio. En una terminal de Git Bash, desde la raíz del repo, después de `dotnet build "Aurora Coinly.slnx"`:
 
 ```bash
 export ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://localhost:5099 OTEL_SDK_DISABLED=true
@@ -14065,7 +14065,7 @@ const h=b({alg:"HS256",typ:"JWT"})+"."+b({sub:id,sid:id,iss:"check",aud:"check",
 console.log(h+"."+c.createHmac("sha256","disposable-key-for-local-check-only-0123456789").update(h).digest("base64url"))')
 ```
 
-- [ ] Recorrer los criterios con las peticiones de `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http` (con `@host = http://localhost:5099/aurora/coinly` y ese token; no commitees ese cambio). "Este mes" es el actual en UTC. La API no deja empezar nada en un mes pasado, así que para probar meses anteriores se retrasa el inicio a mano en la base desechable:
+- [x] Recorrer los criterios con las peticiones de `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http` (con `@host = http://localhost:5099/aurora/coinly` y ese token; no commitees ese cambio). "Este mes" es el actual en UTC. La API no deja empezar nada en un mes pasado, así que para probar meses anteriores se retrasa el inicio a mano en la base desechable:
 
   ```sql
   -- Same for annual_goals, savings_contributions and expected_incomes, with their own amounts table
@@ -14094,7 +14094,7 @@ console.log(h+"."+c.createHmac("sha256","disposable-key-for-local-check-only-012
   - **COI-24.2 a COI-24.4:** el plan muestra previsto y ocurrido de cada parte, y `available` es el ingreso menos las otras cuatro, negativo si falta dinero. Cada moneda va por separado, y sin ingreso esperado `available` es `null`.
   - **COI-19.5, 20.5, 21.5, 22.5, 23.5 y 24.5:** con el token de otra persona, cada operación → 404, igual que usar una subcategoría o un wallet ajenos.
   - **Resto:** `month` ausente, `abc` o fuera del rango de años → 400. Sin token → 401. `GET dashboard` → 200.
-- [ ] Comprobar los datos → las dos primeras consultas devuelven 0 y la tercera no tiene filas. La última tiene que dar lo mismo que la suma de `fixedExpenses.actual`, `variableExpenses.actual`, `unbudgetedSpending` y `occasionalSpending` de `GET plan` en ese mes y esa moneda:
+- [x] Comprobar los datos → las dos primeras consultas devuelven 0 y la tercera no tiene filas. La última tiene que dar lo mismo que la suma de `fixedExpenses.actual`, `variableExpenses.actual`, `unbudgetedSpending` y `occasionalSpending` de `GET plan` en ese mes y esa moneda:
 
   ```sql
   -- The history adds up to the balance
@@ -14115,7 +14115,7 @@ console.log(h+"."+c.createHmac("sha256","disposable-key-for-local-check-only-012
   GROUP BY 1;
   ```
 
-- [ ] Detener la API que arrancaste y borrar la base desechable: `docker stop coinly-plan-check`.
-- [ ] Avisar al usuario, antes de fusionar, de dos cosas:
+- [x] Detener la API que arrancaste y borrar la base desechable: `docker stop coinly-plan-check`.
+- [x] Avisar al usuario, antes de fusionar, de dos cosas:
   - **hay que vaciar staging y la base local, todo menos `users`, `user_roles` y `user_tokens`.** La migración corre al arrancar: con filas en `budgets` falla y la API no arranca, y las subcategorías de gasto anteriores se quedarían sin tipo;
   - el front tiene que adaptarse a la vez: cambian por completo los presupuestos, y crear categorías y subcategorías de gasto exige `budgetType`.
