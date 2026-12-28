@@ -6480,7 +6480,7 @@ git commit -m "Expose the budget endpoints"
 
 COI-22.1, COI-22.2, COI-22.3 y COI-22.5. `GetContribution` reparte lo que falta entre los meses que quedan del año, redondea hacia abajo al centavo y deja la diferencia en diciembre.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Domain.UnitTests/AnnualGoals/AnnualGoalData.cs` (nuevo):
 
@@ -6742,9 +6742,9 @@ public class AnnualGoalTests : BaseTest
  global using Aurora.Coinly.Domain.Methods;
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → no compila: `CS0234`, `CS0246`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Domain.UnitTests` → no compila: `CS0234`, `CS0246`
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Domain/AnnualGoals/AnnualGoal.cs` (nuevo):
 
@@ -6893,9 +6893,9 @@ public static class AnnualGoalErrors
 }
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 715 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 715 tests, 0 fallos
 
-- [ ] Commit: `Add annual goals with a monthly contribution` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Add annual goals with a monthly contribution` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Domain/AnnualGoals/AnnualGoal.cs

@@ -1,4 +1,5 @@
 ﻿global using Aurora.Coinly.Domain.Abstractions;
+global using Aurora.Coinly.Domain.AnnualGoals;
 global using Aurora.Coinly.Domain.Budgets;
 global using Aurora.Coinly.Domain.Categories;
 global using Aurora.Coinly.Domain.Methods;
