@@ -15,4 +15,6 @@ public sealed record CategorySummaryResponse(
 public sealed record SubcategorySummaryResponse(
     Guid SubcategoryId,
     string Name,
+    [property: JsonConverter(typeof(JsonStringEnumConverter))]
+    BudgetType? BudgetType,
     bool IsArchived);

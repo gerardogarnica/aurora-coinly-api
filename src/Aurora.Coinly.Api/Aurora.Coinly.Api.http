@@ -29,7 +29,10 @@ Content-Type: application/json
   "icon": "car",
   "color": "#1E88E5",
   "notes": null,
-  "subcategories": ["Combustible", "Peajes"]
+  "subcategories": [
+    { "name": "Combustible", "budgetType": "Variable" },
+    { "name": "Matrícula", "budgetType": "Occasional" }
+  ]
 }
 
 ### Load the starter category catalog (only for a user with no categories)
@@ -68,22 +71,24 @@ Authorization: Bearer {{token}}
 PUT {{host}}/categories/{{categoryId}}/reactivate
 Authorization: Bearer {{token}}
 
-### Create a subcategory
+### Create a subcategory (budgetType: Fixed, Variable or Occasional; null in an income category)
 POST {{host}}/categories/{{categoryId}}/subcategories
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "name": "Parqueo"
+  "name": "Parqueo",
+  "budgetType": "Fixed"
 }
 
-### Rename a subcategory
+### Edit the name and the budget type of a subcategory
 PUT {{host}}/categories/{{categoryId}}/subcategories/{{subcategoryId}}
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "name": "Peajes y parqueos"
+  "name": "Peajes y parqueos",
+  "budgetType": "Variable"
 }
 
 ### Move a subcategory to another category

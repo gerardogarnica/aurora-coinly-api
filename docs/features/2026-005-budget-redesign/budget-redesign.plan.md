@@ -2188,7 +2188,7 @@ git commit -m "Edit the budget type of a subcategory with its name"
 
 COI-19.1, COI-19.2 y COI-19.4. Las dos consultas de categorías lo devuelven como texto, y los ejemplos de `Aurora.Coinly.Api.http` lo envían.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Categories/GetById/GetCategoryByIdHandlerTests.cs` (cambios):
 
@@ -2233,9 +2233,9 @@ COI-19.1, COI-19.2 y COI-19.4. Las dos consultas de categorías lo devuelven com
      {
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS1061`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS1061`
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http` (cambios):
 
@@ -2340,9 +2340,9 @@ COI-19.1, COI-19.2 y COI-19.4. Las dos consultas de categorías lo devuelven com
  }
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 609 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 609 tests, 0 fallos
 
-- [ ] Commit: `Show the budget type of every subcategory` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Show the budget type of every subcategory` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Api/Aurora.Coinly.Api.http
