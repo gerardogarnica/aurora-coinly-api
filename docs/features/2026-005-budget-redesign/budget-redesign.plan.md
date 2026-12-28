@@ -5847,7 +5847,7 @@ git commit -m "List the budgets of a month with what was spent and what is left"
 
 COI-21.1 y COI-21.5. Si no está vigente ese mes, responde 404.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Budgets/GetById/GetBudgetByIdHandlerTests.cs` (nuevo):
 
@@ -5972,9 +5972,9 @@ public sealed class GetBudgetByIdValidatorTests
 }
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS0234`, `CS0246`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS0234`, `CS0246`
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Budgets/GetById/BudgetResponse.cs` (nuevo):
 
@@ -6115,9 +6115,9 @@ internal sealed class GetBudgetByIdValidator : AbstractValidator<GetBudgetByIdQu
 }
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 702 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 702 tests, 0 fallos
 
-- [ ] Commit: `Show a budget of a month with the purchases that add up` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Show a budget of a month with the purchases that add up` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/Budgets/GetById/BudgetResponse.cs
