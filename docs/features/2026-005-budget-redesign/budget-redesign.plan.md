@@ -12689,7 +12689,7 @@ git commit -m "Create, change, end, discard and list the expected income"
 
 COI-24.2, COI-24.3 y COI-24.4. Reutiliza `GetSpendingAsync`, `MonthlySpending` y `GetSavingsMovementsAsync`, así que no puede dar cifras distintas de las listas.
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/MonthlyPlan/Get/GetMonthlyPlanHandlerTests.cs` (nuevo):
 
@@ -12896,9 +12896,9 @@ public sealed class GetMonthlyPlanValidatorTests
 }
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS0234`, `CS0246`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS0234`, `CS0246`
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/MonthlyPlan/Get/GetMonthlyPlanHandler.cs` (nuevo):
 
@@ -13140,9 +13140,9 @@ internal enum PlanPart
 }
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 823 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 823 tests, 0 fallos
 
-- [ ] Commit: `Show the plan of a month by currency with what is left` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Show the plan of a month by currency with what is left` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/MonthlyPlan/Get/GetMonthlyPlanHandler.cs
