@@ -1,4 +1,5 @@
 ﻿using Aurora.Coinly.Application.Abstractions.Data;
+using Aurora.Coinly.Domain.Budgets;
 using Aurora.Coinly.Domain.Categories;
 using Aurora.Coinly.Domain.Methods;
 using Aurora.Coinly.Domain.Summary;
@@ -14,6 +15,7 @@ public sealed class ApplicationDbContext(
 {
     internal const string DEFAULT_SCHEMA = "coinly";
 
+    public DbSet<Budget> Budgets { get; set; } = null!;
     public DbSet<Category> Categories { get; set; } = null!;
     public DbSet<Subcategory> Subcategories { get; set; } = null!;
     public DbSet<MonthlySummary> MonthlySummaries { get; set; } = null!;

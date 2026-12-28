@@ -3,6 +3,7 @@ global using Aurora.Coinly.Application.Abstractions.Data;
 global using Aurora.Coinly.Application.Abstractions.Time;
 global using Aurora.Coinly.Application.UnitTests.Abstractions;
 global using Aurora.Coinly.Domain.Abstractions;
+global using Aurora.Coinly.Domain.Budgets;
 global using Aurora.Coinly.Domain.Categories;
 global using Aurora.Coinly.Domain.Methods;
 global using Aurora.Coinly.Domain.Shared;

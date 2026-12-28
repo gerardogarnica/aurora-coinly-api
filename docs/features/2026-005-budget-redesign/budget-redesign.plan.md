@@ -3471,7 +3471,7 @@ COI-20.1, COI-20.4 y COI-20.5. Incluye el mapeo de EF: `ConfigureRecurringAmount
 
 La clave de la tabla de montos lleva nombre explícito porque, sin él, `annual_goal_amounts` la recibe en mayúsculas (`PK_…`).
 
-- [ ] Escribir los tests
+- [x] Escribir los tests
 
 `test/Aurora.Coinly.Application.UnitTests/Budgets/BudgetCommandData.cs` (nuevo):
 
@@ -3717,9 +3717,9 @@ public sealed class CreateBudgetValidatorTests
  global using Aurora.Coinly.Domain.Shared;
 ```
 
-- [ ] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS0234`, `CS0246`
+- [x] Verlos fallar: `dotnet test --project test/Aurora.Coinly.Application.UnitTests` → no compila: `CS0234`, `CS0246`
 
-- [ ] Implementar
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Abstractions/Data/ICoinlyDbContext.cs` (cambios):
 
@@ -3982,9 +3982,9 @@ internal static class RecurringAmountConfigurationExtensions
      public DbSet<MonthlySummary> MonthlySummaries { get; set; } = null!;
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 651 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet test "Aurora Coinly.slnx"` → 651 tests, 0 fallos
 
-- [ ] Commit: `Create a monthly budget` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Commit: `Create a monthly budget` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/Abstractions/Data/ICoinlyDbContext.cs
