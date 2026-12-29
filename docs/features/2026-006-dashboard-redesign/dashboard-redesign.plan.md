@@ -2016,7 +2016,7 @@ git commit -m "Remove the payment events that nothing handles"
 
 El agregado, su configuración y su `DbSet` van en el mismo commit que la migración, para que el modelo y la última migración coincidan en cada commit. Se elimina también el índice por usuario y fecha de pago, que solo servía al resumen.
 
-- [ ] Borrar el agregado, su configuración y sus tests
+- [x] Borrar el agregado, su configuración y sus tests
 
 ```bash
 git rm src/Aurora.Coinly.Domain/Summary/MonthlySummary.cs
@@ -2024,7 +2024,7 @@ git rm src/Aurora.Coinly.Infrastructure/Configurations/MonthlySummaryConfigurati
 git rm test/Aurora.Coinly.Domain.UnitTests/Summary/MonthlySummaryTests.cs
 ```
 
-- [ ] Quitar el `DbSet` y el índice
+- [x] Quitar el `DbSet` y el índice
 
 `src/Aurora.Coinly.Infrastructure/Configurations/TransactionConfiguration.cs` (cambios):
 
@@ -2062,15 +2062,15 @@ git rm test/Aurora.Coinly.Domain.UnitTests/Summary/MonthlySummaryTests.cs
      public DbSet<Transaction> Transactions { get; set; } = null!;
 ```
 
-- [ ] Generar la migración, sin editarla a mano. EF avisa de una posible pérdida de datos, y es lo esperado:
+- [x] Generar la migración, sin editarla a mano. EF avisa de una posible pérdida de datos, y es lo esperado:
 
 ```bash
 dotnet build "Aurora Coinly.slnx"
 dotnet ef migrations add RemoveMonthlySummary --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api --output-dir Database/Migrations
 ```
 
-- [ ] Revisar que el `Up` solo hace dos cosas, eliminar `coinly.monthly_summaries` y `ix_transactions_user_id_payment_date`, y que el `Down` recrea las dos
-- [ ] Probarla en una base desechable, sin tocar los contenedores `Aurora.Coinly.*`. Los cuatro `database update` terminan con `Done.`, y la consulta de después de cada uno muestra la tabla y el índice con `RedesignBudgets` y dos huecos con `RemoveMonthlySummary`. En el primero, EF registra un `Failed executing DbCommand` al buscar su tabla de historial, que aún no existe: es normal
+- [x] Revisar que el `Up` solo hace dos cosas, eliminar `coinly.monthly_summaries` y `ix_transactions_user_id_payment_date`, y que el `Down` recrea las dos
+- [x] Probarla en una base desechable, sin tocar los contenedores `Aurora.Coinly.*`. Los cuatro `database update` terminan con `Done.`, y la consulta de después de cada uno muestra la tabla y el índice con `RedesignBudgets` y dos huecos con `RemoveMonthlySummary`. En el primero, EF registra un `Failed executing DbCommand` al buscar su tabla de historial, que aún no existe: es normal
 
 ```bash
 docker run -d --rm --name coinly-plan-check -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=coinlycheck -p 127.0.0.1:55432:5432 postgres:17
@@ -2083,9 +2083,9 @@ for m in RedesignBudgets RemoveMonthlySummary RedesignBudgets RemoveMonthlySumma
 done
 ```
 
-- [ ] `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` → `No changes have been made to the model since the last migration.`
-- [ ] Ver pasar todos los tests: `dotnet build "Aurora Coinly.slnx"` → 0 errores y 0 warnings; `dotnet test "Aurora Coinly.slnx" --no-build` → 844 tests, 0 fallos
-- [ ] Commit: `Remove the monthly summary table` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan). Los borrados ya quedaron añadidos con `git rm`
+- [x] `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` → `No changes have been made to the model since the last migration.`
+- [x] Ver pasar todos los tests: `dotnet build "Aurora Coinly.slnx"` → 0 errores y 0 warnings; `dotnet test "Aurora Coinly.slnx" --no-build` → 844 tests, 0 fallos
+- [x] Commit: `Remove the monthly summary table` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan). Los borrados ya quedaron añadidos con `git rm`
 
 ```bash
 git add src/Aurora.Coinly.Infrastructure/Configurations/TransactionConfiguration.cs

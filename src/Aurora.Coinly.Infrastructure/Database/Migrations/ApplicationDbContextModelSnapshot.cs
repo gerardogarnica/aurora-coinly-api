@@ -345,44 +345,6 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                     b.ToTable("savings_contributions", "coinly");
                 });
 
-            modelBuilder.Entity("Aurora.Coinly.Domain.Summary.MonthlySummary", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<string>("CurrencyCode")
-                        .IsRequired()
-                        .HasMaxLength(3)
-                        .HasColumnType("character varying(3)")
-                        .HasColumnName("currency_code");
-
-                    b.Property<int>("Month")
-                        .HasColumnType("integer")
-                        .HasColumnName("month");
-
-                    b.Property<decimal>("TotalExpense")
-                        .HasColumnType("numeric(9, 2)")
-                        .HasColumnName("total_expense");
-
-                    b.Property<decimal>("TotalIncome")
-                        .HasColumnType("numeric(9, 2)")
-                        .HasColumnName("total_income");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("user_id");
-
-                    b.Property<int>("Year")
-                        .HasColumnType("integer")
-                        .HasColumnName("year");
-
-                    b.HasKey("Id")
-                        .HasName("pk_monthly_summaries");
-
-                    b.ToTable("monthly_summaries", "coinly");
-                });
-
             modelBuilder.Entity("Aurora.Coinly.Domain.Transactions.Transaction", b =>
                 {
                     b.Property<Guid>("Id")
@@ -461,9 +423,6 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
 
                     b.HasIndex("WalletId")
                         .HasDatabaseName("ix_transactions_wallet_id");
-
-                    b.HasIndex("UserId", "PaymentDate")
-                        .HasDatabaseName("ix_transactions_user_id_payment_date");
 
                     b.HasIndex("UserId", "TransactionDate")
                         .HasDatabaseName("ix_transactions_user_id_transaction_date");
