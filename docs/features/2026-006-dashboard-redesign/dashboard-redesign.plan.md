@@ -106,7 +106,7 @@
 
 La validación de `today` está repetida en las dos consultas de transacciones, y el dashboard la necesita también (supuesto 8 del spec). Pasa a una extensión de `Abstractions/Validations`, como `MustBeNearbyMonth`. `TransactionQueryValidatorTests` no cambia y tiene que seguir pasando.
 
-- [ ] Escribir los tests que fallan
+- [x] Escribir los tests que fallan
 
 `test/Aurora.Coinly.Application.UnitTests/Abstractions/Validations/LocalDateRuleExtensionsTests.cs`:
 
@@ -146,8 +146,8 @@ public sealed class LocalDateRuleExtensionsTests
 }
 ```
 
-- [ ] Verlos fallar: `dotnet build "Aurora Coinly.slnx"` → no compila: `CS1061`
-- [ ] Implementar
+- [x] Verlos fallar: `dotnet build "Aurora Coinly.slnx"` → no compila: `CS1061`
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Abstractions/Validations/LocalDateRuleExtensions.cs`:
 
@@ -198,9 +198,9 @@ internal static class LocalDateRuleExtensions
  }
 ```
 
-- [ ] Verlos pasar: `dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "*.LocalDateRuleExtensionsTests" --filter-class "*.TransactionQueryValidatorTests"` → 12 tests, 0 fallos
-- [ ] Ver pasar todos los tests: `dotnet build "Aurora Coinly.slnx"` → 0 errores y 0 warnings; `dotnet test "Aurora Coinly.slnx" --no-build` → 830 tests, 0 fallos
-- [ ] Commit: `Share the rule that validates the local date` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Verlos pasar: `dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "*.LocalDateRuleExtensionsTests" --filter-class "*.TransactionQueryValidatorTests"` → 12 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet build "Aurora Coinly.slnx"` → 0 errores y 0 warnings; `dotnet test "Aurora Coinly.slnx" --no-build` → 830 tests, 0 fallos
+- [x] Commit: `Share the rule that validates the local date` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/Abstractions/Validations/LocalDateRuleExtensions.cs
