@@ -1,7 +1,7 @@
 # Reingeniería de presupuestos (Coinly 2.0) — Feature
 
 **Fecha:** 2026-12-28
-**Estado:** Aprobado
+**Estado:** Implementado
 **Milestone:** Reingeniería de Presupuestos
 **Historias:** `docs/features/2026-005-budget-redesign/COI-19-expense-classification.story.md`, `docs/features/2026-005-budget-redesign/COI-20-monthly-budgets.story.md`, `docs/features/2026-005-budget-redesign/COI-21-budget-spending.story.md`, `docs/features/2026-005-budget-redesign/COI-22-annual-goals.story.md`, `docs/features/2026-005-budget-redesign/COI-23-savings-contributions.story.md`, `docs/features/2026-005-budget-redesign/COI-24-monthly-plan.story.md`
 

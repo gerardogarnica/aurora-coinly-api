@@ -1,7 +1,7 @@
 # Ver cuánto llevo gastado y cuánto me queda — Historia
 
 **Fecha:** 2026-12-28
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-21
 **Feature:** `docs/features/2026-005-budget-redesign/feature.md`
 **Spec:** `docs/features/2026-005-budget-redesign/budget-redesign.design.md`

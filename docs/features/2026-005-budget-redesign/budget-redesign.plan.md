@@ -1,9 +1,9 @@
 # Reingeniería de presupuestos — Plan de implementación
 
 **Fecha:** 2026-12-28
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-19, COI-20, COI-21, COI-22, COI-23, COI-24
-**Rama:** `feature/budget-redesign` · **PR:** —
+**Rama:** `feature/budget-redesign` · **PR:** #17
 **Spec:** `docs/features/2026-005-budget-redesign/budget-redesign.design.md`
 
 **Objetivo:** que cada persona arme su plan del mes una vez, cambie solo lo que cambie y vea cifras que siempre coincidan con sus transacciones.

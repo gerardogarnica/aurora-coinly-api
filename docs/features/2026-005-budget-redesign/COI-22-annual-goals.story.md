@@ -1,7 +1,7 @@
 # Preparar mis gastos ocasionales con una meta anual — Historia
 
 **Fecha:** 2026-12-28
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-22
 **Feature:** `docs/features/2026-005-budget-redesign/feature.md`
 **Spec:** `docs/features/2026-005-budget-redesign/budget-redesign.design.md`

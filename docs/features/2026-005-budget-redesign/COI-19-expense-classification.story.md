@@ -1,7 +1,7 @@
 # Clasificar mis subcategorías de gasto por tipo de presupuesto — Historia
 
 **Fecha:** 2026-12-28
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-19
 **Feature:** `docs/features/2026-005-budget-redesign/feature.md`
 **Spec:** `docs/features/2026-005-budget-redesign/budget-redesign.design.md`

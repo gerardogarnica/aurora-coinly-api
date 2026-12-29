@@ -1,9 +1,9 @@
 # Reingeniería de presupuestos (Coinly 2.0) — Diseño
 
 **Fecha:** 2026-12-28
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-19, COI-20, COI-21, COI-22, COI-23, COI-24
-**Rama:** `feature/budget-redesign` · **PR:** —
+**Rama:** `feature/budget-redesign` · **PR:** #17
 **Plan:** `docs/features/2026-005-budget-redesign/budget-redesign.plan.md`
 
 ## 1. Contexto y problema
