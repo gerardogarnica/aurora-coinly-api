@@ -1636,7 +1636,7 @@ git commit -m "Show planned transactions and credit payments coming up"
 
 `GET /dashboard` pasa a la consulta nueva, con `today` opcional. La consulta anterior era la única que usaba `ICoinlyDbContextFactory`, así que se elimina con ella. `AddDbContextFactory<ApplicationDbContext>` se queda: crea el contexto de cada petición. No hay tests de endpoints: los de arquitectura revisan el tipo, y el comportamiento se comprueba por HTTP en la verificación final.
 
-- [ ] Borrar la consulta anterior, sus tests y la factoría de contextos
+- [x] Borrar la consulta anterior, sus tests y la factoría de contextos
 
 ```bash
 git rm src/Aurora.Coinly.Application/Abstractions/Data/ICoinlyDbContextFactory.cs
@@ -1647,7 +1647,7 @@ git rm src/Aurora.Coinly.Infrastructure/Database/CoinlyDbContextFactory.cs
 git rm test/Aurora.Coinly.Application.UnitTests/Dashboard/GetSummary/GetDashboardSummaryHandlerTests.cs
 ```
 
-- [ ] Cambiar el endpoint, el registro y la petición de ejemplo
+- [x] Cambiar el endpoint, el registro y la petición de ejemplo
 
 `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http` (cambios):
 
@@ -1716,9 +1716,9 @@ git rm test/Aurora.Coinly.Application.UnitTests/Dashboard/GetSummary/GetDashboar
  
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet build "Aurora Coinly.slnx"` → 0 errores y 0 warnings; `dotnet test "Aurora Coinly.slnx" --no-build` → 853 tests, 0 fallos
-- [ ] Comprobar que no quedan usos: `grep -rnE 'DashboardSummary|ICoinlyDbContextFactory|CoinlyDbContextFactory' src test --include=*.cs` → sin resultados
-- [ ] Commit: `Replace the dashboard endpoint and remove the old summary query` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan). Los borrados ya quedaron añadidos con `git rm`
+- [x] Ver pasar todos los tests: `dotnet build "Aurora Coinly.slnx"` → 0 errores y 0 warnings; `dotnet test "Aurora Coinly.slnx" --no-build` → 853 tests, 0 fallos
+- [x] Comprobar que no quedan usos: `grep -rnE 'DashboardSummary|ICoinlyDbContextFactory|CoinlyDbContextFactory' src test --include=*.cs` → sin resultados
+- [x] Commit: `Replace the dashboard endpoint and remove the old summary query` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan). Los borrados ya quedaron añadidos con `git rm`
 
 ```bash
 git add src/Aurora.Coinly.Api/Aurora.Coinly.Api.http

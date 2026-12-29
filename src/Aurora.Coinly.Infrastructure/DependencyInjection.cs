@@ -88,9 +88,6 @@ public static class DependencyInjection
                 .UseSnakeCaseNamingConvention()
                 .AddInterceptors(sp.GetRequiredService<InsertOutboxMessagesInterceptor>()));
 
-        // DbContextFactory implementations
-        services.AddScoped<ICoinlyDbContextFactory, CoinlyDbContextFactory>();
-
         // IUnitOfWork implementation
         services.AddScoped<ICoinlyDbContext>(sp => sp.GetRequiredService<IDbContextFactory<ApplicationDbContext>>().CreateDbContext());
 
