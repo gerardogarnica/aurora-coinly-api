@@ -226,7 +226,7 @@ git commit -m "Share the rule that validates the local date"
 
 COI-25. Crea la consulta nueva en `Dashboard/Get/`, junto a la anterior, que sigue en uso hasta la tarea 5. `Spent`, `Categories` y `Upcoming` se añaden en las tareas 3 y 4. La consulta de pendientes agrupa por vencimiento desde ya, porque la tarea 4 usa las mismas filas: así la deuda y los pagos no pueden contradecirse.
 
-- [ ] Escribir los tests que fallan
+- [x] Escribir los tests que fallan
 
 `test/Aurora.Coinly.Application.UnitTests/Dashboard/DashboardQueryData.cs`:
 
@@ -615,8 +615,8 @@ public sealed class GetDashboardValidatorTests
 }
 ```
 
-- [ ] Verlos fallar: `dotnet build "Aurora Coinly.slnx"` → no compila: `CS0234`, `CS0246`
-- [ ] Implementar
+- [x] Verlos fallar: `dotnet build "Aurora Coinly.slnx"` → no compila: `CS0234`, `CS0246`
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Dashboard/Get/DashboardResponse.cs`:
 
@@ -786,9 +786,9 @@ internal sealed class GetDashboardValidator : AbstractValidator<GetDashboardQuer
 }
 ```
 
-- [ ] Verlos pasar: `dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "*.Dashboard.Get.*"` → 15 tests, 0 fallos
-- [ ] Ver pasar todos los tests: `dotnet build "Aurora Coinly.slnx"` → 0 errores y 0 warnings; `dotnet test "Aurora Coinly.slnx" --no-build` → 845 tests, 0 fallos
-- [ ] Commit: `Show what is left in each currency after the credit debt` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Verlos pasar: `dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "*.Dashboard.Get.*"` → 15 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet build "Aurora Coinly.slnx"` → 0 errores y 0 warnings; `dotnet test "Aurora Coinly.slnx" --no-build` → 845 tests, 0 fallos
+- [x] Commit: `Show what is left in each currency after the credit debt` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/Dashboard/Get/DashboardResponse.cs

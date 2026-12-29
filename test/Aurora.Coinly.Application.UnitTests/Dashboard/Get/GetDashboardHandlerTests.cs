@@ -1,0 +1,243 @@
+using Aurora.Coinly.Application.Dashboard.Get;
+
+namespace Aurora.Coinly.Application.UnitTests.Dashboard.Get;
+
+public sealed class GetDashboardHandlerTests
+{
+    private static readonly DateOnly Today = DashboardQueryData.Today;
+    private static readonly DateOnly PurchaseDate = new(2027, 3, 2);
+
+    private readonly ICoinlyDbContext _dbContext = Substitute.For<ICoinlyDbContext>();
+    private readonly List<Wallet> _wallets = [];
+    private readonly List<Transaction> _transactions = [];
+    private readonly List<Category> _categories = [];
+    private readonly Category _food;
+    private readonly PaymentMethod _visa = DashboardQueryData.GetCard("Visa");
+    private readonly PaymentMethod _diners = DashboardQueryData.GetCard("Diners");
+    private readonly GetDashboardHandler _handler;
+
+    public GetDashboardHandlerTests()
+    {
+        IUserContext userContext = Substitute.For<IUserContext>();
+        userContext.UserId.Returns(DashboardQueryData.UserId);
+        IDateTimeService dateTimeService = Substitute.For<IDateTimeService>();
+        dateTimeService.Today.Returns(Today);
+        _dbContext.Seed(c => c.Wallets, _wallets);
+        _dbContext.Seed(c => c.Transactions, _transactions);
+        _dbContext.Seed(c => c.Categories, _categories);
+        _food = AddCategory("Alimentación");
+        _handler = new GetDashboardHandler(_dbContext, userContext, dateTimeService);
+    }
+
+    [Fact]
+    public async Task Should_SubtractTheDebtOfEveryCard_When_ThereAreSeveral()
+    {
+        // Arrange
+        AddWallet("Banco", 800m);
+        AddWallet("Efectivo", 50m);
+        AddWallet("Emergencias", 1000m, purpose: SavingsPurpose.EmergencyFund);
+        AddExpense(80m, DashboardQueryData.GetCard("American"));
+        AddExpense(200m, _visa);
+        AddExpense(100m, _visa);
+        AddExpense(120m, _diners);
+
+        // Act
+        DashboardResponse dashboard = await GetDashboardAsync();
+
+        // Assert
+        DashboardCurrencyResponse usd = dashboard.Currencies.Should().ContainSingle().Subject;
+        (usd.Currency, usd.Balance, usd.Owed, usd.Remaining, usd.Saved).Should().Be(("USD", 850m, 500m, 350m, 1000m));
+        usd.Debts.Select(x => (x.Name, x.Amount)).Should().Equal(("Visa", 300m), ("Diners", 120m), ("American", 80m));
+        usd.Debts.First().PaymentMethodId.Should().Be(_visa.Id);
+    }
+
+    [Fact]
+    public async Task Should_CountEveryPendingExpense_When_TheyAreOverdueFarAwayOrOnAnArchivedCard()
+    {
+        // Arrange
+        AddWallet("Banco", 100m);
+        AddExpense(10m, _visa, Today.AddYears(-2));
+        AddExpense(20m, _visa, Today.AddMonths(6));
+        AddExpense(300m, _diners);
+        _diners.Archive(DashboardQueryData.UtcNow);
+
+        // Act
+        DashboardResponse dashboard = await GetDashboardAsync();
+
+        // Assert
+        DashboardCurrencyResponse usd = dashboard.Currencies.Should().ContainSingle().Subject;
+        (usd.Owed, usd.Remaining).Should().Be((330m, -230m));
+        usd.Debts.Select(x => (x.Name, x.Amount)).Should().Equal(("Diners", 300m), ("Visa", 30m));
+    }
+
+    [Fact]
+    public async Task Should_KeepWhatRemains_When_ACreditExpenseIsPaid()
+    {
+        // Arrange
+        Wallet bank = AddWallet("Banco", 850m);
+        Transaction expense = AddExpense(300m, _visa);
+        AddExpense(200m, _diners);
+        expense.Pay(bank, Today, DashboardQueryData.UtcNow);
+
+        // Act
+        DashboardResponse dashboard = await GetDashboardAsync();
+
+        // Assert
+        DashboardCurrencyResponse usd = dashboard.Currencies.Should().ContainSingle().Subject;
+        (usd.Balance, usd.Owed, usd.Remaining).Should().Be((550m, 200m, 350m));
+        usd.Debts.Should().ContainSingle(x => x.Name == "Diners");
+    }
+
+    [Fact]
+    public async Task Should_IgnoreVoidedAndPlanned_When_AddingUpTheDebt()
+    {
+        // Arrange
+        AddWallet("Banco", 850m);
+        AddExpense(300m, _visa).Void(Today, DashboardQueryData.UtcNow);
+        _transactions.Add(DashboardQueryData.GetPlanned(_food, "Cena", 40m, Today, _visa));
+
+        // Act
+        DashboardResponse dashboard = await GetDashboardAsync();
+
+        // Assert
+        DashboardCurrencyResponse usd = dashboard.Currencies.Should().ContainSingle().Subject;
+        (usd.Balance, usd.Owed, usd.Remaining).Should().Be((850m, 0m, 850m));
+        usd.Debts.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Should_SeparateCurrencies_When_OneOnlyHasDebt()
+    {
+        // Arrange
+        AddWallet("Banco", 850m);
+        AddExpense(40m, _visa, currencyCode: "EUR");
+
+        // Act
+        DashboardResponse dashboard = await GetDashboardAsync();
+
+        // Assert
+        dashboard.Currencies
+            .Select(x => (x.Currency, x.Balance, x.Owed, x.Remaining, x.Saved))
+            .Should().Equal(("EUR", 0m, 40m, -40m, 0m), ("USD", 850m, 0m, 850m, 0m));
+    }
+
+    [Fact]
+    public async Task Should_ShowACurrency_When_ItOnlyHasSavings()
+    {
+        // Arrange
+        AddWallet("Viaje", 70m, "EUR", SavingsPurpose.General);
+
+        // Act
+        DashboardResponse dashboard = await GetDashboardAsync();
+
+        // Assert
+        DashboardCurrencyResponse eur = dashboard.Currencies.Should().ContainSingle().Subject;
+        (eur.Currency, eur.Balance, eur.Remaining, eur.Saved).Should().Be(("EUR", 0m, 0m, 70m));
+    }
+
+    [Fact]
+    public async Task Should_SubtractAWalletBelowZero_When_AddingUpTheBalance()
+    {
+        // Arrange
+        AddWallet("Banco", 100m);
+        Wallet overdrawn = AddWallet("Efectivo", 10m);
+        AddExpense(40m, DashboardQueryData.GetCashMethod(overdrawn));
+
+        // Act
+        DashboardResponse dashboard = await GetDashboardAsync();
+
+        // Assert
+        dashboard.Currencies.Should().ContainSingle().Which.Balance.Should().Be(70m);
+    }
+
+    [Fact]
+    public async Task Should_ShowActiveWalletsByName_When_OneIsArchived()
+    {
+        // Arrange
+        Wallet savings = AddWallet("Emergencias", 1000m, purpose: SavingsPurpose.EmergencyFund);
+        AddWallet("Banco", 800m);
+        AddWallet("Antiguo", 0m).Archive(DashboardQueryData.UtcNow);
+
+        // Act
+        DashboardResponse dashboard = await GetDashboardAsync();
+
+        // Assert
+        dashboard.Wallets.Select(x => x.Name).Should().Equal("Banco", "Emergencias");
+        dashboard.Wallets.First().Purpose.Should().BeNull();
+        dashboard.Wallets.Last().Should().Be(new DashboardWalletResponse(
+            savings.Id,
+            "Emergencias",
+            "USD",
+            1000m,
+            WalletType.Savings,
+            SavingsPurpose.EmergencyFund,
+            DashboardQueryData.IconValue,
+            DashboardQueryData.ColorValue));
+    }
+
+    [Fact]
+    public async Task Should_ReturnEmptyLists_When_OnlyOtherUserHasData()
+    {
+        // Arrange
+        Category category = DashboardQueryData.GetCategory("Otra", userId: DashboardQueryData.OtherUserId);
+        PaymentMethod card = DashboardQueryData.GetCard("Visa", DashboardQueryData.OtherUserId);
+        _categories.Add(category);
+        _wallets.Add(DashboardQueryData.GetWallet("Banco", 100m, userId: DashboardQueryData.OtherUserId));
+        _transactions.Add(DashboardQueryData.GetExpense(category, card, 10m, PurchaseDate));
+        _transactions.Add(DashboardQueryData.GetPlanned(category, "Cena", 10m, Today));
+
+        // Act
+        DashboardResponse dashboard = await GetDashboardAsync();
+
+        // Assert
+        dashboard.Currencies.Should().BeEmpty();
+        dashboard.Wallets.Should().BeEmpty();
+    }
+
+    private async Task<DashboardResponse> GetDashboardAsync(DateOnly? today = null)
+    {
+        Result<DashboardResponse> result = await _handler.Handle(new GetDashboardQuery(today), CancellationToken.None);
+
+        result.IsSuccessful.Should().BeTrue();
+
+        return result.Value;
+    }
+
+    private Wallet AddWallet(
+        string name,
+        decimal balance,
+        string currencyCode = "USD",
+        SavingsPurpose? purpose = null)
+    {
+        Wallet wallet = DashboardQueryData.GetWallet(name, balance, currencyCode, purpose);
+        _wallets.Add(wallet);
+
+        return wallet;
+    }
+
+    private Category AddCategory(string name, TransactionType type = TransactionType.Expense)
+    {
+        Category category = DashboardQueryData.GetCategory(name, type);
+        _categories.Add(category);
+
+        return category;
+    }
+
+    private Transaction AddExpense(
+        decimal amount,
+        PaymentMethod paymentMethod,
+        DateOnly? date = null,
+        Category? category = null,
+        string currencyCode = "USD")
+    {
+        Transaction expense = DashboardQueryData.GetExpense(
+            category ?? _food,
+            paymentMethod,
+            amount,
+            date ?? PurchaseDate,
+            currencyCode);
+        _transactions.Add(expense);
+
+        return expense;
+    }
+}
