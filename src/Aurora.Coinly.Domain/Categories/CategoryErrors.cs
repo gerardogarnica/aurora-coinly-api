@@ -58,6 +58,14 @@ public static class CategoryErrors
         "Category.SubcategoryRequired",
         "Transactions are registered in a subcategory, not in a category");
 
+    public static readonly BaseError BudgetTypeRequired = BaseError.Validation(
+        "Category.BudgetTypeRequired",
+        "An expense subcategory requires a budget type");
+
+    public static readonly BaseError BudgetTypeNotAllowed = BaseError.Validation(
+        "Category.BudgetTypeNotAllowed",
+        "Only an expense subcategory can have a budget type");
+
     public static readonly BaseError TypeMismatch = BaseError.Validation(
         "Category.TypeMismatch",
         "A subcategory can only be moved to a category of the same type");

@@ -34,6 +34,7 @@ public sealed class GetCategoryByIdHandlerTests
         result.Value.Color.Should().Be(CategoryCommandData.ColorValue);
         result.Value.IsArchived.Should().BeFalse();
         result.Value.Subcategories.Select(x => (x.Name, x.IsArchived)).Should().Equal(("Combustible", false), ("Peajes", true));
+        result.Value.Subcategories.Should().OnlyContain(x => x.BudgetType == BudgetType.Variable);
     }
 
     [Fact]

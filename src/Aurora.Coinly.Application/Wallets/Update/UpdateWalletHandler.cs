@@ -31,6 +31,8 @@ internal sealed class UpdateWalletHandler(
             return Result.Fail(color.Error);
         }
 
+        SavingsPurpose? previousPurpose = wallet.Purpose;
+
         // Update wallet
         Result<Wallet> result = wallet.Update(
             command.Name,
@@ -44,6 +46,16 @@ internal sealed class UpdateWalletHandler(
         if (!result.IsSuccessful)
         {
             return Result.Fail(result.Error);
+        }
+
+        // What goes to it now comes from the annual goals, so its contribution ends in the previous month
+        if (wallet.Purpose is SavingsPurpose.OccasionalExpenses && previousPurpose is not SavingsPurpose.OccasionalExpenses)
+        {
+            await dbContext.SavingsContributions.EndAsync(
+                x => x.UserId == userContext.UserId && x.WalletId == command.Id,
+                dateTimeService.Today.AddMonths(-1),
+                dateTimeService.UtcNow,
+                cancellationToken);
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);

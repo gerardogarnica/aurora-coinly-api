@@ -22,6 +22,16 @@ public sealed record DateRange : IValueObject
         };
     }
 
+    // From the first to the last day of the month of that date
+    public static DateRange OfMonth(DateOnly date)
+    {
+        var start = new DateOnly(date.Year, date.Month, 1);
+
+        return Create(start, start.AddMonths(1).AddDays(-1)).Value;
+    }
+
+    public static DateRange OfYear(int year) => Create(new DateOnly(year, 1, 1), new DateOnly(year, 12, 31)).Value;
+
     public bool Contains(DateOnly date) => date >= Start && date <= End;
 
     public bool IsWithinSameYear() => Start.Year == End.Year;

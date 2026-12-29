@@ -11,5 +11,7 @@ internal sealed class UpdateSubcategoryValidator : AbstractValidator<UpdateSubca
         RuleFor(x => x.SubcategoryId).NotEmpty();
 
         RuleFor(x => x.Name).MustBeValidName(Subcategory.MaxNameLength);
+
+        RuleFor(x => x.BudgetType).IsInEnum();
     }
 }

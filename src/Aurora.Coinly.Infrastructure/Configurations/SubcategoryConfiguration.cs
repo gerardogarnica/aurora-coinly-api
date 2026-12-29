@@ -12,6 +12,9 @@ internal sealed class SubcategoryConfiguration : IEntityTypeConfiguration<Subcat
 
         builder.Property(x => x.Name).HasMaxLength(Subcategory.MaxNameLength);
 
+        // Optional: income subcategories don't have it
+        builder.Property(x => x.BudgetType).HasConversion<string>().HasMaxLength(40);
+
         builder.Ignore(x => x.Type);
         builder.Ignore(x => x.IsAvailable);
 

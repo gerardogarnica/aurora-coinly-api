@@ -8,6 +8,11 @@
 @today = <fecha de hoy en UTC, YYYY-MM-DD>
 @methodId = <id de un método de pago>
 @transactionId = <id de una transacción>
+@budgetId = <id de un presupuesto>
+@annualGoalId = <id de una meta anual>
+@contributionId = <id de un aporte de ahorro>
+@expectedIncomeId = <id de un ingreso esperado>
+@occasionalSubcategoryId = <id de una subcategoría ocasional>
 
 ### Login
 POST {{host}}/auth/login
@@ -29,7 +34,10 @@ Content-Type: application/json
   "icon": "car",
   "color": "#1E88E5",
   "notes": null,
-  "subcategories": ["Combustible", "Peajes"]
+  "subcategories": [
+    { "name": "Combustible", "budgetType": "Variable" },
+    { "name": "Matrícula", "budgetType": "Occasional" }
+  ]
 }
 
 ### Load the starter category catalog (only for a user with no categories)
@@ -68,22 +76,24 @@ Authorization: Bearer {{token}}
 PUT {{host}}/categories/{{categoryId}}/reactivate
 Authorization: Bearer {{token}}
 
-### Create a subcategory
+### Create a subcategory (budgetType: Fixed, Variable or Occasional; null in an income category)
 POST {{host}}/categories/{{categoryId}}/subcategories
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "name": "Parqueo"
+  "name": "Parqueo",
+  "budgetType": "Fixed"
 }
 
-### Rename a subcategory
+### Edit the name and the budget type of a subcategory
 PUT {{host}}/categories/{{categoryId}}/subcategories/{{subcategoryId}}
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "name": "Peajes y parqueos"
+  "name": "Peajes y parqueos",
+  "budgetType": "Variable"
 }
 
 ### Move a subcategory to another category
@@ -416,6 +426,170 @@ Content-Type: application/json
 {
   "undoneOn": "2026-12-20"
 }
+
+### Create a monthly budget (it repeats until its last month; without one, it has no end)
+POST {{host}}/budgets
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "subcategoryId": "{{subcategoryId}}",
+  "currencyCode": "USD",
+  "amount": 400.00,
+  "startMonth": "2026-12-01",
+  "lastMonth": null
+}
+
+### Budgets of a month, with what was spent and what is left (any day of the month)
+GET {{host}}/budgets?month=2026-12-01
+Authorization: Bearer {{token}}
+
+### A budget of a month, with its purchases
+GET {{host}}/budgets/{{budgetId}}?month=2026-12-01
+Authorization: Bearer {{token}}
+
+### Change the amount of a budget from a month on
+PUT {{host}}/budgets/{{budgetId}}/amount
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "amount": 450.00,
+  "fromMonth": "2027-02-01"
+}
+
+### Set the last month of a budget (null: no end)
+PUT {{host}}/budgets/{{budgetId}}/lastmonth
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "lastMonth": "2027-06-01"
+}
+
+### Delete a budget (only if it didn't count in a past month)
+DELETE {{host}}/budgets/{{budgetId}}
+Authorization: Bearer {{token}}
+
+### Create an annual goal for an occasional subcategory
+POST {{host}}/annualgoals
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "subcategoryId": "{{occasionalSubcategoryId}}",
+  "currencyCode": "USD",
+  "amount": 1200.00,
+  "startMonth": "2026-12-01"
+}
+
+### Annual goals of a year, with the contribution of each month
+GET {{host}}/annualgoals?year=2026
+Authorization: Bearer {{token}}
+
+### An annual goal of a year, with its purchases
+GET {{host}}/annualgoals/{{annualGoalId}}?year=2026
+Authorization: Bearer {{token}}
+
+### Change an annual goal from a month on
+PUT {{host}}/annualgoals/{{annualGoalId}}/amount
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "amount": 1800.00,
+  "fromMonth": "2027-07-01"
+}
+
+### End an annual goal (this month is the last one)
+PUT {{host}}/annualgoals/{{annualGoalId}}/end
+Authorization: Bearer {{token}}
+
+### Delete an annual goal (only if it didn't count in a past month)
+DELETE {{host}}/annualgoals/{{annualGoalId}}
+Authorization: Bearer {{token}}
+
+### Plan a monthly contribution to a savings wallet (in the currency of the wallet)
+POST {{host}}/contributions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "walletId": "{{savingsWalletId}}",
+  "amount": 400.00,
+  "startMonth": "2026-12-01",
+  "lastMonth": null
+}
+
+### Contributions of a month, with what was contributed and withdrawn
+GET {{host}}/contributions?month=2026-12-01
+Authorization: Bearer {{token}}
+
+### Change the amount of a contribution from a month on
+PUT {{host}}/contributions/{{contributionId}}/amount
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "amount": 500.00,
+  "fromMonth": "2027-02-01"
+}
+
+### Set the last month of a contribution (null: no end)
+PUT {{host}}/contributions/{{contributionId}}/lastmonth
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "lastMonth": "2027-06-01"
+}
+
+### Delete a contribution (only if it didn't count in a past month)
+DELETE {{host}}/contributions/{{contributionId}}
+Authorization: Bearer {{token}}
+
+### Set the expected monthly income in a currency
+POST {{host}}/expectedincomes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "currencyCode": "USD",
+  "amount": 2500.00,
+  "startMonth": "2026-12-01",
+  "lastMonth": null
+}
+
+### Expected income of a month, by currency
+GET {{host}}/expectedincomes?month=2026-12-01
+Authorization: Bearer {{token}}
+
+### Change the expected income from a month on
+PUT {{host}}/expectedincomes/{{expectedIncomeId}}/amount
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "amount": 2700.00,
+  "fromMonth": "2027-02-01"
+}
+
+### Set the last month of an expected income (null: no end)
+PUT {{host}}/expectedincomes/{{expectedIncomeId}}/lastmonth
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "lastMonth": "2027-06-01"
+}
+
+### Delete an expected income (only if it didn't count in a past month)
+DELETE {{host}}/expectedincomes/{{expectedIncomeId}}
+Authorization: Bearer {{token}}
+
+### Plan of a month, by currency
+GET {{host}}/plan?month=2026-12-01
+Authorization: Bearer {{token}}
 
 ### Dashboard
 GET {{host}}/dashboard

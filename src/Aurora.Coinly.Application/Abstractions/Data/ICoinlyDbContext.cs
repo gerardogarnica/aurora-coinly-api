@@ -2,13 +2,14 @@
 
 public interface ICoinlyDbContext : IAsyncDisposable
 {
+    DbSet<AnnualGoal> AnnualGoals { get; }
     DbSet<Budget> Budgets { get; }
-    DbSet<BudgetPeriod> BudgetPeriods { get; }
-    DbSet<BudgetTransaction> BudgetTransactions { get; }
     DbSet<Category> Categories { get; }
     DbSet<Subcategory> Subcategories { get; }
+    DbSet<ExpectedIncome> ExpectedIncomes { get; }
     DbSet<MonthlySummary> MonthlySummaries { get; }
     DbSet<PaymentMethod> PaymentMethods { get; }
+    DbSet<SavingsContribution> SavingsContributions { get; }
     DbSet<Transaction> Transactions { get; }
     DbSet<User> Users { get; }
     DbSet<UserToken> UserTokens { get; }

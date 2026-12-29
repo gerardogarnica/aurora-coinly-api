@@ -19,7 +19,7 @@ The `unit-testing` skill covers only the Domain project so far.
 
 ## Dates
 
-Domain methods take timestamps as parameters, so tests never need a clock. Existing builders pass `DateTime.UtcNow`/`DateTime.Now`; new fixtures and any test that asserts a date, a period or a month boundary (budgets, summaries) use fixed constants on the data class. A test that depends on today's date passes or fails depending on when it runs.
+Domain methods take timestamps as parameters, so tests never need a clock. Existing builders pass `DateTime.UtcNow`/`DateTime.Now`; new fixtures and any test that asserts a date, a month or its boundaries (budgets, goals, summaries) use fixed constants on the data class. A test that depends on today's date passes or fails depending on when it runs.
 
 In Application tests, substitute `IDateTimeService` and return a fixed `UtcNow`/`Today`; data classes expose fixed constants (`UserCommandData.UtcNow`).
 

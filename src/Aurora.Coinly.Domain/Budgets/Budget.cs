@@ -1,114 +1,55 @@
-﻿using Aurora.Coinly.Domain.Categories;
-using Aurora.Coinly.Domain.Transactions;
+using Aurora.Coinly.Domain.Categories;
 
 namespace Aurora.Coinly.Domain.Budgets;
 
-public sealed class Budget : BaseEntity
+// What a person expects to spend every month in a fixed or variable subcategory
+public sealed class Budget : RecurringAmount
 {
-    private readonly List<BudgetPeriod> _periods = [];
+    public Guid SubcategoryId { get; private set; }
+    public Subcategory Subcategory { get; private set; } = null!;
 
-    public Guid UserId { get; private set; }
-    public Guid CategoryId { get; private set; }
-    public int Year { get; private set; }
-    public BudgetFrequency Frequency { get; private set; }
-    public DateTime CreatedOnUtc { get; private set; }
-    public DateTime? UpdatedOnUtc { get; private set; }
-    public Category Category { get; init; } = null!;
-    public IReadOnlyCollection<BudgetPeriod> Periods => _periods.AsReadOnly();
+    // The current type of its subcategory. If it became occasional, the past months stay among the variable ones
+    public BudgetType Type => Subcategory.BudgetType is BudgetType.Fixed ? BudgetType.Fixed : BudgetType.Variable;
 
-    private Budget() : base(Guid.NewGuid())
-    {
-        CategoryId = Guid.Empty;
-    }
+    private Budget() { } // EF Core
 
-    public static Budget Create(
+    private Budget(
+        Guid id,
         Guid userId,
-        Category category,
-        int year,
-        BudgetFrequency frequency,
-        Money limit,
-        DateTime createdOnUtc,
-        BudgetPeriodService periodService)
+        Subcategory subcategory,
+        Money amount,
+        DateOnly startMonth,
+        DateOnly? lastMonth,
+        DateTime createdOnUtc) : base(id, userId, amount, startMonth, lastMonth, createdOnUtc)
     {
-        var budget = new Budget
-        {
-            UserId = userId,
-            CategoryId = category.Id,
-            Year = year,
-            Frequency = frequency,
-            CreatedOnUtc = createdOnUtc
-        };
-
-        var periods = periodService.GeneratePeriods(frequency, budget.Year);
-        foreach (var period in periods)
-        {
-            var periodLimit = new Money(limit.Amount, limit.Currency);
-
-            var budgetPeriod = BudgetPeriod.Create(
-                budget,
-                period,
-                periodLimit,
-                createdOnUtc);
-
-            budget._periods.Add(budgetPeriod);
-        }
-
-        return budget;
+        SubcategoryId = subcategory.Id;
+        Subcategory = subcategory;
     }
 
-    public Result<Budget> UpdateLimit(
-        Guid periodId,
-        Money limit,
-        DateTime updatedOnUtc)
+    public static Result<Budget> Create(
+        Guid userId,
+        Subcategory subcategory,
+        Money amount,
+        DateOnly startMonth,
+        DateOnly? lastMonth,
+        DateOnly today,
+        DateTime createdOnUtc)
     {
-        var period = _periods.FirstOrDefault(p => p.Id == periodId);
-        if (period is null)
-        {
-            return Result.Fail<Budget>(BudgetErrors.PeriodNotFound);
-        }
+        var budget = new Budget(
+            Guid.NewGuid(),
+            userId,
+            subcategory,
+            amount,
+            startMonth,
+            lastMonth,
+            createdOnUtc);
 
-        period.Update(limit, updatedOnUtc);
+        BaseError? error = budget.ValidateCreation(today);
 
-        return this;
+        return error is null ? budget : Result.Fail<Budget>(error);
     }
 
-    // A transaction the budget doesn't accept is not an error: it just doesn't count here
-    public bool AssignTransaction(Transaction transaction)
-    {
-        BudgetPeriod? period = FindPeriodFor(transaction);
-        if (period is null)
-        {
-            return false;
-        }
-
-        period.AssignTransaction(transaction);
-
-        return true;
-    }
-
-    // Looks in every period: the transaction may have changed its payment date or its category since it was added
-    public bool RemoveTransaction(Guid transactionId)
-    {
-        BudgetPeriod? period = _periods.Find(x => x.Transactions.Any(t => t.TransactionId == transactionId));
-        if (period is null)
-        {
-            return false;
-        }
-
-        period.RemoveTransaction(transactionId);
-
-        return true;
-    }
-
-    private BudgetPeriod? FindPeriodFor(Transaction transaction)
-    {
-        if (!transaction.IsPaid || transaction.Subcategory.CategoryId != CategoryId)
-        {
-            return null;
-        }
-
-        return _periods.Find(x =>
-            x.Period.Contains(transaction.PaymentDate!.Value) &&
-            x.Limit.Currency == transaction.Amount.Currency);
-    }
+    protected override BaseError? ValidateTarget() =>
+        Subcategory.ValidateAvailability() ??
+        (Subcategory.BudgetType is BudgetType.Fixed or BudgetType.Variable ? null : BudgetErrors.TypeNotAllowed);
 }

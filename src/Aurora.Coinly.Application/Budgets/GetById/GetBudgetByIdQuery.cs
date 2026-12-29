@@ -1,3 +1,3 @@
-﻿namespace Aurora.Coinly.Application.Budgets.GetById;
+namespace Aurora.Coinly.Application.Budgets.GetById;
 
-public sealed record GetBudgetByIdQuery(Guid Id) : IQuery<BudgetModel>;
+public sealed record GetBudgetByIdQuery(Guid Id, DateOnly Month) : IQuery<BudgetResponse>;

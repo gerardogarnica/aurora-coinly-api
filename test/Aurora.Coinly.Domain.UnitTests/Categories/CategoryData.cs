@@ -16,13 +16,24 @@ internal static class CategoryData
     public static Category GetCategory(TransactionType type = TransactionType.Expense) =>
         GetCategoryWithSubcategories(type, SubcategoryName, SecondSubcategoryName);
 
-    public static Category GetCategoryWithSubcategories(TransactionType type, params string[] subcategoryNames) => Category.Create(
-        UserData.GetUser().Id,
-        Name,
-        type,
-        Icon,
-        Color,
-        Notes,
-        subcategoryNames,
-        CreatedOnUtc).Value;
+    // Expense subcategories are variable, unless the test needs other budget type
+    public static Category GetCategoryWithSubcategories(TransactionType type, params string[] subcategoryNames) =>
+        CreateCategory(
+            type,
+            [.. subcategoryNames.Select(x => (x, type is TransactionType.Expense ? BudgetType.Variable : (BudgetType?)null))]).Value;
+
+    public static Subcategory GetSubcategory(BudgetType budgetType) =>
+        CreateCategory(TransactionType.Expense, (SubcategoryName, budgetType)).Value.Subcategories.Single();
+
+    public static Result<Category> CreateCategory(
+        TransactionType type,
+        params (string Name, BudgetType? BudgetType)[] subcategories) => Category.Create(
+            UserData.GetUser().Id,
+            Name,
+            type,
+            Icon,
+            Color,
+            Notes,
+            subcategories,
+            CreatedOnUtc);
 }

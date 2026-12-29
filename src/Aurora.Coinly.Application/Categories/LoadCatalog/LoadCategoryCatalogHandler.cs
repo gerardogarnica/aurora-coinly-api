@@ -45,7 +45,7 @@ internal sealed class LoadCategoryCatalogHandler(
                 icon.Value,
                 color.Value,
                 null,
-                entry.Subcategories,
+                [.. entry.Subcategories.Select(x => (x.Name, x.BudgetType))],
                 utcNow);
 
             if (!category.IsSuccessful)

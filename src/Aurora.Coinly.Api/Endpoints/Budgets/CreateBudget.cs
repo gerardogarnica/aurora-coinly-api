@@ -1,5 +1,4 @@
-﻿using Aurora.Coinly.Application.Budgets.Create;
-using Aurora.Coinly.Domain.Budgets;
+using Aurora.Coinly.Application.Budgets.Create;
 
 namespace Aurora.Coinly.Api.Endpoints.Budgets;
 
@@ -15,11 +14,11 @@ public sealed class CreateBudget : IBaseEndpoint
                 CancellationToken cancellationToken) =>
             {
                 var command = new CreateBudgetCommand(
-                    request.CategoryId,
-                    request.Year,
-                    request.Frequency,
+                    request.SubcategoryId,
                     request.CurrencyCode,
-                    request.AmountLimit);
+                    request.Amount,
+                    request.StartMonth,
+                    request.LastMonth);
 
                 Result<Guid> result = await handler.Handle(command, cancellationToken);
 
@@ -32,14 +31,15 @@ public sealed class CreateBudget : IBaseEndpoint
             .WithTags(EndpointTags.Budgets)
             .Produces<Guid>(StatusCodes.Status201Created)
             .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
+            .Produces<ProblemDetails>(StatusCodes.Status404NotFound)
+            .Produces<ProblemDetails>(StatusCodes.Status409Conflict)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     }
 
     internal sealed record CreateBudgetRequest(
-        Guid CategoryId,
-        int Year,
-        [property: JsonConverter(typeof(JsonStringEnumConverter))]
-        BudgetFrequency Frequency,
+        Guid SubcategoryId,
         string CurrencyCode,
-        decimal AmountLimit);
+        decimal Amount,
+        DateOnly StartMonth,
+        DateOnly? LastMonth);
 }

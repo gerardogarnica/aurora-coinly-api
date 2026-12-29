@@ -45,5 +45,9 @@ internal sealed class GetCategoryListHandler(
         [.. category.Subcategories
             .Where(x => showArchived || !x.IsArchived)
             .OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase)
-            .Select(x => new SubcategorySummaryResponse(x.Id, x.Name, x.IsArchived || category.IsArchived))]);
+            .Select(x => new SubcategorySummaryResponse(
+                x.Id,
+                x.Name,
+                x.BudgetType,
+                x.IsArchived || category.IsArchived))]);
 }

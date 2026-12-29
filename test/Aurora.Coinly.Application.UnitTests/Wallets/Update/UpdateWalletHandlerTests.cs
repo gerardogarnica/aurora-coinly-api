@@ -1,3 +1,4 @@
+using Aurora.Coinly.Application.UnitTests.SavingsContributions;
 using Aurora.Coinly.Application.Wallets.Update;
 
 namespace Aurora.Coinly.Application.UnitTests.Wallets.Update;
@@ -13,6 +14,7 @@ public sealed class UpdateWalletHandlerTests
     {
         _userContext.UserId.Returns(WalletCommandData.UserId);
         _dateTimeService.UtcNow.Returns(WalletCommandData.UtcNow);
+        _dateTimeService.Today.Returns(WalletCommandData.Today);
         _handler = new UpdateWalletHandler(_dbContext, _userContext, _dateTimeService);
     }
 
@@ -32,6 +34,29 @@ public sealed class UpdateWalletHandlerTests
         wallet.Purpose.Should().Be(SavingsPurpose.LongTerm);
         wallet.Icon.Value.Should().Be("piggy-bank");
         await _dbContext.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Theory]
+    [InlineData(SavingsPurpose.OccasionalExpenses, 2)]
+    [InlineData(SavingsPurpose.LongTerm, null)]
+    public async Task Should_EndItsContributionInThePreviousMonth_When_ItIsNowForOccasionalExpenses(
+        SavingsPurpose purpose,
+        int? lastMonth)
+    {
+        // Arrange
+        Wallet wallet = WalletCommandData.GetSavingsWallet(WalletCommandData.UserId);
+        SavingsContribution contribution = SavingsContributionCommandData.GetContribution(
+            wallet,
+            startMonth: SavingsContributionCommandData.Month(1));
+        _dbContext.Seed(c => c.Wallets, wallet);
+        _dbContext.Seed(c => c.SavingsContributions, contribution);
+
+        // Act
+        Result result = await _handler.Handle(GetCommand(wallet.Id, purpose), CancellationToken.None);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        contribution.LastMonth.Should().Be(lastMonth is null ? null : SavingsContributionCommandData.Month(lastMonth.Value));
     }
 
     [Fact]

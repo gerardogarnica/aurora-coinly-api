@@ -30,7 +30,7 @@ Two settings apply to every configuration, so do not restate them per entity:
 | Element | Convention | Example |
 |--------|------------|--------|
 | Configuration class | `{Entity}Configuration` | `WalletConfiguration` |
-| Table name | snake_case plural, set with `ToTable` | `wallets`, `budget_periods` (`wallet_history` is a historical exception) |
+| Table name | snake_case plural, set with `ToTable` | `wallets`, `budget_amounts` (`wallet_history` is a historical exception) |
 | Column names | snake_case (automatic) | `created_on_utc` |
 
 ## Properties

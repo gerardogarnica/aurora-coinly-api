@@ -1,7 +1,10 @@
 ﻿using Aurora.Coinly.Application.Abstractions.Data;
+using Aurora.Coinly.Domain.AnnualGoals;
 using Aurora.Coinly.Domain.Budgets;
 using Aurora.Coinly.Domain.Categories;
+using Aurora.Coinly.Domain.ExpectedIncomes;
 using Aurora.Coinly.Domain.Methods;
+using Aurora.Coinly.Domain.SavingsContributions;
 using Aurora.Coinly.Domain.Summary;
 using Aurora.Coinly.Domain.Transactions;
 using Aurora.Coinly.Domain.Users;
@@ -15,13 +18,14 @@ public sealed class ApplicationDbContext(
 {
     internal const string DEFAULT_SCHEMA = "coinly";
 
+    public DbSet<AnnualGoal> AnnualGoals { get; set; } = null!;
     public DbSet<Budget> Budgets { get; set; } = null!;
-    public DbSet<BudgetPeriod> BudgetPeriods { get; set; } = null!;
-    public DbSet<BudgetTransaction> BudgetTransactions { get; set; } = null!;
     public DbSet<Category> Categories { get; set; } = null!;
     public DbSet<Subcategory> Subcategories { get; set; } = null!;
+    public DbSet<ExpectedIncome> ExpectedIncomes { get; set; } = null!;
     public DbSet<MonthlySummary> MonthlySummaries { get; set; } = null!;
     public DbSet<PaymentMethod> PaymentMethods { get; set; } = null!;
+    public DbSet<SavingsContribution> SavingsContributions { get; set; } = null!;
     public DbSet<Transaction> Transactions { get; set; } = null!;
     public DbSet<User> Users { get; set; } = null!;
     public DbSet<UserToken> UserTokens { get; set; } = null!;

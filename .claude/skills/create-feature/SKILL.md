@@ -58,7 +58,7 @@ Logging wraps validation so the log captures the full round-trip, including vali
 
 ## Domain event handlers
 
-A side effect of another aggregate (monthly summary, budget totals) is a domain event handler, not a second write in the command handler: `{Effect}On{Event}EventHandler : IDomainEventHandler<TEvent>` in the folder of the use case that raises the event (`Transactions/Process/UpdateSummaryOnTransactionPaidEventHandler.cs`). It builds a command and calls that command's handler; on failure it throws `AuroraCoinlyException` so the outbox records the error. See `.claude/rules/domain-events-outbox.md`.
+A side effect that recalculates another aggregate (the monthly summary) is a domain event handler, not a second write in the command handler. The exception is ending a budget, a goal or a contribution when its subcategory or wallet is archived, which goes in the same save (`RecurringAmountExtensions.EndAsync`). An event handler is named `{Effect}On{Event}EventHandler : IDomainEventHandler<TEvent>` in the folder of the use case that raises the event (`Transactions/Process/UpdateSummaryOnTransactionPaidEventHandler.cs`). It builds a command and calls that command's handler; on failure it throws `AuroraCoinlyException` so the outbox records the error. See `.claude/rules/domain-events-outbox.md`.
 
 ## Naming
 

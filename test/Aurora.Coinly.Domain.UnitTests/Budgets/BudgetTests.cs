@@ -1,260 +1,359 @@
 using Aurora.Coinly.Domain.UnitTests.Categories;
-using Aurora.Coinly.Domain.UnitTests.Methods;
-using Aurora.Coinly.Domain.UnitTests.Transactions;
-using Aurora.Coinly.Domain.UnitTests.Users;
+using static Aurora.Coinly.Domain.UnitTests.Budgets.BudgetData;
 
 namespace Aurora.Coinly.Domain.UnitTests.Budgets;
 
 public class BudgetTests : BaseTest
 {
-    private static readonly DateOnly PaymentDate = new(2026, 3, 10);
-
     [Fact]
     public void Create_Should_SetProperties()
     {
         // Arrange
-        var category = CategoryData.GetCategory();
+        var subcategory = CategoryData.GetSubcategory(BudgetType.Fixed);
 
-        // Act
-        var budget = Budget.Create(
-            UserData.GetUser().Id,
-            category,
-            BudgetData.Year,
-            BudgetData.Frequency,
-            BudgetData.AmountLimit,
-            DateTime.UtcNow,
-            new BudgetPeriodService());
-
-        // Assert
-        budget.CategoryId.Should().Be(category.Id);
-        budget.Year.Should().Be(BudgetData.Year);
-        budget.Frequency.Should().Be(BudgetData.Frequency);
-    }
-
-    [Fact]
-    public void Create_Should_GeneratePeriods()
-    {
-        // Arrange
-        var category = CategoryData.GetCategory();
-
-        // Act
-        var budget = Budget.Create(
-            UserData.GetUser().Id,
-            category,
-            BudgetData.Year,
-            BudgetData.Frequency,
-            BudgetData.AmountLimit,
-            DateTime.UtcNow,
-            new BudgetPeriodService());
-
-        // Assert
-        budget.Periods.Should().NotBeEmpty();
-        budget.Periods.Should().HaveCount(12);
-        budget.Periods.Should().AllSatisfy(p =>
-        {
-            p.Period.Should().BeOfType<DateRange>();
-            p.Limit.Should().Be(BudgetData.AmountLimit);
-        });
-    }
-
-    [Fact]
-    public void UpdateLimit_Should_SetProperties()
-    {
-        // Arrange
-        var budget = BudgetData.GetBudget(CategoryData.GetCategory());
-        var updatedAmountLimit = new Money(200.0m, Currency.Usd);
-        var period = budget.Periods.First();
-
-        // Act
-        var result = budget.UpdateLimit(
-            period.Id,
-            updatedAmountLimit,
-            DateTime.UtcNow);
+        // Act: any day of the month means the month
+        var result = CreateBudget(subcategory, 45m, new DateOnly(2026, 3, 20), new DateOnly(2026, 8, 31));
 
         // Assert
         result.IsSuccessful.Should().BeTrue();
-        period.Should().NotBeNull();
-        period.Limit.Should().Be(updatedAmountLimit);
-        period.UpdatedOnUtc.Should().NotBeNull();
+        var budget = result.Value;
+        budget.UserId.Should().Be(subcategory.Category.UserId);
+        budget.SubcategoryId.Should().Be(subcategory.Id);
+        budget.Subcategory.Should().BeSameAs(subcategory);
+        budget.Currency.Should().Be(Currency.Usd);
+        budget.StartMonth.Should().Be(Month(3));
+        budget.LastMonth.Should().Be(Month(8));
+        budget.CreatedOnUtc.Should().Be(CreatedOnUtc);
+        budget.UpdatedOnUtc.Should().BeNull();
+        budget.Amounts.Select(x => (x.FromMonth, x.Amount)).Should().Equal((Month(3), new Money(45m, Currency.Usd)));
     }
 
     [Fact]
-    public void Update_Should_Fail_WhenPeriodIdIsInvalid()
+    public void Create_Should_Fail_WhenSubcategoryIsNotFixedOrVariable()
     {
         // Arrange
-        var budget = BudgetData.GetBudget(CategoryData.GetCategory());
-        var updatedAmountLimit = new Money(100.0m, Currency.Usd);
-
-        // Act
-        var result = budget.UpdateLimit(
-            Guid.NewGuid(),
-            updatedAmountLimit,
-            DateTime.UtcNow);
-
-        // Assert
-        result.IsSuccessful.Should().BeFalse();
-        result.Error.Should().Be(BudgetErrors.PeriodNotFound);
-    }
-
-    [Fact]
-    public void AssignTransaction_Should_AddItToThePeriodOfItsPaymentDate()
-    {
-        // Arrange
-        var category = CategoryData.GetCategory();
-        var budget = BudgetData.GetBudget(category);
-        var transaction = TransactionData.GetPaidExpense(category.Subcategories.First(), PaymentDate);
-
-        // Act
-        var isAssigned = budget.AssignTransaction(transaction);
-
-        // Assert
-        isAssigned.Should().BeTrue();
-        var period = budget.Periods.Single(x => x.Transactions.Count > 0);
-        period.Period.Contains(PaymentDate).Should().BeTrue();
-        var budgetTransaction = period.Transactions.Single();
-        budgetTransaction.TransactionId.Should().Be(transaction.Id);
-        budgetTransaction.TransactionDate.Should().Be(PaymentDate);
-        budgetTransaction.Amount.Should().Be(TransactionData.Amount);
-    }
-
-    [Fact]
-    public void AssignTransaction_Should_AddIt_WhenItIsInAnySubcategoryOfTheCategory()
-    {
-        // Arrange
-        var category = CategoryData.GetCategory();
-        var budget = BudgetData.GetBudget(category);
-        var subcategory = category.Subcategories.Single(x => x.Name == CategoryData.SecondSubcategoryName);
-
-        // Act
-        var isAssigned = budget.AssignTransaction(TransactionData.GetPaidExpense(subcategory, PaymentDate));
-
-        // Assert
-        isAssigned.Should().BeTrue();
-    }
-
-    [Fact]
-    public void AssignTransaction_Should_IgnoreIt_WhenItIsInOtherCategory()
-    {
-        // Arrange
-        var budget = BudgetData.GetBudget(CategoryData.GetCategory());
-        var other = CategoryData.GetCategory();
+        var occasional = CategoryData.GetSubcategory(BudgetType.Occasional);
+        var income = CategoryData.GetCategory(TransactionType.Income).Subcategories.First();
 
         // Act & Assert
-        AssertIsIgnored(budget, TransactionData.GetPaidExpense(other.Subcategories.First(), PaymentDate));
+        AssertFails(CreateBudget(occasional), BudgetErrors.TypeNotAllowed);
+        AssertFails(CreateBudget(income), BudgetErrors.TypeNotAllowed);
     }
 
     [Fact]
-    public void AssignTransaction_Should_IgnoreIt_WhenItIsNotPaid()
+    public void Create_Should_Fail_WhenSubcategoryOrCategoryIsArchived()
     {
         // Arrange
-        var category = CategoryData.GetCategory();
-        var budget = BudgetData.GetBudget(category);
+        var archived = CategoryData.GetSubcategory(BudgetType.Fixed);
+        archived.Category.ArchiveSubcategory(archived.Id, CreatedOnUtc);
+        var inArchivedCategory = CategoryData.GetSubcategory(BudgetType.Fixed);
+        inArchivedCategory.Category.Archive(CreatedOnUtc);
 
         // Act & Assert
-        AssertIsIgnored(budget, TransactionData.GetTransaction(category, PaymentMethodData.GetPaymentMethod()));
-    }
-
-    [Fact]
-    public void AssignTransaction_Should_IgnoreIt_WhenItWasPaidInOtherYear()
-    {
-        // Arrange
-        var category = CategoryData.GetCategory();
-        var budget = BudgetData.GetBudget(category);
-
-        // Act & Assert
-        AssertIsIgnored(budget, TransactionData.GetPaidExpense(category.Subcategories.First(), PaymentDate.AddYears(1)));
-    }
-
-    [Fact]
-    public void AssignTransaction_Should_IgnoreIt_WhenCurrencyIsNotTheOneOfTheLimit()
-    {
-        // Arrange
-        var category = CategoryData.GetCategory();
-        var budget = BudgetData.GetBudget(category);
-
-        // Act & Assert
-        AssertIsIgnored(budget, TransactionData.GetPaidExpense(
-            category.Subcategories.First(),
-            PaymentDate,
-            new Money(10m, Currency.Eur)));
-    }
-
-    [Fact]
-    public void RemoveTransaction_Should_TakeItOutOfAnyPeriod()
-    {
-        // Arrange
-        var category = CategoryData.GetCategory();
-        var budget = BudgetData.GetBudget(category);
-        var january = TransactionData.GetPaidExpense(category.Subcategories.First(), new DateOnly(2026, 1, 31));
-        var december = TransactionData.GetPaidExpense(category.Subcategories.First(), new DateOnly(2026, 12, 1));
-        budget.AssignTransaction(january);
-        budget.AssignTransaction(december);
-
-        // Act
-        var isRemoved = budget.RemoveTransaction(january.Id);
-
-        // Assert
-        isRemoved.Should().BeTrue();
-        budget.Periods.SelectMany(x => x.Transactions).Should().ContainSingle(x => x.TransactionId == december.Id);
-    }
-
-    [Fact]
-    public void RemoveTransaction_Should_ChangeNothing_WhenItIsNotInTheBudget()
-    {
-        // Arrange
-        var category = CategoryData.GetCategory();
-        var budget = BudgetData.GetBudget(category);
-        budget.AssignTransaction(TransactionData.GetPaidExpense(category.Subcategories.First(), PaymentDate));
-
-        // Act
-        var isRemoved = budget.RemoveTransaction(Guid.NewGuid());
-
-        // Assert
-        isRemoved.Should().BeFalse();
-        budget.Periods.SelectMany(x => x.Transactions).Should().ContainSingle();
+        AssertFails(CreateBudget(archived), CategoryErrors.SubcategoryIsArchived);
+        AssertFails(CreateBudget(inArchivedCategory), CategoryErrors.IsArchived);
     }
 
     [Theory]
-    [InlineData("USD")]
-    [InlineData("EUR")]
-    public void GetSpentAmount_Should_AddUpInTheCurrencyOfTheLimit(string currencyCode)
-    {
-        // Arrange
-        var currency = Currency.FromCode(currencyCode);
-        var category = CategoryData.GetCategory();
-        var budget = BudgetData.GetBudget(category, new Money(15m, currency));
-        var amount = new Money(10m, currency);
-        budget.AssignTransaction(TransactionData.GetPaidExpense(category.Subcategories.First(), PaymentDate, amount));
-        budget.AssignTransaction(TransactionData.GetPaidExpense(category.Subcategories.Last(), PaymentDate, amount));
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void Create_Should_Fail_WhenAmountIsNotPositive(decimal amount) =>
+        AssertFails(CreateBudget(amount: amount), RecurringAmountErrors.InvalidAmount);
 
-        // Act
-        var period = budget.Periods.Single(x => x.Period.Contains(PaymentDate));
+    [Fact]
+    public void Create_Should_Fail_WhenStartMonthHasPassed() =>
+        AssertFails(CreateBudget(startMonth: Month(2)), RecurringAmountErrors.MonthInPast);
+
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(2, false)]
+    public void Create_Should_AcceptThePreviousMonth_OnlyOnTheFirstDayInUtc(int day, bool isAccepted)
+    {
+        // Act: on April 1 in UTC it is still March 31 in Ecuador
+        var result = CreateBudget(startMonth: Month(3), today: new DateOnly(2026, 4, day));
 
         // Assert
-        period.GetSpentAmount().Should().Be(new Money(20m, currency));
-        period.IsExceeded().Should().BeTrue();
+        result.IsSuccessful.Should().Be(isAccepted);
     }
 
     [Fact]
-    public void GetSpentAmount_Should_BeZero_WhenTheLimitChangedToOtherCurrency()
+    public void Create_Should_Fail_WhenLastMonthIsBeforeStartMonth()
     {
-        // Arrange
-        var category = CategoryData.GetCategory();
-        var budget = BudgetData.GetBudget(category);
-        budget.AssignTransaction(TransactionData.GetPaidExpense(category.Subcategories.First(), PaymentDate));
-        var period = budget.Periods.Single(x => x.Period.Contains(PaymentDate));
-
-        // Act
-        budget.UpdateLimit(period.Id, new Money(15m, Currency.Eur), TransactionData.UpdatedOnUtc);
-
-        // Assert
-        period.GetSpentAmount().Should().Be(Money.Zero(Currency.Eur));
-        period.IsExceeded().Should().BeFalse();
+        AssertFails(CreateBudget(startMonth: Month(5), lastMonth: Month(4)), RecurringAmountErrors.LastMonthBeforeStart);
+        CreateBudget(startMonth: Month(5), lastMonth: Month(5)).IsSuccessful.Should().BeTrue();
     }
 
-    private static void AssertIsIgnored(Budget budget, Transaction transaction)
+    [Fact]
+    public void GetAmount_Should_RepeatEveryMonthFromTheFirst()
     {
-        budget.AssignTransaction(transaction).Should().BeFalse();
-        budget.Periods.Should().OnlyContain(x => x.Transactions.Count == 0);
+        // Arrange
+        var budget = GetBudget();
+
+        // Act & Assert
+        budget.GetAmount(Month(2)).Should().BeNull();
+        budget.GetAmount(new DateOnly(2026, 3, 31)).Should().Be(new Money(Amount, Currency.Usd));
+        budget.GetAmount(Month(12)).Should().Be(new Money(Amount, Currency.Usd));
+        budget.GetAmount(Month(7, 2027)).Should().Be(new Money(Amount, Currency.Usd));
+    }
+
+    [Fact]
+    public void GetAmount_Should_ReturnNothing_AfterTheLastMonth()
+    {
+        // Arrange
+        var budget = GetBudget(lastMonth: Month(5));
+
+        // Act & Assert
+        budget.GetAmount(Month(5)).Should().NotBeNull();
+        budget.GetAmount(Month(6)).Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(1, 2, false)]
+    [InlineData(1, 3, true)]
+    [InlineData(4, 4, true)]
+    [InlineData(5, null, true)]
+    [InlineData(6, null, false)]
+    [InlineData(1, null, true)]
+    public void Overlaps_Should_CompareMonths(int startMonth, int? lastMonth, bool expected)
+    {
+        // Arrange: from March to May
+        var budget = GetBudget(lastMonth: Month(5));
+
+        // Act
+        var overlaps = budget.Overlaps(Month(startMonth), lastMonth is null ? null : Month(lastMonth.Value));
+
+        // Assert
+        overlaps.Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData(BudgetType.Fixed, BudgetType.Fixed)]
+    [InlineData(BudgetType.Variable, BudgetType.Variable)]
+    [InlineData(BudgetType.Occasional, BudgetType.Variable)]
+    public void Type_Should_FollowItsSubcategory(BudgetType currentType, BudgetType expected)
+    {
+        // Arrange
+        var budget = GetBudget();
+
+        // Act
+        budget.Subcategory.Category.UpdateSubcategory(
+            budget.SubcategoryId,
+            budget.Subcategory.Name,
+            currentType,
+            UpdatedOnUtc);
+
+        // Assert
+        budget.Type.Should().Be(expected);
+    }
+
+    [Fact]
+    public void ChangeAmount_Should_KeepThePreviousMonths()
+    {
+        // Arrange
+        var budget = GetBudget();
+
+        // Act
+        var result = budget.ChangeAmount(450m, new DateOnly(2026, 5, 20), Today, UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        GetAmounts(budget, 3, 4, 5, 6).Should().Equal(400m, 400m, 450m, 450m);
+        budget.GetAmount(Month(1, 2027)).Should().Be(new Money(450m, Currency.Usd));
+        budget.UpdatedOnUtc.Should().Be(UpdatedOnUtc);
+    }
+
+    [Fact]
+    public void ChangeAmount_Should_KeepLaterChanges()
+    {
+        // Arrange
+        var budget = GetBudget();
+        budget.ChangeAmount(450m, Month(5), Today, UpdatedOnUtc);
+
+        // Act
+        var result = budget.ChangeAmount(420m, Month(4), Today, UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        GetAmounts(budget, 3, 4, 5, 6).Should().Equal(400m, 420m, 450m, 450m);
+    }
+
+    [Fact]
+    public void ChangeAmount_Should_ReplaceTheAmount_WhenThatMonthAlreadyChanged()
+    {
+        // Arrange
+        var budget = GetBudget();
+        budget.ChangeAmount(450m, Month(5), Today, UpdatedOnUtc);
+
+        // Act
+        budget.ChangeAmount(500m, Month(5), Today, UpdatedOnUtc);
+        budget.ChangeAmount(410m, Month(3), Today, UpdatedOnUtc);
+
+        // Assert
+        GetAmounts(budget, 3, 4, 5).Should().Equal(410m, 410m, 500m);
+        budget.Amounts.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public void ChangeAmount_Should_ChangeNothing_WhenItIsRefused()
+    {
+        // Arrange: from April to June
+        var budget = GetBudget(startMonth: Month(4), lastMonth: Month(6));
+
+        // Act & Assert
+        AssertFails(budget.ChangeAmount(0m, Month(5), Today, UpdatedOnUtc), RecurringAmountErrors.InvalidAmount);
+        AssertFails(budget.ChangeAmount(450m, Month(2), Today, UpdatedOnUtc), RecurringAmountErrors.MonthInPast);
+        AssertFails(budget.ChangeAmount(450m, Month(3), Today, UpdatedOnUtc), RecurringAmountErrors.MonthOutOfRange);
+        AssertFails(budget.ChangeAmount(450m, Month(7), Today, UpdatedOnUtc), RecurringAmountErrors.MonthOutOfRange);
+        AssertFails(budget.ChangeAmount(450m, Month(8), new DateOnly(2026, 8, 15), UpdatedOnUtc), RecurringAmountErrors.HasEnded);
+        budget.Amounts.Should().ContainSingle().Which.Amount.Amount.Should().Be(Amount);
+        budget.UpdatedOnUtc.Should().BeNull();
+    }
+
+    [Fact]
+    public void Changes_Should_Fail_WhenSubcategoryNoLongerAdmitsThem()
+    {
+        // Arrange
+        var archived = GetBudget();
+        archived.Subcategory.Category.ArchiveSubcategory(archived.SubcategoryId, UpdatedOnUtc);
+        var occasional = GetBudget();
+        occasional.Subcategory.Category.UpdateSubcategory(
+            occasional.SubcategoryId,
+            occasional.Subcategory.Name,
+            BudgetType.Occasional,
+            UpdatedOnUtc);
+
+        // Act & Assert
+        AssertFails(archived.ChangeAmount(450m, Month(5), Today, UpdatedOnUtc), CategoryErrors.SubcategoryIsArchived);
+        AssertFails(archived.SetLastMonth(Month(5), Today, UpdatedOnUtc), CategoryErrors.SubcategoryIsArchived);
+        AssertFails(occasional.ChangeAmount(450m, Month(5), Today, UpdatedOnUtc), BudgetErrors.TypeNotAllowed);
+        AssertFails(occasional.SetLastMonth(null, Today, UpdatedOnUtc), BudgetErrors.TypeNotAllowed);
+    }
+
+    [Fact]
+    public void SetLastMonth_Should_EndItAndDropLaterChanges()
+    {
+        // Arrange
+        var budget = GetBudget();
+        budget.ChangeAmount(450m, Month(5), Today, UpdatedOnUtc);
+        budget.ChangeAmount(500m, Month(8), Today, UpdatedOnUtc);
+
+        // Act
+        var result = budget.SetLastMonth(new DateOnly(2026, 6, 30), Today, UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        budget.LastMonth.Should().Be(Month(6));
+        GetAmounts(budget, 3, 5, 6, 7).Should().Equal(400m, 450m, 450m, null);
+        budget.Amounts.Should().HaveCount(2);
+        budget.UpdatedOnUtc.Should().Be(UpdatedOnUtc);
+    }
+
+    [Fact]
+    public void SetLastMonth_Should_MoveItOrTakeItOff()
+    {
+        // Arrange
+        var budget = GetBudget(lastMonth: Month(6));
+
+        // Act & Assert
+        budget.SetLastMonth(Month(9), Today, UpdatedOnUtc).IsSuccessful.Should().BeTrue();
+        budget.LastMonth.Should().Be(Month(9));
+        budget.SetLastMonth(null, Today, UpdatedOnUtc).IsSuccessful.Should().BeTrue();
+        budget.LastMonth.Should().BeNull();
+        budget.GetAmount(Month(3, 2028)).Should().NotBeNull();
+    }
+
+    [Fact]
+    public void SetLastMonth_Should_AcceptThePreviousMonth_AndCannotBeUndone()
+    {
+        // Arrange
+        var budget = GetBudget();
+        var today = new DateOnly(2026, 5, 10);
+
+        // Act
+        var result = budget.SetLastMonth(Month(4), today, UpdatedOnUtc);
+
+        // Assert
+        result.IsSuccessful.Should().BeTrue();
+        GetAmounts(budget, 4, 5).Should().Equal(400m, null);
+        AssertFails(budget.SetLastMonth(null, today, UpdatedOnUtc), RecurringAmountErrors.HasEnded);
+    }
+
+    [Fact]
+    public void SetLastMonth_Should_ChangeNothing_WhenItIsRefused()
+    {
+        // Arrange
+        var budget = GetBudget(lastMonth: Month(6));
+
+        // Act & Assert
+        AssertFails(budget.SetLastMonth(Month(2), Today, UpdatedOnUtc), RecurringAmountErrors.LastMonthBeforeStart);
+        AssertFails(budget.SetLastMonth(Month(3), new DateOnly(2026, 5, 10), UpdatedOnUtc), RecurringAmountErrors.MonthInPast);
+        AssertFails(budget.SetLastMonth(null, new DateOnly(2026, 7, 10), UpdatedOnUtc), RecurringAmountErrors.HasEnded);
+        budget.LastMonth.Should().Be(Month(6));
+        budget.UpdatedOnUtc.Should().BeNull();
+    }
+
+    [Fact]
+    public void EndBy_Should_EndItAndDropLaterChanges()
+    {
+        // Arrange
+        var budget = GetBudget();
+        budget.ChangeAmount(450m, Month(8), Today, CreatedOnUtc);
+
+        // Act
+        var hasMonths = budget.EndBy(new DateOnly(2026, 5, 10), UpdatedOnUtc);
+
+        // Assert
+        hasMonths.Should().BeTrue();
+        budget.LastMonth.Should().Be(Month(5));
+        budget.Amounts.Should().ContainSingle();
+        budget.UpdatedOnUtc.Should().Be(UpdatedOnUtc);
+    }
+
+    [Fact]
+    public void EndBy_Should_ChangeNothing_WhenItEndsBefore()
+    {
+        // Arrange
+        var budget = GetBudget(lastMonth: Month(4));
+
+        // Act
+        var hasMonths = budget.EndBy(Month(5), UpdatedOnUtc);
+
+        // Assert
+        hasMonths.Should().BeTrue();
+        budget.LastMonth.Should().Be(Month(4));
+        budget.UpdatedOnUtc.Should().BeNull();
+    }
+
+    [Fact]
+    public void EndBy_Should_ReturnFalse_WhenNoMonthIsLeft()
+    {
+        // Arrange
+        var budget = GetBudget(startMonth: Month(6));
+
+        // Act & Assert
+        budget.EndBy(Month(5), UpdatedOnUtc).Should().BeFalse();
+        budget.EndBy(Month(6), UpdatedOnUtc).Should().BeTrue();
+    }
+
+    [Fact]
+    public void Discard_Should_Fail_WhenItAlreadyCountedInAPastMonth()
+    {
+        // Arrange
+        var budget = GetBudget();
+
+        // Act & Assert
+        budget.Discard(Today).IsSuccessful.Should().BeTrue();
+        budget.Discard(new DateOnly(2026, 4, 1)).IsSuccessful.Should().BeTrue();
+        AssertFails(budget.Discard(new DateOnly(2026, 4, 2)), RecurringAmountErrors.AlreadyStarted);
+        GetBudget(startMonth: Month(9)).Discard(Today).IsSuccessful.Should().BeTrue();
+    }
+
+    private static IEnumerable<decimal?> GetAmounts(Budget budget, params int[] months) =>
+        months.Select(x => budget.GetAmount(Month(x))?.Amount);
+
+    private static void AssertFails(Result result, BaseError error)
+    {
+        result.IsSuccessful.Should().BeFalse();
+        result.Error.Should().Be(error);
     }
 }

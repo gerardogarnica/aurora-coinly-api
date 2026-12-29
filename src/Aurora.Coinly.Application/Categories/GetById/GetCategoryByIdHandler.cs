@@ -32,6 +32,10 @@ internal sealed class GetCategoryByIdHandler(
             category.IsArchived,
             [.. category.Subcategories
                 .OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase)
-                .Select(x => new SubcategoryResponse(x.Id, x.Name, x.IsArchived || category.IsArchived))]);
+                .Select(x => new SubcategoryResponse(
+                    x.Id,
+                    x.Name,
+                    x.BudgetType,
+                    x.IsArchived || category.IsArchived))]);
     }
 }

@@ -6,4 +6,8 @@ public sealed record CreateCategoryCommand(
     string Icon,
     string Color,
     string? Notes,
-    IReadOnlyCollection<string> Subcategories) : ICommand<Guid>;
+    IReadOnlyCollection<NewSubcategory> Subcategories) : ICommand<Guid>;
+
+public sealed record NewSubcategory(
+    string Name,
+    BudgetType? BudgetType);

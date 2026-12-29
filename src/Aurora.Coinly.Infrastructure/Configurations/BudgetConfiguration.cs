@@ -1,4 +1,4 @@
-﻿using Aurora.Coinly.Domain.Budgets;
+using Aurora.Coinly.Domain.Budgets;
 
 namespace Aurora.Coinly.Infrastructure.Configurations;
 
@@ -6,16 +6,16 @@ internal sealed class BudgetConfiguration : IEntityTypeConfiguration<Budget>
 {
     public void Configure(EntityTypeBuilder<Budget> builder)
     {
-        builder.ToTable("budgets");
+        builder.ConfigureRecurringAmount("budgets", "budget_amounts", "BudgetId");
 
-        builder.HasKey(x => x.Id);
-
-        builder.Property(x => x.Frequency).HasConversion<string>().HasMaxLength(40);
+        // Read from its subcategory
+        builder.Ignore(x => x.Type);
 
         builder
-            .HasOne(x => x.Category)
+            .HasOne(x => x.Subcategory)
             .WithMany()
-            .HasForeignKey(x => x.CategoryId)
-            .IsRequired();
+            .HasForeignKey(x => x.SubcategoryId)
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

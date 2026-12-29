@@ -1,49 +1,58 @@
-﻿namespace Aurora.Coinly.Application.Budgets.Create;
+using Aurora.Coinly.Application.Transactions;
+
+namespace Aurora.Coinly.Application.Budgets.Create;
 
 internal sealed class CreateBudgetHandler(
     ICoinlyDbContext dbContext,
     IUserContext userContext,
-    IDateTimeService dateTimeService,
-    BudgetPeriodService budgetPeriodService) : ICommandHandler<CreateBudgetCommand, Guid>
+    IDateTimeService dateTimeService) : ICommandHandler<CreateBudgetCommand, Guid>
 {
     public async Task<Result<Guid>> Handle(
-        CreateBudgetCommand request,
+        CreateBudgetCommand command,
         CancellationToken cancellationToken)
     {
-        // Get category
-        Category? category = await dbContext
-            .Categories
-            .SingleOrDefaultAsync(x => x.Id == request.CategoryId && x.UserId == userContext.UserId, cancellationToken);
+        // Get subcategory
+        Result<Subcategory> subcategoryResult = await dbContext.GetSubcategoryAsync(
+            command.SubcategoryId,
+            userContext.UserId,
+            cancellationToken);
 
-        if (category is null)
+        if (!subcategoryResult.IsSuccessful)
         {
-            return Result.Fail<Guid>(CategoryErrors.NotFound);
-        }
-
-        // Check if budget already exists
-        var existsBudget = await dbContext
-            .Budgets
-            .AnyAsync(x => x.UserId == userContext.UserId && x.CategoryId == request.CategoryId && x.Year == request.Year, cancellationToken);
-
-        if (existsBudget)
-        {
-            return Result.Fail<Guid>(BudgetErrors.BudgetAlreadyExists);
+            return Result.Fail<Guid>(subcategoryResult.Error);
         }
 
         // Create budget
-        var budget = Budget.Create(
+        Result<Budget> result = Budget.Create(
             userContext.UserId,
-            category,
-            request.Year,
-            request.Frequency,
-            new Money(request.AmountLimit, Currency.FromCode(request.CurrencyCode)),
-            dateTimeService.UtcNow,
-            budgetPeriodService);
+            subcategoryResult.Value,
+            new Money(command.Amount, Currency.FromCode(command.CurrencyCode)),
+            command.StartMonth,
+            command.LastMonth,
+            dateTimeService.Today,
+            dateTimeService.UtcNow);
 
-        dbContext.Budgets.Add(budget);
+        if (!result.IsSuccessful)
+        {
+            return Result.Fail<Guid>(result.Error);
+        }
+
+        // Check that the subcategory has no other budget in those months, whatever its currency
+        List<Budget> budgets = await dbContext
+            .Budgets
+            .AsNoTracking()
+            .Where(x => x.SubcategoryId == command.SubcategoryId && x.UserId == userContext.UserId)
+            .ToListAsync(cancellationToken);
+
+        if (budgets.Exists(x => x.Overlaps(command.StartMonth, command.LastMonth)))
+        {
+            return Result.Fail<Guid>(BudgetErrors.AlreadyExists);
+        }
+
+        dbContext.Budgets.Add(result.Value);
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return budget.Id;
+        return result.Value.Id;
     }
 }

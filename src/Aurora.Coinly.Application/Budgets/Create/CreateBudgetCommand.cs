@@ -1,8 +1,8 @@
-﻿namespace Aurora.Coinly.Application.Budgets.Create;
+namespace Aurora.Coinly.Application.Budgets.Create;
 
 public sealed record CreateBudgetCommand(
-    Guid CategoryId,
-    int Year,
-    BudgetFrequency Frequency,
+    Guid SubcategoryId,
     string CurrencyCode,
-    decimal AmountLimit) : ICommand<Guid>;
+    decimal Amount,
+    DateOnly StartMonth,
+    DateOnly? LastMonth) : ICommand<Guid>;

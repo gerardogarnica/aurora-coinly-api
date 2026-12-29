@@ -70,6 +70,24 @@ public sealed class GetCategoryListHandlerTests
     }
 
     [Fact]
+    public async Task Should_ReturnBudgetTypeOnlyInExpenses_When_ThereAreBothTypes()
+    {
+        // Arrange
+        Category studies = CategoryCommandData.GetExpenseCategory(CategoryCommandData.UserId, "Educación", BudgetType.Occasional, "Matrícula");
+        Category salary = CategoryCommandData.GetCategory(CategoryCommandData.UserId, "Salario", TransactionType.Income, "Sueldo");
+        _dbContext.Seed(c => c.Categories, studies, salary);
+
+        // Act
+        Result<IReadOnlyCollection<CategorySummaryResponse>> result = await _handler.Handle(new GetCategoryListQuery(null, false), CancellationToken.None);
+
+        // Assert
+        result.Value.SelectMany(x => x.Subcategories)
+            .Select(x => (x.Name, x.BudgetType))
+            .Should()
+            .BeEquivalentTo([("Matrícula", BudgetType.Occasional), ("Sueldo", (BudgetType?)null)]);
+    }
+
+    [Fact]
     public async Task Should_ExcludeCategoriesOfOtherUsers()
     {
         // Arrange

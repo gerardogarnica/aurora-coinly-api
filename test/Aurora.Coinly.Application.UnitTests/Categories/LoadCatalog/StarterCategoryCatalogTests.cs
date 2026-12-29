@@ -23,7 +23,7 @@ public sealed class StarterCategoryCatalogTests
                 icon.Value,
                 color.Value,
                 null,
-                entry.Subcategories,
+                [.. entry.Subcategories.Select(x => (x.Name, x.BudgetType))],
                 CategoryCommandData.UtcNow);
 
             // Assert
@@ -68,8 +68,22 @@ public sealed class StarterCategoryCatalogTests
 
         // Assert
         expenses.Should().NotContain(x => x.Name == "Ahorro e inversión");
-        expenses.SelectMany(x => x.Subcategories).Should().NotContain(["Ahorro", "Fondo de emergencia", "Inversiones"]);
-        expenses.Single(x => x.Subcategories.Contains("Bienes raíces")).Name.Should().Be("Finanzas e impuestos");
+        expenses.SelectMany(x => x.Subcategories).Select(x => x.Name).Should().NotContain(["Ahorro", "Fondo de emergencia", "Inversiones"]);
+        expenses.Single(x => x.Subcategories.Any(s => s.Name == "Bienes raíces")).Name.Should().Be("Finanzas e impuestos");
+    }
+
+    [Fact]
+    public void Should_GiveABudgetTypeOnlyToExpenses_When_ListingSubcategories()
+    {
+        // Act
+        ILookup<TransactionType, BudgetType?> budgetTypes = StarterCategoryCatalog.Categories
+            .SelectMany(x => x.Subcategories, (category, subcategory) => (category.Type, subcategory.BudgetType))
+            .ToLookup(x => x.Type, x => x.BudgetType);
+
+        // Assert
+        budgetTypes[TransactionType.Expense].Should().NotContainNulls();
+        budgetTypes[TransactionType.Expense].Distinct().Should().HaveCount(3);
+        budgetTypes[TransactionType.Income].Should().OnlyContain(x => x == null);
     }
 
     [Fact]

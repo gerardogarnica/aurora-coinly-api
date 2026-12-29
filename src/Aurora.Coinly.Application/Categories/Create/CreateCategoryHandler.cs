@@ -43,7 +43,7 @@ internal sealed class CreateCategoryHandler(
             icon.Value,
             color.Value,
             command.Notes,
-            command.Subcategories,
+            [.. command.Subcategories.Select(x => (x.Name, x.BudgetType))],
             dateTimeService.UtcNow);
 
         if (!result.IsSuccessful)

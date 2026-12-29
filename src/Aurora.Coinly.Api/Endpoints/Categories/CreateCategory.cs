@@ -1,4 +1,5 @@
 using Aurora.Coinly.Application.Categories.Create;
+using Aurora.Coinly.Domain.Categories;
 using Aurora.Coinly.Domain.Transactions;
 
 namespace Aurora.Coinly.Api.Endpoints.Categories;
@@ -20,7 +21,7 @@ public sealed class CreateCategory : IBaseEndpoint
                     request.Icon,
                     request.Color,
                     request.Notes,
-                    request.Subcategories ?? []);
+                    [.. (request.Subcategories ?? []).Select(x => new NewSubcategory(x?.Name ?? string.Empty, x?.BudgetType))]);
 
                 Result<Guid> result = await handler.Handle(command, cancellationToken);
 
@@ -44,5 +45,10 @@ public sealed class CreateCategory : IBaseEndpoint
         string Icon,
         string Color,
         string? Notes,
-        IReadOnlyCollection<string>? Subcategories);
+        IReadOnlyCollection<NewSubcategoryRequest?>? Subcategories);
+
+    internal sealed record NewSubcategoryRequest(
+        string Name,
+        [property: JsonConverter(typeof(JsonStringEnumConverter))]
+        BudgetType? BudgetType);
 }

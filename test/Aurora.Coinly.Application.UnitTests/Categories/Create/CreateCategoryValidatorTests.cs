@@ -91,6 +91,22 @@ public sealed class CreateCategoryValidatorTests
         result.Errors.Should().ContainSingle(x => x.PropertyName == nameof(CreateCategoryCommand.Subcategories));
     }
 
+    [Fact]
+    public void Should_BeInvalid_When_BudgetTypeIsUnknown()
+    {
+        // Arrange
+        CreateCategoryCommand command = GetCommand("Transporte", []) with
+        {
+            Subcategories = [new("Peajes", (BudgetType)9)]
+        };
+
+        // Act
+        ValidationResult result = _validator.Validate(command);
+
+        // Assert
+        result.Errors.Should().ContainSingle(x => x.PropertyName.EndsWith(nameof(NewSubcategory.BudgetType), StringComparison.Ordinal));
+    }
+
     private static CreateCategoryCommand GetCommand(string name, IReadOnlyCollection<string> subcategories) =>
-        new(name, TransactionType.Expense, "car", "#000000", null, subcategories);
+        new(name, TransactionType.Expense, "car", "#000000", null, [.. subcategories.Select(x => new NewSubcategory(x, BudgetType.Variable))]);
 }
