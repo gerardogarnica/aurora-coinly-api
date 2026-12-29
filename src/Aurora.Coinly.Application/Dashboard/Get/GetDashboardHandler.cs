@@ -8,6 +8,8 @@ internal sealed class GetDashboardHandler(
     IUserContext userContext,
     IDateTimeService dateTimeService) : IQueryHandler<GetDashboardQuery, DashboardResponse>
 {
+    private const int UpcomingDays = 60;
+
     public async Task<Result<DashboardResponse>> Handle(
         GetDashboardQuery query,
         CancellationToken cancellationToken)
@@ -16,11 +18,13 @@ internal sealed class GetDashboardHandler(
 
         List<Wallet> wallets = await GetWalletsAsync(cancellationToken);
         List<CreditPayment> creditPayments = await GetCreditPaymentsAsync(cancellationToken);
+        List<PlannedTransaction> planned = await GetPlannedAsync(today, cancellationToken);
         List<CategorySpending> spending = await GetSpendingAsync(today, cancellationToken);
 
         return new DashboardResponse(
             today,
             MapCurrencies(wallets, creditPayments, spending),
+            MapUpcoming(today, creditPayments, planned),
             [.. wallets.Select(MapWallet)]);
     }
 
@@ -44,6 +48,33 @@ internal sealed class GetDashboardHandler(
             g.Key.Currency,
             g.Sum(x => x.Amount.Amount)))
         .ToListAsync(cancellationToken);
+
+    // The ones that should have happened already are included: they are still waiting to be confirmed or discarded
+    private async Task<List<PlannedTransaction>> GetPlannedAsync(DateOnly today, CancellationToken cancellationToken)
+    {
+        DateOnly lastDate = today.AddDays(UpcomingDays);
+
+        return await dbContext
+            .Transactions
+            .AsNoTracking()
+            .Where(x => x.UserId == userContext.UserId &&
+                x.Status == TransactionStatus.Planned &&
+                x.TransactionDate <= lastDate)
+            .Select(x => new PlannedTransaction(
+                x.TransactionDate,
+                x.Amount.Currency.Code,
+                x.Amount.Amount,
+                new DashboardPlannedResponse(
+                    x.Id,
+                    x.Description,
+                    x.Subcategory.Category.Type,
+                    new DashboardPlannedCategoryResponse(
+                        x.Subcategory.Category.Id,
+                        x.Subcategory.Category.Name,
+                        x.Subcategory.Category.Icon.Value,
+                        x.Subcategory.Category.Color.Value))))
+            .ToListAsync(cancellationToken);
+    }
 
     // The same purchases that count in the budgets and in the plan of the month
     private async Task<List<CategorySpending>> GetSpendingAsync(DateOnly today, CancellationToken cancellationToken)
@@ -125,6 +156,43 @@ internal sealed class GetDashboardHandler(
                     x.Amount))]);
     }
 
+    // Ordering by date keeps the previous order of the same date: first the credit payments, then the planned ones
+    private static List<DashboardUpcomingResponse> MapUpcoming(
+        DateOnly today,
+        List<CreditPayment> creditPayments,
+        List<PlannedTransaction> planned)
+    {
+        DateOnly lastDate = today.AddDays(UpcomingDays);
+
+        IEnumerable<DashboardUpcomingResponse> payments = creditPayments
+            .Where(x => x.DueDate <= lastDate)
+            .GroupBy(x => (x.PaymentMethodId, x.PaymentMethodName, x.DueDate))
+            .OrderBy(g => g.Key.PaymentMethodName)
+            .ThenBy(g => g.Key.PaymentMethodId)
+            .Select(g => new DashboardUpcomingResponse(
+                DashboardUpcomingKind.CreditPayment,
+                g.Key.DueDate,
+                g.Key.DueDate < today,
+                [.. g
+                    .OrderBy(x => x.Currency.Code)
+                    .Select(x => new DashboardAmountResponse(x.Currency.Code, x.Amount))],
+                new DashboardPaymentMethodResponse(g.Key.PaymentMethodId, g.Key.PaymentMethodName),
+                null));
+
+        IEnumerable<DashboardUpcomingResponse> expected = planned
+            .OrderBy(x => x.Transaction.Description)
+            .ThenBy(x => x.Transaction.TransactionId)
+            .Select(x => new DashboardUpcomingResponse(
+                DashboardUpcomingKind.Planned,
+                x.Date,
+                x.Date < today,
+                [new DashboardAmountResponse(x.CurrencyCode, x.Amount)],
+                null,
+                x.Transaction));
+
+        return [.. payments.Concat(expected).OrderBy(x => x.Date)];
+    }
+
     private static DashboardWalletResponse MapWallet(Wallet wallet) => new(
         wallet.Id,
         wallet.Name,
@@ -142,6 +210,12 @@ internal sealed class GetDashboardHandler(
         DateOnly DueDate,
         Currency Currency,
         decimal Amount);
+
+    private sealed record PlannedTransaction(
+        DateOnly Date,
+        string CurrencyCode,
+        decimal Amount,
+        DashboardPlannedResponse Transaction);
 
     // What was bought this month in one category and currency
     private sealed record CategorySpending(Category Category, Currency Currency, decimal Amount);

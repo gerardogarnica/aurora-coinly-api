@@ -6,6 +6,7 @@ public sealed class GetDashboardHandlerTests
 {
     private static readonly DateOnly Today = DashboardQueryData.Today;
     private static readonly DateOnly PurchaseDate = new(2027, 3, 2);
+    private static readonly DateOnly DueDate = new(2027, 3, 25);
 
     private readonly ICoinlyDbContext _dbContext = Substitute.For<ICoinlyDbContext>();
     private readonly IDateTimeService _dateTimeService = Substitute.For<IDateTimeService>();
@@ -191,6 +192,7 @@ public sealed class GetDashboardHandlerTests
 
         // Assert
         dashboard.Currencies.Should().BeEmpty();
+        dashboard.Upcoming.Should().BeEmpty();
         dashboard.Wallets.Should().BeEmpty();
     }
 
@@ -351,6 +353,155 @@ public sealed class GetDashboardHandlerTests
         utc.Currencies.Should().ContainSingle().Which.Spent.Should().Be(15m);
     }
 
+    [Fact]
+    public async Task Should_MixCardPaymentsAndPlanned_When_ShowingWhatIsComing()
+    {
+        // Arrange
+        Category salary = AddCategory("Salario", TransactionType.Income);
+        Transaction planned = AddPlanned("Sueldo", new DateOnly(2027, 3, 30), 1000m, salary);
+        AddExpense(100m, _visa, new DateOnly(2027, 3, 1));
+        AddExpense(100m, _visa, new DateOnly(2027, 3, 2));
+        AddExpense(100m, _visa, new DateOnly(2027, 3, 9));
+
+        // Act
+        DashboardResponse dashboard = await GetDashboardAsync();
+
+        // Assert
+        dashboard.Upcoming.Should().HaveCount(2);
+
+        DashboardUpcomingResponse payment = dashboard.Upcoming.First();
+        (payment.Kind, payment.Date, payment.IsOverdue).Should().Be((DashboardUpcomingKind.CreditPayment, DueDate, false));
+        payment.Amounts.Should().Equal(new DashboardAmountResponse("USD", 300m));
+        payment.PaymentMethod.Should().Be(new DashboardPaymentMethodResponse(_visa.Id, "Visa"));
+        payment.Planned.Should().BeNull();
+
+        DashboardUpcomingResponse income = dashboard.Upcoming.Last();
+        (income.Kind, income.Date, income.IsOverdue)
+            .Should().Be((DashboardUpcomingKind.Planned, new DateOnly(2027, 3, 30), false));
+        income.Amounts.Should().Equal(new DashboardAmountResponse("USD", 1000m));
+        income.PaymentMethod.Should().BeNull();
+        income.Planned.Should().Be(new DashboardPlannedResponse(
+            planned.Id,
+            "Sueldo",
+            TransactionType.Income,
+            new DashboardPlannedCategoryResponse(
+                salary.Id,
+                "Salario",
+                DashboardQueryData.IconValue,
+                DashboardQueryData.ColorValue)));
+    }
+
+    [Fact]
+    public async Task Should_ShowOverdueFirst_When_ThereAreSome()
+    {
+        // Arrange
+        AddExpense(300m, _visa);
+        AddExpense(90m, _visa, new DateOnly(2025, 3, 2));
+        AddPlanned("Seguro", new DateOnly(2027, 3, 8));
+        AddPlanned("Cena", Today);
+
+        // Act
+        DashboardResponse dashboard = await GetDashboardAsync();
+
+        // Assert
+        dashboard.Upcoming.Select(x => (x.Date, x.Amounts.Single().Amount, x.IsOverdue)).Should().Equal(
+            (new DateOnly(2025, 3, 25), 90m, true),
+            (new DateOnly(2027, 3, 8), 10m, true),
+            (Today, 10m, false),
+            (DueDate, 300m, false));
+    }
+
+    [Fact]
+    public async Task Should_NotShowAPaymentAsOverdue_When_ItIsDueToday()
+    {
+        // Arrange
+        AddExpense(300m, _visa);
+
+        // Act
+        DashboardResponse dueToday = await GetDashboardAsync(DueDate);
+        DashboardResponse dueYesterday = await GetDashboardAsync(DueDate.AddDays(1));
+
+        // Assert
+        dueToday.Upcoming.Should().ContainSingle().Which.IsOverdue.Should().BeFalse();
+        dueYesterday.Upcoming.Should().ContainSingle().Which.IsOverdue.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Should_ShowUntilSixtyDaysAhead_When_ThereIsMoreLater()
+    {
+        // Arrange
+        AddPlanned("Último día", new DateOnly(2027, 5, 9));
+        AddPlanned("Un día después", new DateOnly(2027, 5, 10));
+        AddExpense(300m, _visa);
+
+        // Act
+        DashboardResponse dashboard = await GetDashboardAsync();
+        DashboardResponse sixtyDaysBefore = await GetDashboardAsync(DueDate.AddDays(-60));
+        DashboardResponse sixtyOneDaysBefore = await GetDashboardAsync(DueDate.AddDays(-61));
+
+        // Assert
+        dashboard.Upcoming.Select(x => x.Date).Should().Equal(DueDate, new DateOnly(2027, 5, 9));
+        sixtyDaysBefore.Upcoming.Should().ContainSingle();
+        sixtyOneDaysBefore.Upcoming.Should().BeEmpty();
+        sixtyOneDaysBefore.Currencies.Should().ContainSingle().Which.Owed.Should().Be(300m);
+    }
+
+    [Fact]
+    public async Task Should_GroupByCardAndDueDate_When_TheyShareTheDate()
+    {
+        // Arrange
+        AddPlanned("Arriendo", DueDate);
+        AddExpense(300m, _visa);
+        AddExpense(40m, _visa, currencyCode: "EUR");
+        AddExpense(120m, _diners);
+
+        // Act
+        DashboardResponse dashboard = await GetDashboardAsync();
+
+        // Assert
+        dashboard.Upcoming.Should().OnlyContain(x => x.Date == DueDate);
+        dashboard.Upcoming.Select(x => x.PaymentMethod?.Name).Should().Equal("Diners", "Visa", null);
+        dashboard.Upcoming.ElementAt(1).Amounts.Should().Equal(
+            new DashboardAmountResponse("EUR", 40m),
+            new DashboardAmountResponse("USD", 300m));
+    }
+
+    [Fact]
+    public async Task Should_ReduceThePayment_When_OneOfItsPurchasesIsPaid()
+    {
+        // Arrange
+        Wallet bank = AddWallet("Banco", 1000m);
+        Transaction first = AddExpense(100m, _visa);
+        Transaction second = AddExpense(200m, _visa);
+        first.Pay(bank, Today, DashboardQueryData.UtcNow);
+
+        // Act
+        DashboardResponse partlyPaid = await GetDashboardAsync();
+        second.Pay(bank, Today, DashboardQueryData.UtcNow);
+        DashboardResponse paid = await GetDashboardAsync();
+
+        // Assert
+        partlyPaid.Upcoming.Should().ContainSingle().Which.Amounts.Single().Amount.Should().Be(200m);
+        paid.Upcoming.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Should_AddItToTheCardPayment_When_APlannedExpenseIsConfirmed()
+    {
+        // Arrange
+        AddExpense(300m, _visa);
+        Transaction planned = AddPlanned("Cena", Today, 40m, paymentMethod: _visa);
+
+        // Act
+        DashboardResponse before = await GetDashboardAsync();
+        planned.Confirm(Today, 50m, null, null, DashboardQueryData.UtcNow);
+        DashboardResponse after = await GetDashboardAsync();
+
+        // Assert
+        before.Upcoming.Select(x => x.Amounts.Single().Amount).Should().Equal(40m, 300m);
+        after.Upcoming.Should().ContainSingle().Which.Amounts.Single().Amount.Should().Be(350m);
+    }
+
     private async Task<DashboardResponse> GetDashboardAsync(DateOnly? today = null)
     {
         Result<DashboardResponse> result = await _handler.Handle(new GetDashboardQuery(today), CancellationToken.None);
@@ -378,6 +529,19 @@ public sealed class GetDashboardHandlerTests
         _categories.Add(category);
 
         return category;
+    }
+
+    private Transaction AddPlanned(
+        string description,
+        DateOnly date,
+        decimal amount = 10m,
+        Category? category = null,
+        PaymentMethod? paymentMethod = null)
+    {
+        Transaction planned = DashboardQueryData.GetPlanned(category ?? _food, description, amount, date, paymentMethod);
+        _transactions.Add(planned);
+
+        return planned;
     }
 
     private Transaction AddExpense(

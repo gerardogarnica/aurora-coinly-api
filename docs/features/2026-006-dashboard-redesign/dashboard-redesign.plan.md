@@ -1229,7 +1229,7 @@ git commit -m "Show the spending of the month by purchase date"
 
 COI-27. Los pagos salen de los pendientes que ya carga la tarea 2; solo se añade la consulta de planificados. `OrderBy` de LINQ es estable, y por eso basta ordenar por fecha al final para conservar el desempate: primero los pagos y después lo planificado, cada grupo por nombre.
 
-- [ ] Escribir los tests que fallan
+- [x] Escribir los tests que fallan
 
 `test/Aurora.Coinly.Application.UnitTests/Dashboard/Get/GetDashboardHandlerTests.cs` (cambios):
 
@@ -1428,8 +1428,8 @@ COI-27. Los pagos salen de los pendientes que ya carga la tarea 2; solo se añad
          PaymentMethod paymentMethod,
 ```
 
-- [ ] Verlos fallar: `dotnet build "Aurora Coinly.slnx"` → no compila: `CS0103`, `CS0246`, `CS1061`
-- [ ] Implementar
+- [x] Verlos fallar: `dotnet build "Aurora Coinly.slnx"` → no compila: `CS0103`, `CS0246`, `CS1061`
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Dashboard/Get/DashboardResponse.cs` (cambios):
 
@@ -1607,9 +1607,9 @@ COI-27. Los pagos salen de los pendientes que ya carga la tarea 2; solo se añad
  }
 ```
 
-- [ ] Verlos pasar: `dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "*.Dashboard.Get.*"` → 30 tests, 0 fallos
-- [ ] Ver pasar todos los tests: `dotnet build "Aurora Coinly.slnx"` → 0 errores y 0 warnings; `dotnet test "Aurora Coinly.slnx" --no-build` → 860 tests, 0 fallos
-- [ ] Commit: `Show planned transactions and credit payments coming up` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Verlos pasar: `dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "*.Dashboard.Get.*"` → 30 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet build "Aurora Coinly.slnx"` → 0 errores y 0 warnings; `dotnet test "Aurora Coinly.slnx" --no-build` → 860 tests, 0 fallos
+- [x] Commit: `Show planned transactions and credit payments coming up` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/Dashboard/Get/DashboardResponse.cs
