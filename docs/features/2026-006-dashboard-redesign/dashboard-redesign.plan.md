@@ -1866,7 +1866,7 @@ git commit -m "Stop storing the monthly summary"
 
 Nadie atiende ya `TransactionPaidEvent` ni `TransactionUnpaidEvent`. Los tests cambian de "se publica el evento" a "no se publica ninguno", y conservan lo que comprueban del estado, el saldo y el historial. Sobran las llamadas a `ClearDomainEvents`, porque una transacción no publica nada.
 
-- [ ] Cambiar los tests
+- [x] Cambiar los tests
 
 `test/Aurora.Coinly.Domain.UnitTests/Transactions/TransactionTests.cs` (cambios):
 
@@ -1943,8 +1943,8 @@ Nadie atiende ya `TransactionPaidEvent` ni `TransactionUnpaidEvent`. Los tests c
      private static void AssertFails(Result<Transaction> result, BaseError error)
 ```
 
-- [ ] Verlos fallar: `dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.Domain.UnitTests --no-build --filter-class "Aurora.Coinly.Domain.UnitTests.Transactions.TransactionTests"` → 12 fallos de 65, todos porque `DomainEvents` no está vacío
-- [ ] Borrar los eventos y dejar de publicarlos
+- [x] Verlos fallar: `dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.Domain.UnitTests --no-build --filter-class "Aurora.Coinly.Domain.UnitTests.Transactions.TransactionTests"` → 12 fallos de 65, todos porque `DomainEvents` no está vacío
+- [x] Borrar los eventos y dejar de publicarlos
 
 ```bash
 git rm src/Aurora.Coinly.Domain/Transactions/Events/TransactionPaidEvent.cs
@@ -1990,8 +1990,8 @@ git rm src/Aurora.Coinly.Domain/Transactions/Events/TransactionUnpaidEvent.cs
      private void SetSubcategory(Subcategory subcategory)
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet build "Aurora Coinly.slnx"` → 0 errores y 0 warnings; `dotnet test "Aurora Coinly.slnx" --no-build` → 846 tests, 0 fallos
-- [ ] Commit: `Remove the payment events that nothing handles` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan). Los borrados ya quedaron añadidos con `git rm`
+- [x] Ver pasar todos los tests: `dotnet build "Aurora Coinly.slnx"` → 0 errores y 0 warnings; `dotnet test "Aurora Coinly.slnx" --no-build` → 846 tests, 0 fallos
+- [x] Commit: `Remove the payment events that nothing handles` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan). Los borrados ya quedaron añadidos con `git rm`
 
 ```bash
 git add src/Aurora.Coinly.Domain/Transactions/Transaction.cs

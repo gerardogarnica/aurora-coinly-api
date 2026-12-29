@@ -1,6 +1,5 @@
 using Aurora.Coinly.Domain.Categories;
 using Aurora.Coinly.Domain.Methods;
-using Aurora.Coinly.Domain.Transactions.Events;
 using Aurora.Coinly.Domain.Wallets;
 
 namespace Aurora.Coinly.Domain.Transactions;
@@ -255,8 +254,6 @@ public sealed class Transaction : BaseEntity
             {
                 return Result.Fail<Transaction>(result.Error);
             }
-
-            AddDomainEvent(new TransactionUnpaidEvent(Id, PaymentDate!.Value));
         }
 
         // It keeps its wallet and payment date, so it can still be found by them
@@ -284,8 +281,6 @@ public sealed class Transaction : BaseEntity
         {
             return Result.Fail<Transaction>(result.Error);
         }
-
-        AddDomainEvent(new TransactionUnpaidEvent(Id, PaymentDate!.Value));
 
         Status = TransactionStatus.Pending;
         PaymentDate = null;
@@ -346,8 +341,6 @@ public sealed class Transaction : BaseEntity
         {
             wallet.Withdraw(this, paidOnUtc);
         }
-
-        AddDomainEvent(new TransactionPaidEvent(Id));
     }
 
     private void SetSubcategory(Subcategory subcategory)

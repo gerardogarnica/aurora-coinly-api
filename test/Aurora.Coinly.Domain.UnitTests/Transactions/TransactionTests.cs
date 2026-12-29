@@ -1,4 +1,3 @@
-using Aurora.Coinly.Domain.Transactions.Events;
 using Aurora.Coinly.Domain.UnitTests.Categories;
 using Aurora.Coinly.Domain.UnitTests.Methods;
 using Aurora.Coinly.Domain.UnitTests.Users;
@@ -336,7 +335,7 @@ public class TransactionTests : BaseTest
         transaction.WalletId.Should().Be(wallet.Id);
         wallet.Balance.Should().Be(WalletData.InitialBalance);
         wallet.Operations.Should().ContainSingle(x => x.Type == WalletHistoryType.Voided && x.Date == RevertedOn);
-        AssertUnpaidEvent(transaction);
+        transaction.DomainEvents.Should().BeEmpty();
     }
 
     [Fact]
@@ -377,7 +376,6 @@ public class TransactionTests : BaseTest
         var wallet = WalletData.GetEmptyWallet();
         var transaction = TransactionData.GetPaidTransaction(TransactionType.Income, wallet);
         wallet.AdjustBalance(new Money(5m, Currency.Usd), null, RevertedOn, TransactionData.UpdatedOnUtc);
-        transaction.ClearDomainEvents();
 
         // Act
         var result = transaction.Void(RevertedOn, TransactionData.UpdatedOnUtc);
@@ -425,7 +423,7 @@ public class TransactionTests : BaseTest
         transaction.UpdatedOnUtc.Should().Be(TransactionData.UpdatedOnUtc);
         wallet.Balance.Should().Be(WalletData.InitialBalance);
         wallet.Operations.Should().ContainSingle(x => x.Type == WalletHistoryType.PaymentUndone && x.Date == RevertedOn);
-        AssertUnpaidEvent(transaction);
+        transaction.DomainEvents.Should().BeEmpty();
     }
 
     [Fact]
@@ -819,7 +817,6 @@ public class TransactionTests : BaseTest
         var transaction = TransactionData.GetPaidTransaction(category.Subcategories.First(), wallet);
         var balance = wallet.Balance;
         var subcategory = category.Subcategories.Last();
-        transaction.ClearDomainEvents();
 
         // Act
         var result = Update(transaction, description: "Other description", subcategory: subcategory);
@@ -841,7 +838,6 @@ public class TransactionTests : BaseTest
         // Arrange
         var transaction = TransactionData.GetPaidTransaction(TransactionType.Expense, WalletData.GetWallet());
         var subcategory = GetSubcategory(TransactionType.Expense);
-        transaction.ClearDomainEvents();
 
         // Act
         var result = Update(transaction, subcategory: subcategory);
@@ -1044,13 +1040,6 @@ public class TransactionTests : BaseTest
         transaction.DomainEvents.Should().BeEmpty();
     }
 
-    private static void AssertUnpaidEvent(Transaction transaction)
-    {
-        var domainEvent = AssertDomainEventWasPublished<TransactionUnpaidEvent>(transaction);
-        domainEvent.TransactionId.Should().Be(transaction.Id);
-        domainEvent.PaymentDate.Should().Be(TransactionDate);
-    }
-
     private static void AssertPaymentFails(Wallet wallet, BaseError error)
     {
         var transaction = GetPendingExpense();
@@ -1087,7 +1076,7 @@ public class TransactionTests : BaseTest
         transaction.WalletId.Should().Be(wallet.Id);
         wallet.Balance.Amount.Should().Be(expectedBalance);
         wallet.Operations.Should().ContainSingle(x => x.TransactionId == transaction.Id && x.Date == paymentDate);
-        AssertDomainEventWasPublished<TransactionPaidEvent>(transaction).TransactionId.Should().Be(transaction.Id);
+        transaction.DomainEvents.Should().BeEmpty();
     }
 
     private static void AssertFails(Result<Transaction> result, BaseError error)
