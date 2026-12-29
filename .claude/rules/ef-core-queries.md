@@ -10,16 +10,16 @@ There is no repository pattern; handlers query `ICoinlyDbContext` directly with 
 
 ## Every query is scoped to the current user
 
-Coinly is single-tenant per user: wallets, categories, methods, transactions, budgets, goals, contributions, expected incomes and summaries all carry `UserId`.
+Coinly is single-tenant per user: wallets, categories, methods, transactions, budgets, goals, contributions and expected incomes all carry `UserId`.
 
 - Every handler that reads or mutates user data filters by `x.UserId == userContext.UserId` in the same predicate that selects the row: `SingleOrDefaultAsync(x => x.Id == command.Id && x.UserId == userContext.UserId, ...)`.
 - No match → `{Entity}Errors.NotFound` (404). A row that exists but belongs to someone else is indistinguishable from one that doesn't exist; never return a "forbidden" error that would confirm it.
 - An id that arrives in a command and points at *another* aggregate (`CategoryId`, `PaymentMethodId`, `WalletId` in a transaction) is loaded with the same filter before it's used, so a user can't attach another user's category.
 - Domain event handlers run in the outbox job with no `IUserContext`: the user id comes from the event payload or from the entity it points to, and the command they dispatch never reads it from `IUserContext`.
 
-## Parallel queries
+## Several queries in one handler
 
-`ICoinlyDbContext` is a single `DbContext` and is not thread-safe. A handler that runs several queries concurrently (`Task.WhenAll`) creates one context per query with `ICoinlyDbContextFactory.CreateDbContextAsync` and disposes it (`await using`), as `GetDashboardSummaryHandler` does. Don't start two queries on the injected `ICoinlyDbContext` at once — EF throws "A second operation was started on this context instance".
+`ICoinlyDbContext` is a single `DbContext` and is not thread-safe: starting two queries on it at once (`Task.WhenAll`) throws "A second operation was started on this context instance". Await them one after another, as `GetDashboardHandler` and `GetMonthlyPlanHandler` do. The dashboard used to run them in parallel, with one context each; it was removed because a few small queries of one person don't need several connections. `PerformanceBehavior` warns when a request goes over 500 ms.
 
 ## Query shape
 
@@ -33,7 +33,8 @@ Coinly is single-tenant per user: wallets, categories, methods, transactions, bu
 
 What was spent and what was set aside is never stored. Use the shared queries, so that two endpoints can't show different figures:
 
-- `GetSpendingAsync` (`Budgets/SpendingExtensions.cs`): paid and pending expenses by **purchase date**, grouped by subcategory and currency. The monthly summary still counts by payment date.
+- `GetPurchases` (`Budgets/SpendingExtensions.cs`): the paid and pending expenses of a date range, by **purchase date**. The dashboard groups them by category, and `GetSpendingAsync` by subcategory.
+- `GetSpendingAsync` (`Budgets/SpendingExtensions.cs`): those purchases, added up by subcategory and currency.
 - `MonthlySpending.Allocate`: puts each sum in one place only: its budget, occasional spending, or unbudgeted. What was in force that month goes before the current type of the subcategory.
 - `GetSavingsMovementsAsync` (`SavingsContributions/SavingsMovementExtensions.cs`): what came into each savings wallet from daily wallets and incomes, and what went back to daily wallets.
 - `InForceIn(dateRange)` (`Abstractions/Data/RecurringAmountExtensions.cs`): the recurring amounts in force in a month or a year. Their `Amounts` are owned, so they load without `Include`.

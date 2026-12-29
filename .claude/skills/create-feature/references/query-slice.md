@@ -14,7 +14,7 @@ src/Aurora.Coinly.Application/{Feature}/
     └── {Entity}SummaryResponse.cs       ← one item of the list, with its nested records
 ```
 
-`Users/GetUserById` (`UserProfileResponse`), and `GetById` and `GetList` of Categories, Methods, Wallets, Transactions, Budgets and AnnualGoals (`CategoryResponse`, `CategorySummaryResponse`) follow this shape. Summary and Dashboard still return a `{Entity}Model` shared one level up, with a `ToModel()` extension: move a feature to per-use-case responses when you change its queries, not in an unrelated change.
+`Users/GetUserById` (`UserProfileResponse`), and `GetById` and `GetList` of Categories, Methods, Wallets, Transactions, Budgets and AnnualGoals (`CategoryResponse`, `CategorySummaryResponse`) follow this shape, and so do the queries that aren't about one entity (`Dashboard/Get`, `MonthlyPlan/Get`).
 
 **Queries are validated like commands.** `ValidationBehavior.QueryHandler<,>` decorates `IQueryHandler<,>` (`Application/DependencyInjection.cs`), so a `{UseCase}Validator` runs before the handler and a failure returns a `ValidationError` (400). Write one only when the query has input rules beyond route constraints and model binding (`GetWalletHistoryValidator`: `DateTo >= DateFrom`). A handler that builds a value object still checks the factory's `Result` (`DateRange.Create`).
 

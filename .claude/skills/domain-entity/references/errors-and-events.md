@@ -49,7 +49,7 @@ public static class {Entity}Errors
 
 ## Domain events
 
-Each event has **its own file** in the `Events/` folder of its aggregate, with the matching namespace (`Transactions/Events/TransactionPaidEvent.cs`). Moving or renaming one breaks its pending outbox messages. Each is a `sealed class` inheriting `DomainEvent`, which supplies `Id` and `OccurredOnUtc`. The name ends with `Event` — the architecture tests check both.
+Each event has **its own file** in the `Events/` folder of its aggregate, with the matching namespace (`Users/Events/UserCreatedDomainEvent.cs`). Moving or renaming one breaks its pending outbox messages. Each is a `sealed class` inheriting `DomainEvent`, which supplies `Id` and `OccurredOnUtc`. The name ends with `Event` — the architecture tests check both.
 
 Events carry **ids and simple values, never entity instances**. The event is serialized into the outbox and read back later, possibly after the entity changed; an entity in the payload is a stale snapshot and drags its whole graph into the JSON.
 

@@ -32,7 +32,7 @@ Presenta en el chat, siguiendo `docs/templates/story.md`:
    - Describen comportamiento **observable**: lo que el usuario ve o recibe, incluido un 400 o un 404.
    - No describen implementación: nada de clases, tablas, eventos ni consultas.
    - Incluye al menos un caso de error cuando aplique (saldo insuficiente, monedas distintas, un wallet eliminado). Si la historia recibe el id de un recurso, uno de los casos es que sea de otro usuario: recibe un 404, igual que si no existiera.
-   - Si el resultado aparece en otra parte (el resumen mensual, el periodo de un presupuesto), no exijas que sea inmediato: esos efectos llegan unos segundos después.
+   - Las cifras del dashboard, los presupuestos y el plan cambian al momento. Solo si el resultado llega por un evento de dominio (hoy no hay ninguno) no exijas que sea inmediato.
 3. **Notas:** lo que queda fuera y las dependencias. "Ninguna" si no hay.
 4. **Registro en Flowboard:**
    - título de hasta 200 caracteres, como resumen y no como la frase "Como…";

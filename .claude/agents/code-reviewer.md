@@ -35,7 +35,7 @@ Dependencies point inward. `test/Aurora.Coinly.ArchitectureTests` already enforc
 
 - **Result pattern**: business operations return `Result` / `Result<T>` and never throw for business errors. Use `Result.Ok()` / `Result.Fail()` with `BaseError` factory methods (`Failure`, `Validation`, `NotFound`, `Conflict`, plus `Unauthorized` for authentication failures; another user's row is `NotFound`, not `Forbidden`). Exception: a domain event handler throws `AuroraCoinlyException` when the command it delegates to fails, so the outbox records the error.
 - **Entities**: `sealed`, inherit `BaseEntity`, private parameterless constructor `private X() : base(Guid.NewGuid())`, created through `public static Create(...)`. Mutating methods return `Result` / `Result<T>`. No public setters. Collections exposed as `IReadOnlyCollection<T>` over a private backing field, never as a mutable `List<T>` or `ICollection<T>`.
-- **Domain events**: `sealed class` inheriting `DomainEvent`, suffix `Event` (`TransactionPaidEvent`), one file per event in `{Aggregate}/Events/`, never `sealed record`. Raised by the aggregate (`AddDomainEvent`), never by a handler.
+- **Domain events**: `sealed class` inheriting `DomainEvent`, suffix `Event` (`UserCreatedDomainEvent`), one file per event in `{Aggregate}/Events/`, never `sealed record`. Raised by the aggregate (`AddDomainEvent`), never by a handler.
 - **Time**: handlers use `IDateTimeService` (`UtcNow`, `Today`), never `DateTime.UtcNow`. Entities receive timestamps as parameters (`DomainEvent.OccurredOnUtc` is the existing exception).
 - **Password hashing**: always through `IPasswordHasher`, never inline.
 - **Naming enforced by architecture tests**: `{X}Command` / `{X}Query`, handled by `{X}Handler` and validated by `{X}Validator` (`CreateWalletCommand` → `CreateWalletHandler`, `CreateWalletValidator`); handlers and validators `internal sealed`; endpoints `public sealed`.
@@ -51,7 +51,7 @@ Dependencies point inward. `test/Aurora.Coinly.ArchitectureTests` already enforc
 - `Aurora.Coinly.Domain.csproj` gets no new `ProjectReference` or `PackageReference`.
 
 **Application purity**
-- Handlers depend on `ICoinlyDbContext` / `ICoinlyDbContextFactory`, never on `ApplicationDbContext` or `DbContext`.
+- Handlers depend on `ICoinlyDbContext`, never on `ApplicationDbContext` or `DbContext`.
 - EF query operators (`Include`, `AsNoTracking`, `SingleOrDefaultAsync`) on `ICoinlyDbContext`'s `DbSet`s are the accepted style: there is **no repository pattern**, do not flag them. Flag only `Migrate`, `Database.*`, EF attributes, or Infrastructure types leaking into Application.
 - No ASP.NET types: no `IActionResult`, `HttpContext`, `IHttpContextAccessor`, `IResult`, `StatusCodes`, `IFormFile`.
 

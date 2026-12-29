@@ -121,12 +121,10 @@ result.Error.Should().Be(WalletErrors.InsufficientFunds);
 `AssertDomainEventWasPublished<T>(entity)` (from `BaseTest`) asserts the event exists and is unique, then returns it — use the return value to check the payload:
 
 ```csharp
-var result = transaction.Pay(wallet, paymentDate, updatedOnUtc);
+var user = UserData.GetUser();
 
-result.IsSuccessful.Should().BeTrue();
-
-var domainEvent = AssertDomainEventWasPublished<TransactionPaidEvent>(transaction);
-domainEvent.TransactionId.Should().Be(transaction.Id);
+var domainEvent = AssertDomainEventWasPublished<UserCreatedDomainEvent>(user);
+domainEvent.UserId.Should().Be(user.Id);
 ```
 
 ### 4. No mocking

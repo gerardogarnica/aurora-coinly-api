@@ -2123,7 +2123,7 @@ git commit -m "Remove the monthly summary table"
 
 Quita lo que describía el resumen mensual, la factoría de contextos y el total en USD, y recoge lo que sirve para lo siguiente: las cifras se calculan al consultar, las consultas van en secuencia y hoy ningún evento tiene manejador.
 
-- [ ] Actualizar la documentación. Los `diff` van sin contexto: cada bloque sustituye las líneas con `-` por las líneas con `+`
+- [x] Actualizar la documentación. Los `diff` van sin contexto: cada bloque sustituye las líneas con `-` por las líneas con `+`
 
 `.claude/agents/code-reviewer.md` (cambios):
 
@@ -2349,9 +2349,11 @@ Quita lo que describía el resumen mensual, la factoría de contextos y el total
 +- **Reports**: Income and expenses month by month, period comparisons, and projections.
 ```
 
-- [ ] Comprobar que no quedan nombres antiguos: `grep -rnE 'MonthlySummar|TransactionPaid|TransactionUnpaid|DashboardSummary|ICoinlyDbContextFactory|RecalculateMonth' README.md CLAUDE.md .claude src test --include=*.md --include=*.cs | grep -vE '/obj/|Migrations/'` → sin resultados
-- [ ] Ver pasar todos los tests: `dotnet build "Aurora Coinly.slnx"` → 0 errores y 0 warnings; `dotnet test "Aurora Coinly.slnx" --no-build` → 844 tests, 0 fallos
-- [ ] Commit: `Document the dashboard redesign` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+> Desviación: se corrigen también dos menciones que el plan no recogía, en ficheros de esta tarea: la fila de `ef-core-queries.md` en la tabla de rules de `CLAUDE.md` ("parallel queries with the factory") y "summaries" en la lista de datos con `UserId` de `ef-core-queries.md`.
+
+- [x] Comprobar que no quedan nombres antiguos: `grep -rnE 'MonthlySummar|TransactionPaid|TransactionUnpaid|DashboardSummary|ICoinlyDbContextFactory|RecalculateMonth' README.md CLAUDE.md .claude src test --include=*.md --include=*.cs | grep -vE '/obj/|Migrations/'` → sin resultados
+- [x] Ver pasar todos los tests: `dotnet build "Aurora Coinly.slnx"` → 0 errores y 0 warnings; `dotnet test "Aurora Coinly.slnx" --no-build` → 844 tests, 0 fallos
+- [x] Commit: `Document the dashboard redesign` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add .claude/agents/code-reviewer.md
