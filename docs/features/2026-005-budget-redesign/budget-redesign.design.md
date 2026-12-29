@@ -305,7 +305,7 @@ Un solo guardado en todos. Terminar y eliminar lo que se queda sin meses está e
 | Categoría | Fijo | Variable | Ocasional |
 |---|---|---|---|
 | Vivienda | Arriendo, Hipoteca, Alícuota, Seguro de vivienda | Jardín y limpieza | Mantenimiento y reparaciones, Impuestos y tasas |
-| Servicios básicos | Luz, Agua, Internet, Telefonía | Gas | — |
+| Servicios básicos | Internet, Telefonía | Luz, Agua, Gas | — |
 | Víveres | — | Todas | — |
 | Restaurantes y delivery | — | Todas | — |
 | Transporte y vehículos | Seguro de vehículo | Combustible, Parqueo y peajes, Taxis y apps, Transporte público | Mantenimiento y reparaciones, Tasas, Multas |

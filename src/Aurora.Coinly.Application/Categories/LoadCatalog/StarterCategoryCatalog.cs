@@ -26,8 +26,8 @@ internal static class StarterCategoryCatalog
             "plug",
             "#F59E0B",
             [
-                new("Luz", BudgetType.Fixed),
-                new("Agua", BudgetType.Fixed),
+                new("Luz", BudgetType.Variable),
+                new("Agua", BudgetType.Variable),
                 new("Gas", BudgetType.Variable),
                 new("Internet", BudgetType.Fixed),
                 new("Telefonía", BudgetType.Fixed),
