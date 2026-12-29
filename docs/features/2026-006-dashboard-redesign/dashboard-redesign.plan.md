@@ -1747,7 +1747,7 @@ git commit -m "Replace the dashboard endpoint and remove the old summary query"
 
 Se eliminan el recálculo, los dos manejadores de eventos que lo lanzaban y la consulta anual, que no tenía endpoint. Con ellos desaparecen los únicos `IDomainEventHandler<>`, y dos tests de arquitectura exigían al menos uno. La tabla y el agregado siguen hasta la tarea 8.
 
-- [ ] Borrar el recálculo, los manejadores, la consulta anual y sus tests
+- [x] Borrar el recálculo, los manejadores, la consulta anual y sus tests
 
 ```bash
 git rm src/Aurora.Coinly.Application/Summary/GetListByYear/GetSummaryListByYearHandler.cs
@@ -1760,7 +1760,7 @@ git rm src/Aurora.Coinly.Application/Transactions/UndoPayment/UpdateSummaryOnTra
 git rm test/Aurora.Coinly.Application.UnitTests/Summary/RecalculateMonth/RecalculateMonthlySummaryHandlerTests.cs
 ```
 
-- [ ] Quitar lo que los nombraba
+- [x] Quitar lo que los nombraba
 
 `src/Aurora.Coinly.Application/Abstractions/Data/ICoinlyDbContext.cs` (cambios):
 
@@ -1790,8 +1790,8 @@ git rm test/Aurora.Coinly.Application.UnitTests/Summary/RecalculateMonth/Recalcu
  global using FluentValidation;
 ```
 
-- [ ] Ver fallar los tests de arquitectura: `dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.ArchitectureTests --no-build` → 2 fallos, `DomainEventHandlers_Should_BeSealed` y `DomainEventHandlers_Should_HaveEventHandlerSuffix`, con `should not be empty but was`
-- [ ] Aceptar que un evento no tenga manejadores. El resto de selectores sigue exigiendo al menos un tipo
+- [x] Ver fallar los tests de arquitectura: `dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.ArchitectureTests --no-build` → 2 fallos, `DomainEventHandlers_Should_BeSealed` y `DomainEventHandlers_Should_HaveEventHandlerSuffix`, con `should not be empty but was`
+- [x] Aceptar que un evento no tenga manejadores. El resto de selectores sigue exigiendo al menos un tipo
 
 `test/Aurora.Coinly.ArchitectureTests/ApplicationLayerTests.cs` (cambios):
 
@@ -1843,8 +1843,8 @@ git rm test/Aurora.Coinly.Application.UnitTests/Summary/RecalculateMonth/Recalcu
          PredicateList validators = Types.InAssembly(ApplicationAssembly)
 ```
 
-- [ ] Ver pasar todos los tests: `dotnet build "Aurora Coinly.slnx"` → 0 errores y 0 warnings; `dotnet test "Aurora Coinly.slnx" --no-build` → 846 tests, 0 fallos
-- [ ] Commit: `Stop storing the monthly summary` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan). Los borrados ya quedaron añadidos con `git rm`
+- [x] Ver pasar todos los tests: `dotnet build "Aurora Coinly.slnx"` → 0 errores y 0 warnings; `dotnet test "Aurora Coinly.slnx" --no-build` → 846 tests, 0 fallos
+- [x] Commit: `Stop storing the monthly summary` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan). Los borrados ya quedaron añadidos con `git rm`
 
 ```bash
 git add src/Aurora.Coinly.Application/Abstractions/Data/ICoinlyDbContext.cs

@@ -7,7 +7,6 @@ public interface ICoinlyDbContext : IAsyncDisposable
     DbSet<Category> Categories { get; }
     DbSet<Subcategory> Subcategories { get; }
     DbSet<ExpectedIncome> ExpectedIncomes { get; }
-    DbSet<MonthlySummary> MonthlySummaries { get; }
     DbSet<PaymentMethod> PaymentMethods { get; }
     DbSet<SavingsContribution> SavingsContributions { get; }
     DbSet<Transaction> Transactions { get; }
