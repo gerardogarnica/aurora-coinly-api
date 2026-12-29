@@ -52,14 +52,15 @@ internal static class DashboardQueryData
     public static Category GetCategory(
         string name,
         TransactionType type = TransactionType.Expense,
-        Guid? userId = null) => Category.Create(
+        Guid? userId = null,
+        string subcategoryName = "General") => Category.Create(
             userId ?? UserId,
             name,
             type,
             Icon.Create(IconValue).Value,
             Color.Create(ColorValue).Value,
             null,
-            [("General", type is TransactionType.Expense ? BudgetType.Variable : null)],
+            [(subcategoryName, type is TransactionType.Expense ? BudgetType.Variable : null)],
             UtcNow).Value;
 
     public static Transaction GetExpense(
@@ -76,6 +77,22 @@ internal static class DashboardQueryData
             new Money(amount, Currency.FromCode(currencyCode)),
             paymentMethod,
             null,
+            null,
+            UtcNow).Value;
+
+    public static Transaction GetIncome(
+        Category category,
+        Wallet wallet,
+        decimal amount,
+        DateOnly date) => Transaction.Create(
+            category.UserId,
+            TransactionType.Income,
+            "Sueldo",
+            category.Subcategories.First(),
+            date,
+            new Money(amount, wallet.Balance.Currency),
+            null,
+            wallet,
             null,
             UtcNow).Value;
 

@@ -8,6 +8,7 @@ public sealed class GetDashboardHandlerTests
     private static readonly DateOnly PurchaseDate = new(2027, 3, 2);
 
     private readonly ICoinlyDbContext _dbContext = Substitute.For<ICoinlyDbContext>();
+    private readonly IDateTimeService _dateTimeService = Substitute.For<IDateTimeService>();
     private readonly List<Wallet> _wallets = [];
     private readonly List<Transaction> _transactions = [];
     private readonly List<Category> _categories = [];
@@ -20,13 +21,12 @@ public sealed class GetDashboardHandlerTests
     {
         IUserContext userContext = Substitute.For<IUserContext>();
         userContext.UserId.Returns(DashboardQueryData.UserId);
-        IDateTimeService dateTimeService = Substitute.For<IDateTimeService>();
-        dateTimeService.Today.Returns(Today);
+        _dateTimeService.Today.Returns(Today);
         _dbContext.Seed(c => c.Wallets, _wallets);
         _dbContext.Seed(c => c.Transactions, _transactions);
         _dbContext.Seed(c => c.Categories, _categories);
         _food = AddCategory("Alimentación");
-        _handler = new GetDashboardHandler(_dbContext, userContext, dateTimeService);
+        _handler = new GetDashboardHandler(_dbContext, userContext, _dateTimeService);
     }
 
     [Fact]
@@ -192,6 +192,163 @@ public sealed class GetDashboardHandlerTests
         // Assert
         dashboard.Currencies.Should().BeEmpty();
         dashboard.Wallets.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Should_AddUpPurchasesByCategory_When_SomeAreStillPending()
+    {
+        // Arrange
+        PaymentMethod cash = DashboardQueryData.GetCashMethod(AddWallet("Efectivo", 1000m));
+        Category transport = AddCategory("Transporte");
+        AddExpense(60m, cash, category: transport);
+        AddExpense(200m, cash);
+        AddExpense(100m, _visa);
+        AddExpense(500m, _visa).Void(Today, DashboardQueryData.UtcNow);
+        _transactions.Add(DashboardQueryData.GetPlanned(_food, "Cena", 40m, Today));
+        _transactions.Add(DashboardQueryData.GetIncome(AddCategory("Salario", TransactionType.Income), _wallets[0], 900m, Today));
+
+        // Act
+        DashboardResponse dashboard = await GetDashboardAsync();
+
+        // Assert
+        DashboardCurrencyResponse usd = dashboard.Currencies.Should().ContainSingle().Subject;
+        usd.Spent.Should().Be(360m);
+        usd.Categories.Should().Equal(
+            new DashboardCategorySpendingResponse(
+                _food.Id,
+                "Alimentación",
+                DashboardQueryData.IconValue,
+                DashboardQueryData.ColorValue,
+                300m),
+            new DashboardCategorySpendingResponse(
+                transport.Id,
+                "Transporte",
+                DashboardQueryData.IconValue,
+                DashboardQueryData.ColorValue,
+                60m));
+    }
+
+    [Fact]
+    public async Task Should_CountByPurchaseDate_When_AnExpenseIsPaidInOtherMonth()
+    {
+        // Arrange
+        Wallet bank = AddWallet("Banco", 1000m);
+        AddExpense(90m, _visa, new DateOnly(2027, 2, 28)).Pay(bank, Today, DashboardQueryData.UtcNow);
+        AddExpense(30m, _visa, new DateOnly(2027, 3, 1)).Pay(bank, Today, DashboardQueryData.UtcNow);
+        AddExpense(20m, _visa, new DateOnly(2027, 3, 31));
+        AddExpense(70m, _visa, new DateOnly(2027, 4, 1));
+
+        // Act
+        DashboardResponse dashboard = await GetDashboardAsync();
+
+        // Assert
+        dashboard.Currencies.Should().ContainSingle().Which.Spent.Should().Be(50m);
+    }
+
+    [Fact]
+    public async Task Should_ShowEveryCategory_When_ThereAreManyAndOneIsArchived()
+    {
+        // Arrange
+        for (int i = 1; i <= 14; i++)
+        {
+            AddExpense(i, _visa, category: AddCategory($"Categoría {i:00}"));
+        }
+
+        _categories[^1].Archive(DashboardQueryData.UtcNow);
+
+        // Act
+        DashboardResponse dashboard = await GetDashboardAsync();
+
+        // Assert
+        DashboardCurrencyResponse usd = dashboard.Currencies.Should().ContainSingle().Subject;
+        usd.Spent.Should().Be(105m);
+        usd.Categories.Should().HaveCount(14);
+        usd.Categories.First().Name.Should().Be("Categoría 14");
+    }
+
+    [Fact]
+    public async Task Should_CountInTheNewCategory_When_ASubcategoryWasMoved()
+    {
+        // Arrange
+        Category vehicle = AddCategory("Vehículo");
+        Category transport = DashboardQueryData.GetCategory("Transporte", subcategoryName: "Peajes");
+        _categories.Add(transport);
+        AddExpense(10m, _visa, category: transport);
+        transport.MoveSubcategory(transport.Subcategories.First().Id, vehicle, DashboardQueryData.UtcNow);
+
+        // Act
+        DashboardResponse dashboard = await GetDashboardAsync();
+
+        // Assert
+        dashboard.Currencies.Should().ContainSingle()
+            .Which.Categories.Should().ContainSingle()
+            .Which.CategoryId.Should().Be(vehicle.Id);
+    }
+
+    [Fact]
+    public async Task Should_SeparateSpendingByCurrency_When_ACategoryHasTwo()
+    {
+        // Arrange
+        PaymentMethod cash = DashboardQueryData.GetCashMethod(AddWallet("Euros", 100m, "EUR"));
+        AddWallet("Banco", 1000m);
+        AddExpense(25m, cash, currencyCode: "EUR");
+        AddExpense(360m, _visa);
+
+        // Act
+        DashboardResponse dashboard = await GetDashboardAsync();
+
+        // Assert
+        dashboard.Currencies.Select(x => (x.Currency, x.Spent)).Should().Equal(("EUR", 25m), ("USD", 360m));
+        dashboard.Currencies.Should().OnlyContain(x => x.Categories.Single().CategoryId == _food.Id);
+    }
+
+    [Fact]
+    public async Task Should_ShowACurrency_When_ItOnlyHasSpending()
+    {
+        // Arrange: the wallet it was paid from is archived
+        Wallet cash = DashboardQueryData.GetWallet("Euros", 25m, "EUR");
+        AddExpense(25m, DashboardQueryData.GetCashMethod(cash), currencyCode: "EUR");
+
+        // Act
+        DashboardResponse dashboard = await GetDashboardAsync();
+
+        // Assert
+        DashboardCurrencyResponse eur = dashboard.Currencies.Should().ContainSingle().Subject;
+        (eur.Currency, eur.Balance, eur.Owed, eur.Spent).Should().Be(("EUR", 0m, 0m, 25m));
+    }
+
+    [Fact]
+    public async Task Should_ShowZeroSpent_When_NothingWasBoughtThisMonth()
+    {
+        // Arrange
+        AddWallet("Banco", 100m);
+
+        // Act
+        DashboardResponse dashboard = await GetDashboardAsync();
+
+        // Assert
+        DashboardCurrencyResponse usd = dashboard.Currencies.Should().ContainSingle().Subject;
+        usd.Spent.Should().Be(0m);
+        usd.Categories.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Should_UseTheMonthOfTheLocalDate_When_ItIsAlreadyOtherMonthInUtc()
+    {
+        // Arrange
+        _dateTimeService.Today.Returns(new DateOnly(2027, 4, 1));
+        AddExpense(80m, _visa, new DateOnly(2027, 3, 31));
+        AddExpense(15m, _visa, new DateOnly(2027, 4, 1));
+
+        // Act
+        DashboardResponse local = await GetDashboardAsync(new DateOnly(2027, 3, 31));
+        DashboardResponse utc = await GetDashboardAsync();
+
+        // Assert
+        local.Today.Should().Be(new DateOnly(2027, 3, 31));
+        local.Currencies.Should().ContainSingle().Which.Spent.Should().Be(80m);
+        utc.Today.Should().Be(new DateOnly(2027, 4, 1));
+        utc.Currencies.Should().ContainSingle().Which.Spent.Should().Be(15m);
     }
 
     private async Task<DashboardResponse> GetDashboardAsync(DateOnly? today = null)

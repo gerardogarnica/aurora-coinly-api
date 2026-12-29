@@ -814,7 +814,7 @@ git commit -m "Show what is left in each currency after the credit debt"
 
 COI-26. Reutiliza `GetPurchases`, la consulta de los presupuestos, para que el dashboard, los presupuestos y el plan cuenten las mismas compras.
 
-- [ ] Escribir los tests que fallan
+- [x] Escribir los tests que fallan
 
 `test/Aurora.Coinly.Application.UnitTests/Dashboard/DashboardQueryData.cs` (cambios):
 
@@ -1055,8 +1055,8 @@ COI-26. Reutiliza `GetPurchases`, la consulta de los presupuestos, para que el d
          Result<DashboardResponse> result = await _handler.Handle(new GetDashboardQuery(today), CancellationToken.None);
 ```
 
-- [ ] Verlos fallar: `dotnet build "Aurora Coinly.slnx"` → no compila: `CS0246`, `CS1061`, `CS1503`
-- [ ] Implementar
+- [x] Verlos fallar: `dotnet build "Aurora Coinly.slnx"` → no compila: `CS0246`, `CS1061`, `CS1503`
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Dashboard/Get/DashboardResponse.cs` (cambios):
 
@@ -1205,9 +1205,9 @@ COI-26. Reutiliza `GetPurchases`, la consulta de los presupuestos, para que el d
  }
 ```
 
-- [ ] Verlos pasar: `dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "*.Dashboard.Get.*"` → 23 tests, 0 fallos
-- [ ] Ver pasar todos los tests: `dotnet build "Aurora Coinly.slnx"` → 0 errores y 0 warnings; `dotnet test "Aurora Coinly.slnx" --no-build` → 853 tests, 0 fallos
-- [ ] Commit: `Show the spending of the month by purchase date` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
+- [x] Verlos pasar: `dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "*.Dashboard.Get.*"` → 23 tests, 0 fallos
+- [x] Ver pasar todos los tests: `dotnet build "Aurora Coinly.slnx"` → 0 errores y 0 warnings; `dotnet test "Aurora Coinly.slnx" --no-build` → 853 tests, 0 fallos
+- [x] Commit: `Show the spending of the month by purchase date` con los ficheros de la tarea y este plan (autorizado por la aprobación del plan)
 
 ```bash
 git add src/Aurora.Coinly.Application/Dashboard/Get/DashboardResponse.cs
