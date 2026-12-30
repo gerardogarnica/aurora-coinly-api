@@ -62,7 +62,7 @@
 - Modificar: `src/Aurora.Coinly.Application/DependencyInjection.cs`
 - Test, crear: `test/Aurora.Coinly.Application.UnitTests/Abstractions/Behaviors/ConcurrencyBehaviorTests.cs`
 
-- [ ] Escribir los tests que fallan
+- [x] Escribir los tests que fallan
 
 `test/Aurora.Coinly.Application.UnitTests/Abstractions/Behaviors/ConcurrencyBehaviorTests.cs`:
 
@@ -184,7 +184,7 @@ public sealed class ConcurrencyBehaviorTests
 }
 ```
 
-- [ ] Crear el error y un comportamiento que todavía no captura nada, para que compile
+- [x] Crear el error y un comportamiento que todavía no captura nada, para que compile
 
 `src/Aurora.Coinly.Application/Abstractions/Data/ConcurrencyErrors.cs`:
 
@@ -226,8 +226,8 @@ internal static class ConcurrencyBehavior
 }
 ```
 
-- [ ] Verlo fallar: `dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "Aurora.Coinly.Application.UnitTests.Abstractions.Behaviors.ConcurrencyBehaviorTests"`. Fallan 2 de 6, los dos `Should_ReturnConcurrentUpdateError_*`, con `DbUpdateConcurrencyException`.
-- [ ] Implementar
+- [x] Verlo fallar: `dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.Application.UnitTests --no-build --filter-class "Aurora.Coinly.Application.UnitTests.Abstractions.Behaviors.ConcurrencyBehaviorTests"`. Fallan 2 de 6, los dos `Should_ReturnConcurrentUpdateError_*`, con `DbUpdateConcurrencyException`.
+- [x] Implementar
 
 `src/Aurora.Coinly.Application/Abstractions/Behaviors/ConcurrencyBehavior.cs`:
 
@@ -294,9 +294,9 @@ Se registra antes que `ValidationBehavior`: Scrutor envuelve en el orden de regi
          services.Decorate(typeof(ICommandHandler<,>), typeof(ValidationBehavior.CommandHandler<,>));
 ```
 
-- [ ] Verlo pasar con los mismos comandos: 6 de 6
-- [ ] `dotnet test test/Aurora.Coinly.ArchitectureTests --no-build`
-- [ ] Commit: `Return a conflict when another request changed the same data` con los cuatro ficheros y este plan
+- [x] Verlo pasar con los mismos comandos: 6 de 6
+- [x] `dotnet test test/Aurora.Coinly.ArchitectureTests --no-build`
+- [x] Commit: `Return a conflict when another request changed the same data` con los cuatro ficheros y este plan
 
 ### Tarea 2: el perfil usa el error común
 
