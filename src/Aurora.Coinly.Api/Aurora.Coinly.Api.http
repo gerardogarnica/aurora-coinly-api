@@ -1,4 +1,4 @@
-@host = http://localhost:5000/aurora/coinly
+@host = http://localhost:5000/api/v1/coinly
 @token = <accessToken devuelto por auth/login>
 @categoryId = <id de una categoría de gasto>
 @subcategoryId = <id de una subcategoría de esa categoría>

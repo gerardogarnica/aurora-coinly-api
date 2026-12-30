@@ -21,17 +21,19 @@ builder.Services
 
 var app = builder.Build();
 
-RouteGroupBuilder routeGroup = app
-    .MapGroup("aurora/coinly/");
-
+RouteGroupBuilder routeGroup = app.MapGroup("/api/v1/coinly");
 app.MapEndpoints(routeGroup);
+
 app.MapHealthCheckEndpoints();
 
-app.UseSwagger();
-app.UseSwaggerUI(options =>
+if (app.Environment.IsDevelopment() || app.Environment.IsStaging())
 {
-    options.DocumentTitle = "Coinly API";
-});
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.DocumentTitle = "Coinly API";
+    });
+}
 
 if (app.Configuration.GetValue("Database:ApplyMigrationsOnStartup", true))
 {
@@ -40,7 +42,10 @@ if (app.Configuration.GetValue("Database:ApplyMigrationsOnStartup", true))
 
 await app.SeedBootstrapUserAsync();
 
-app.UseHttpsRedirection();
+if (app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseCors(CorsExtensions.FrontendPolicy);
 
