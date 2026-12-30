@@ -1,4 +1,6 @@
-﻿using Aurora.Coinly.Api.Middlewares;
+﻿using Aurora.Coinly.Api.Extensions;
+using Aurora.Coinly.Api.Middlewares;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Npgsql;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
@@ -73,7 +75,12 @@ internal static class DependencyInjection
 
     internal static WebApplicationBuilder AddHealthCheckServices(this WebApplicationBuilder builder)
     {
-        builder.Services.AddHealthChecks();
+        builder.Services
+            .AddHealthChecks()
+            .AddCheck(
+                HealthCheckExtensions.SelfCheckName,
+                () => HealthCheckResult.Healthy(),
+                [HealthCheckExtensions.LiveTag]);
 
         return builder;
     }
