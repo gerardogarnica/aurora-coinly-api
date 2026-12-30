@@ -1,5 +1,4 @@
 ﻿using Microsoft.IdentityModel.JsonWebTokens;
-using System.Security.Claims;
 
 namespace Aurora.Coinly.Infrastructure.Authentication;
 

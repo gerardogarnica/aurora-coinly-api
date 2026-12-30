@@ -1,7 +1,4 @@
-﻿using Aurora.Coinly.Infrastructure.Database;
-using Microsoft.EntityFrameworkCore;
-
-namespace Aurora.Coinly.Api.Extensions;
+﻿namespace Aurora.Coinly.Api.Extensions;
 
 internal static class MigrationServiceExtensions
 {

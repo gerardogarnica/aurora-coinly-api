@@ -77,13 +77,13 @@ public sealed class {Entity}AmountChangedEvent(Guid {entity}Id, Guid userId, Mon
 }
 ```
 
-Carry the `UserId` whenever the handler will need it: event handlers run inside the outbox job, where there is no `IUserContext`. Small value objects like `Money` are fine.
+Carry the `UserId` whenever the handler will need it: event handlers run inside the outbox job, where there is no `IUserContext`. Small value objects like `Money` are fine. Collections and any other class are not: `DomainSerializationBinder` only accepts events and value objects of Domain, and an event that carries something else fails the `SaveChanges` that raises it.
 
 ## How events get published
 
 The aggregate only *records* the event with `AddDomainEvent(...)`. Persisting and dispatching is Infrastructure's job:
 
 1. `InsertOutboxMessagesInterceptor` extracts the events on `SaveChanges` and writes them to `coinly.outbox_messages` in the same transaction.
-2. `ProcessOutboxJob` (Quartz) deserializes them and dispatches to every `IDomainEventHandler<TEvent>`.
+2. `ProcessOutboxJob` (Quartz) deserializes them and dispatches to every `IDomainEventHandler<TEvent>`. A failed message is tried again up to `Outbox:MaxAttempts` times, so a handler must be idempotent.
 
 A command handler must never publish a domain event itself — it calls the aggregate method and saves. Renaming an event class breaks pending outbox rows of the old name; see `.claude/rules/domain-events-outbox.md`.

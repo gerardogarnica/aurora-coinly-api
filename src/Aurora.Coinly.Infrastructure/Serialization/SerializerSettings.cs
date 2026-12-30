@@ -7,6 +7,7 @@ internal static class SerializerSettings
         TypeNameHandling = TypeNameHandling.All,
         MetadataPropertyHandling = MetadataPropertyHandling.ReadAhead,
         ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
+        SerializationBinder = new DomainSerializationBinder(),
         ContractResolver = new ValueObjectContractResolver()
     };
 }

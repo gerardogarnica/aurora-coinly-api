@@ -3,6 +3,7 @@ using Aurora.Coinly.Api.Endpoints;
 using Aurora.Coinly.Api.Extensions;
 using Aurora.Coinly.Application;
 using Aurora.Coinly.Infrastructure;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,7 +12,8 @@ builder
     .AddErrorHandling()
     .AddObservability()
     .AddHealthCheckServices()
-    .AddCorsServices();
+    .AddCorsServices()
+    .AddRateLimitingServices();
 
 builder.Services
     .AddApplicationServices()
@@ -20,29 +22,42 @@ builder.Services
 
 var app = builder.Build();
 
-RouteGroupBuilder routeGroup = app
-    .MapGroup("aurora/coinly/");
-
+RouteGroupBuilder routeGroup = app.MapGroup("/api/v1/coinly");
 app.MapEndpoints(routeGroup);
+
 app.MapHealthCheckEndpoints();
 
-app.UseSwagger();
-app.UseSwaggerUI(options =>
-{
-    options.DocumentTitle = "Coinly API";
-});
-
 if (app.Environment.IsDevelopment() || app.Environment.IsStaging())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.DocumentTitle = "Coinly API";
+    });
+}
+
+// ValidateOnStart only runs when the host starts, which is after the migrations and the first user.
+// Running it here keeps a wrong configuration from touching the database.
+app.Services.GetRequiredService<IStartupValidator>().Validate();
+
+if (app.Configuration.GetValue("Database:ApplyMigrationsOnStartup", true))
 {
     await app.ApplyMigrationsAsync();
 }
 
-app.UseHttpsRedirection();
+await app.SeedBootstrapUserAsync();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseCors(CorsExtensions.FrontendPolicy);
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();

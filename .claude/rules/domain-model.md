@@ -93,8 +93,8 @@ A wallet can only be archived with a zero balance and while no active method use
 - Refresh rotates the token: it revokes the presented one and issues a new one, and a revoked or expired token is rejected with `AuthenticationErrors.InvalidRefreshToken` (401). `ChangePassword` revokes every active token (`RevokeAllActiveTokens`). Revoking only stops the refresh token: an access token already issued stays valid until it expires, because nothing checks its `jti` per request.
 - Roles are owned by each user (`OwnsMany`, table `user_roles(user_id, name)`). `Role.Member`, `Role.Administrator` and `Role.All` are references only; a user gets its own instance (`Role.Member.Copy()` in `User.Create`, and `Role.FromName` returns a copy), because EF can't let one owned instance belong to two users. Compare roles by `Name`, never by reference, as `IsAdministrator` does. Every new user is a `Member`; there is no method to assign other roles and no role-based authorization.
 - `IsActive` starts `true`; Login, Refresh and ChangePassword refuse an inactive user. Nothing deactivates a user yet.
-- There is no registration endpoint: users can't be created through the API.
+- There is no registration endpoint: users can't be created through the API. The first one is seeded on startup from the `Bootstrap` section (`startup-and-migrations.md`).
 
 ## Domain events
 
-`sealed class` inheriting `DomainEvent`, suffix `Event`, one file per event in `{Aggregate}/Events/` (namespace `Aurora.Coinly.Domain.{Aggregate}.Events`), as `Transactions` and `Users` do. Carry ids and simple values (`Guid`, `DateOnly`, `bool`, `Money`), never entities. Moving or renaming one breaks its pending outbox messages. See `domain-events-outbox.md`.
+`sealed class` inheriting `DomainEvent`, suffix `Event`, one file per event in `{Aggregate}/Events/` (namespace `Aurora.Coinly.Domain.{Aggregate}.Events`), as `Users` does. Carry ids and simple values (`Guid`, `DateOnly`, `bool`, `Money`), never entities or collections: the outbox rejects them. Moving or renaming one breaks its pending outbox messages. See `domain-events-outbox.md`.

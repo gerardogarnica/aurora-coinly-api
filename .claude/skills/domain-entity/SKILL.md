@@ -30,6 +30,8 @@ Once the entity exists, continue with the `create-feature` skill for the use cas
    dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api
    ```
 
+   Never leave this step out: a model change without its migration stops the API on startup in every environment, and no test catches it.
+
 8. **Write the tests** with the `unit-testing` skill: `{Aggregate}Data.cs` builder and `{Aggregate}Tests.cs`.
 9. **Verify** — run `dotnet test "Aurora Coinly.slnx"`. It builds the solution (warnings are errors here) and runs every test project. The architecture tests check that the entity is `sealed`, has a private parameterless constructor and a public static `Create`, and that its events are `sealed` with the `Event` suffix. The entity is done only when it exits with 0.
 

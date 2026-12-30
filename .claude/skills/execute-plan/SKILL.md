@@ -50,7 +50,7 @@ Las desviaciones que el usuario apruebe quedan anotadas en el plan.
 ## 5. Verificación
 
 - Al terminar cada capa y al final: `dotnet test "Aurora Coinly.slnx"` (compila la solución y ejecuta todos los proyectos de tests). Solo vale si sale con 0; con 8 no se ejecutó ninguna prueba.
-- Si cambió el modelo de EF: `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api`, con el build al día.
+- Si cambió el modelo de EF: `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api`, con el build al día. Un cambio del modelo sin su migración impide que la API arranque, y ningún test lo detecta.
 - Al final, el agente `code-reviewer`, con la lista de ficheros del plan, el spec y lo que está fuera de alcance. Verifica cada hallazgo antes de aceptarlo. Corrige los errores propios **sin hacer commit** (la aprobación del plan solo cubre un commit por tarea) y pregunta al usuario si los commitea. Presenta las sugerencias opcionales en una tabla con tu recomendación para que el usuario elija.
 - Da al usuario los pasos de verificación manual del plan.
 
