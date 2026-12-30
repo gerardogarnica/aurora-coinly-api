@@ -24,7 +24,8 @@ La cadena es `feature → historia → spec → plan`. Cada eslabón es opcional
 
 ### Arquitectura
 - [.NET Clean Architecture — plantilla de arranque](architecture/clean-architecture-template.md)
-- ADRs: —
+- ADRs:
+  - [0001 — Aplicar las migraciones al arrancar en todos los entornos](architecture/adr/0001-apply-migrations-on-startup.md) (Aprobado)
 
 ### Features
 

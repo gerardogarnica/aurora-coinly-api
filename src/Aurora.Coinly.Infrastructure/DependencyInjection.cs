@@ -1,5 +1,6 @@
 ﻿using Aurora.Coinly.Application.Abstractions.Data;
 using Aurora.Coinly.Infrastructure.Authentication;
+using Aurora.Coinly.Infrastructure.Bootstrap;
 using Aurora.Coinly.Infrastructure.DomainEvents;
 using Aurora.Coinly.Infrastructure.Interceptors;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -20,6 +21,7 @@ public static class DependencyInjection
             .AddDomainEventsServices()
             .AddPasswordHashingServices()
             .AddEncryptionServices(configuration)
+            .AddBootstrapServices(configuration)
             .AddOutboxPatternImplementation()
             .AddQuartzServices();
 
@@ -120,6 +122,12 @@ public static class DependencyInjection
 
         services.AddTransient<EncryptionService>();
 
+        return services;
+    }
+
+    private static IServiceCollection AddBootstrapServices(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<BootstrapOptions>(configuration.GetSection(BootstrapOptions.SectionName));
         return services;
     }
 

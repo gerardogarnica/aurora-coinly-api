@@ -32,10 +32,12 @@ app.UseSwaggerUI(options =>
     options.DocumentTitle = "Coinly API";
 });
 
-if (app.Environment.IsDevelopment() || app.Environment.IsStaging())
+if (app.Configuration.GetValue("Database:ApplyMigrationsOnStartup", true))
 {
     await app.ApplyMigrationsAsync();
 }
+
+await app.SeedBootstrapUserAsync();
 
 app.UseHttpsRedirection();
 
