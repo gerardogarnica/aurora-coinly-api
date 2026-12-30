@@ -459,16 +459,16 @@ public class InfrastructureLayerTests : BaseTest
 
 Sin test: ningún proyecto comprueba la documentación de los endpoints. Se verifica en Swagger al final.
 
-- [ ] En los 13 ficheros, añadir la línea justo antes del 500. El cambio es idéntico en todos:
+- [x] En los 13 ficheros, añadir la línea justo antes del 500. El cambio es idéntico en todos:
 
 ```diff
 +            .Produces<ProblemDetails>(StatusCodes.Status409Conflict)
              .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
 ```
 
-- [ ] `grep -rl "Status409Conflict" src/Aurora.Coinly.Api/Endpoints/{Transactions,Wallets,Users} | wc -l` devuelve 13
-- [ ] `dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.ArchitectureTests --no-build`
-- [ ] Commit: `Document the conflict response of wallets and transactions` con los 13 ficheros y este plan
+- [x] `grep -rl "Status409Conflict" src/Aurora.Coinly.Api/Endpoints/{Transactions,Wallets,Users} | wc -l` devuelve 13
+- [x] `dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.ArchitectureTests --no-build`
+- [x] Commit: `Document the conflict response of wallets and transactions` con los 13 ficheros y este plan
 
 ### Tarea 5: documentación
 
