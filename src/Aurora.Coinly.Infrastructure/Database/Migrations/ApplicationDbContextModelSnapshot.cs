@@ -658,6 +658,10 @@ namespace Aurora.Coinly.Infrastructure.Database.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("outbox_id");
 
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
                     b.Property<string>("Content")
                         .IsRequired()
                         .HasMaxLength(4000)
