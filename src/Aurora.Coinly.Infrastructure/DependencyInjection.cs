@@ -6,8 +6,6 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.IdentityModel.Tokens;
-using System.Text;
 
 namespace Aurora.Coinly.Infrastructure;
 
@@ -17,22 +15,22 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration) => services
             .AddAuthenticationServices(configuration)
-            .AddEncryptionServices(configuration)
-            .AddQuartzServices()
             .AddDatabaseConfiguration(configuration)
-            .AddDomainEventsDispatcher()
+            .AddDateTimeServices()
+            .AddDomainEventsServices()
+            .AddPasswordHashingServices()
+            .AddEncryptionServices(configuration)
             .AddOutboxPatternImplementation()
-            .AddDateTimeServices();
+            .AddQuartzServices();
 
     private static IServiceCollection AddAuthenticationServices(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddHttpContextAccessor();
-        services.AddScoped<IUserContext, UserContext>();
-        services.AddSingleton<IPasswordHasher, PasswordHasher>();
-        services.AddSingleton<ITokenProvider, TokenProvider>();
-
         services.Configure<JwtAuthOptions>(configuration.GetSection(JwtAuthOptions.SectionName));
         JwtAuthOptions jwtAuthOptions = configuration.GetSection(JwtAuthOptions.SectionName).Get<JwtAuthOptions>()!;
+
+        services.AddHttpContextAccessor();
+        services.AddScoped<IUserContext, UserContext>();
+        services.AddSingleton<ITokenProvider, TokenProvider>();
 
         services
             .AddAuthentication(options =>
@@ -54,23 +52,6 @@ public static class DependencyInjection
             });
 
         services.AddAuthorization();
-
-        return services;
-    }
-
-    private static IServiceCollection AddEncryptionServices(this IServiceCollection services, IConfiguration configuration)
-    {
-        services.Configure<EncryptionOptions>(configuration.GetSection(EncryptionOptions.SectionName));
-
-        services.AddTransient<EncryptionService>();
-
-        return services;
-    }
-
-    private static IServiceCollection AddQuartzServices(this IServiceCollection services)
-    {
-        services.AddQuartz();
-        services.AddQuartzHostedService(cfg => cfg.WaitForJobsToComplete = true);
 
         return services;
     }
@@ -97,9 +78,29 @@ public static class DependencyInjection
         return services;
     }
 
-    private static IServiceCollection AddDomainEventsDispatcher(this IServiceCollection services)
+    private static IServiceCollection AddDateTimeServices(this IServiceCollection services)
+    {
+        services.TryAddSingleton<IDateTimeService, DateTimeService>();
+        return services;
+    }
+
+    private static IServiceCollection AddDomainEventsServices(this IServiceCollection services)
     {
         services.AddTransient<IDomainEventsDispatcher, DomainEventsDispatcher>();
+        return services;
+    }
+
+    private static IServiceCollection AddPasswordHashingServices(this IServiceCollection services)
+    {
+        services.AddSingleton<IPasswordHasher, PasswordHasher>();
+        return services;
+    }
+
+    private static IServiceCollection AddEncryptionServices(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<EncryptionOptions>(configuration.GetSection(EncryptionOptions.SectionName));
+
+        services.AddTransient<EncryptionService>();
 
         return services;
     }
@@ -107,14 +108,17 @@ public static class DependencyInjection
     private static IServiceCollection AddOutboxPatternImplementation(this IServiceCollection services)
     {
         services.AddOptions<OutboxOptions>().BindConfiguration("Outbox");
+
         services.ConfigureOptions<ConfigureProcessOutboxJob>();
 
         return services;
     }
 
-    private static IServiceCollection AddDateTimeServices(this IServiceCollection services)
+    private static IServiceCollection AddQuartzServices(this IServiceCollection services)
     {
-        services.TryAddSingleton<IDateTimeService, DateTimeService>();
+        services.AddQuartz();
+        services.AddQuartzHostedService(cfg => cfg.WaitForJobsToComplete = true);
+
         return services;
     }
 }

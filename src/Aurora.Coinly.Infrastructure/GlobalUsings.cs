@@ -16,3 +16,6 @@ global using Microsoft.IdentityModel.Tokens;
 global using Newtonsoft.Json;
 global using Quartz;
 global using System.Globalization;
+global using System.Security.Claims;
+global using System.Security.Cryptography;
+global using System.Text;

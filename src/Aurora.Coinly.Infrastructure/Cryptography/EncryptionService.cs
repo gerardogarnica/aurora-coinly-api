@@ -1,6 +1,4 @@
-﻿using System.Security.Cryptography;
-
-namespace Aurora.Coinly.Infrastructure.Cryptography;
+﻿namespace Aurora.Coinly.Infrastructure.Cryptography;
 
 public sealed class EncryptionService(IOptions<EncryptionOptions> options)
 {
