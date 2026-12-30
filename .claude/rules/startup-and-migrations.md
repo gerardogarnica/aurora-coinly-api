@@ -44,13 +44,13 @@ There is no registration, so `SeedBootstrapUserAsync` (`Api/Extensions/SeedingSe
 | `RateLimiting:Auth` | `RateLimitingExtensions` | `PermitLimit` (10) and `WindowInSeconds` (60), per client IP |
 | `Cors:AllowedOrigins` | `CorsExtensions.FrontendPolicy` | empty array in `appsettings.json` |
 
-- `JwtAuthOptions` and `OutboxOptions` are validated with `ValidateOnStart`, and `RateLimiting:Auth` when the services are registered: a missing or wrong value stops the API with a message that names the section, never the secret. `ValidateOnStart` runs when the host starts, after the migrations. A new options class gets the same treatment.
+- `JwtAuthOptions` and `OutboxOptions` are validated with `ValidateOnStart`, and `RateLimiting:Auth` when the services are registered: a missing or wrong value stops the API with a message that names the section, never the secret. `Program.cs` runs the `ValidateOnStart` checks (`IStartupValidator`) before the migrations, so a wrong configuration never touches the database. A new options class gets the same treatment.
 - **Behind a reverse proxy set `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`** (staging and production). Without it every request seems to come from the proxy, and all the clients share one rate limit.
 - Secrets (`Jwt:Key`, `Encryption:MasterKey`, `Bootstrap:FirstUserPassword`, the connection string password) come from user secrets locally and environment variables in staging/production (`Jwt__Key`). `appsettings.Development.json` keeps placeholders. **Never commit real values**, and never stage local changes to `appsettings.Development.json` along with feature work.
 
 ## Pipeline order
 
-`Program.cs` maps the endpoints under the `/api/v1/coinly` route group, and `/health` and `/alive` outside it. Then: Swagger (Development/Staging) → migrations → first user → `UseHttpsRedirection` (Development only: in the other environments the proxy ends TLS) → `UseCors(FrontendPolicy)` → `UseExceptionHandler` → `UseStatusCodePages` → `UseRateLimiter` → `UseAuthentication` → `UseAuthorization`. A new middleware that must see authenticated requests goes after `UseAuthentication`; one whose responses need CORS headers goes after `UseCors`, as the rate limiter does so that the browser can read a 429.
+`Program.cs` maps the endpoints under the `/api/v1/coinly` route group, and `/health` and `/alive` outside it. Then: Swagger (Development/Staging) → options validation → migrations → first user → `UseHttpsRedirection` (Development only: in the other environments the proxy ends TLS) → `UseCors(FrontendPolicy)` → `UseExceptionHandler` → `UseStatusCodePages` → `UseRateLimiter` → `UseAuthentication` → `UseAuthorization`. A new middleware that must see authenticated requests goes after `UseAuthentication`; one whose responses need CORS headers goes after `UseCors`, as the rate limiter does so that the browser can read a 429.
 
 ## Quartz
 

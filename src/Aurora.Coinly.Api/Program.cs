@@ -3,6 +3,7 @@ using Aurora.Coinly.Api.Endpoints;
 using Aurora.Coinly.Api.Extensions;
 using Aurora.Coinly.Application;
 using Aurora.Coinly.Infrastructure;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +35,10 @@ if (app.Environment.IsDevelopment() || app.Environment.IsStaging())
         options.DocumentTitle = "Coinly API";
     });
 }
+
+// ValidateOnStart only runs when the host starts, which is after the migrations and the first user.
+// Running it here keeps a wrong configuration from touching the database.
+app.Services.GetRequiredService<IStartupValidator>().Validate();
 
 if (app.Configuration.GetValue("Database:ApplyMigrationsOnStartup", true))
 {
