@@ -59,7 +59,7 @@ Handlers return `Result` / `Result<T>` (Domain `Abstractions/Result.cs`) instead
 
 - Entities inherit `BaseEntity` (Guid `Id`, domain event list), are `sealed`, have a private parameterless ctor (for EF), and are constructed only through a `public static Create(...)` factory. Behavior lives on the entity and returns `Result`.
 - Value objects are `sealed record`s that implement the marker `IValueObject`: `Money`, `Currency`, `Color`, `Icon`, `DateRange` in `Domain/Shared`, `BillingCycle` in `Domain/Methods`, and `Email` and `Password` in `Domain/Users`.
-- Domain events derive from `DomainEvent`, are `sealed`, and end with `Event` (e.g. `TransactionPaidEvent`). They go in the `Events/` folder of their aggregate, one file per event, as in `Transactions/Events/`.
+- Domain events derive from `DomainEvent`, are `sealed`, and end with `Event` (e.g. `UserCreatedDomainEvent`). They go in the `Events/` folder of their aggregate, one file per event, as in `Users/Events/`.
 - `Budget`, `AnnualGoal`, `SavingsContribution` and `ExpectedIncome` inherit `RecurringAmount` (`Domain/Shared`), the only base class between `BaseEntity` and an aggregate: a monthly amount that repeats until it changes or ends.
 
 ### Domain events via Outbox
@@ -69,12 +69,12 @@ Domain events are **not** dispatched in-process on save. Flow:
 2. `InsertOutboxMessagesInterceptor` (EF `SaveChangesInterceptor`) serializes events (Newtonsoft + `SerializerSettings.Instance`, type-name handling) into the `outbox_messages` table in the same transaction.
 3. Quartz `ProcessOutboxJob` polls (`Outbox:IntervalInSeconds`, `Outbox:BatchSize`), deserializes, and dispatches through `DomainEventsDispatcher` to all `IDomainEventHandler<T>` implementations, each in its own scope.
 
-Event handlers typically delegate to another command handler (e.g. `UpdateSummaryOnTransactionPaidEventHandler` → `RecalculateMonthlySummaryCommand`), which is how side effects like `MonthlySummary` happen. Budgets use no events: what was spent is added up on every query. They recalculate from the transactions instead of adding and subtracting, so they can run twice or out of order. Changing an event's shape affects already-persisted outbox rows.
+No event has a handler today: only `User` raises events, and the job just marks them as processed. The dashboard, the budgets and the plan of a month use no events: their figures are added up on every query. A new event handler delegates to another command handler and recalculates instead of adding and subtracting, so it can run twice or out of order. Changing an event's shape affects already-persisted outbox rows.
 
 ### Persistence
 
 - `ApplicationDbContext` uses schema `coinly`, snake_case naming (`UseSnakeCaseNamingConvention`), and applies all `IEntityTypeConfiguration` classes from `Infrastructure/Configurations`.
-- Application code depends on `ICoinlyDbContext` (scoped, one context per request). For handlers that need parallel queries, use `ICoinlyDbContextFactory.CreateDbContextAsync` to get independent contexts (see `GetDashboardSummaryHandler`).
+- Application code depends on `ICoinlyDbContext` (scoped, one context per request). A handler with several queries awaits them one after another (see `GetDashboardHandler`).
 - Time comes from `IDateTimeService` (`UtcNow`, `Today`) — don't use `DateTime.UtcNow` directly in handlers.
 
 ### Configuration
@@ -109,7 +109,7 @@ Detailed conventions live in `.claude/rules/` and load automatically when you re
 
 | Rule | Covers |
 |---|---|
-| `ef-core-queries.md` | `UserId` ownership filter, parallel queries with the factory, query shape, raw SQL, tracking and `Update()`, pagination |
+| `ef-core-queries.md` | `UserId` ownership filter, several queries in one handler, query shape, raw SQL, tracking and `Update()`, pagination |
 | `concurrency.md` | `xmin` concurrency token, translating conflicts in the handler, aggregates still unprotected |
 | `authentication.md` | Refresh token hashing and rotation, filtered token includes, 401 vs 400, known gaps |
 | `domain-model.md` | Enum placement, value objects, `Money`, soft delete, wallet balances and history, event payloads |

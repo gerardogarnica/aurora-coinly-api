@@ -19,7 +19,7 @@ The `unit-testing` skill covers only the Domain project so far.
 
 ## Dates
 
-Domain methods take timestamps as parameters, so tests never need a clock. Existing builders pass `DateTime.UtcNow`/`DateTime.Now`; new fixtures and any test that asserts a date, a month or its boundaries (budgets, goals, summaries) use fixed constants on the data class. A test that depends on today's date passes or fails depending on when it runs.
+Domain methods take timestamps as parameters, so tests never need a clock. Existing builders pass `DateTime.UtcNow`/`DateTime.Now`; new fixtures and any test that asserts a date, a month or its boundaries (budgets, goals, the dashboard) use fixed constants on the data class. A test that depends on today's date passes or fails depending on when it runs.
 
 In Application tests, substitute `IDateTimeService` and return a fixed `UtcNow`/`Today`; data classes expose fixed constants (`UserCommandData.UtcNow`).
 
@@ -29,7 +29,6 @@ In Application tests, substitute `IDateTimeService` and return a fixed `UtcNow`/
 - **Queries run as LINQ to Objects, not SQL.** String comparisons are case-sensitive, `Include` loads nothing that isn't already on the object, and `FromSql`, `ExecuteUpdateAsync`/`ExecuteDeleteAsync` and raw SQL are not supported. A handler whose correctness depends on SQL translation needs an integration test, not a unit test.
 - **Writes are not tracked.** `Add`, `Update`, `Remove` and `SaveChangesAsync` are NSubstitute calls: assert them with `Received()`, or assert on the entity the handler changed. Nothing seeded changes because the handler saved.
 - **Known limit of `MockDbSetHelper`:** it returns the same async enumerator on every call and doesn't set up synchronous enumeration. A handler that enumerates the same set twice, or calls `.ToList()`/`foreach` on it, gets an empty result the second time (or every time, for sync). Fix the helper before writing a test that needs it.
-- Handlers that run parallel queries take `ICoinlyDbContextFactory`; substitute `CreateDbContextAsync` to return a seeded context per call.
 - The current user comes from a substituted `IUserContext` (`_userContext.UserId.Returns(user.Id)`). Data classes per feature (`Users/UserCommandData.cs`) build entities through their `Create` factories with fixed values.
 
 ## Assertions

@@ -194,7 +194,7 @@ public sealed class {Entity} : BaseEntity
 
 ### Existing entities
 
-`User`, `UserToken`, `Category`, `Subcategory`, `PaymentMethod`, `Wallet`, `WalletHistory`, `Transaction` and the aggregates that inherit `RecurringAmount` (`Budget`, `AnnualGoal`, `SavingsContribution`, `ExpectedIncome`) follow this shape. `MonthlySummary` still builds through the parameterless constructor with an object initializer. Move one to this shape when you change its factory, not in an unrelated change.
+`User`, `UserToken`, `Category`, `Subcategory`, `PaymentMethod`, `Wallet`, `WalletHistory`, `Transaction` and the aggregates that inherit `RecurringAmount` (`Budget`, `AnnualGoal`, `SavingsContribution`, `ExpectedIncome`) follow this shape.
 
 ## Child entity
 

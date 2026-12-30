@@ -18,7 +18,7 @@ El trabajo de Coinly se registra en su proyecto de Flowboard. **No llames a la A
 
 - Lee las secciones "Features" y "Roadmap and Upcoming Releases" del `README.md`, y los requisitos de `docs/product/` si los hay.
 - Mira los `feature.md` de `docs/features/` y `docs/reviews/` por si el feature ya existe o se solapa con otro. Si se solapa, dilo y pregunta si se amplía el existente o se crea uno nuevo.
-- Si el feature está en "Under consideration" del roadmap (p. ej. cuentas compartidas o integración bancaria) o rompe algo que hoy es fijo en el producto (cada dato pertenece a un solo usuario, el dashboard suma en USD), dilo explícitamente. No lo reformules en silencio: es una decisión de producto del usuario.
+- Si el feature está en "Under consideration" del roadmap (p. ej. cuentas compartidas o integración bancaria) o rompe algo que hoy es fijo en el producto (cada dato pertenece a un solo usuario, las monedas no se suman ni se convierten), dilo explícitamente. No lo reformules en silencio: es una decisión de producto del usuario.
 
 ## 2. Lo mínimo que falta
 

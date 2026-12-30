@@ -40,7 +40,7 @@ Once the entity exists, continue with the `create-feature` skill for the use cas
 | Aggregate root | Entry point for the aggregate | `BaseEntity` | `Wallet`, `Budget`, `Transaction` |
 | Child entity | Part of an aggregate, changed only through the root | none | `WalletHistory`, `Subcategory`, `AmountVersion` |
 | Value object | Immutable, no identity | `IValueObject` (`sealed record`) | `Money`, `Currency`, `Color`, `Icon`, `DateRange`, `Email`, `Password` |
-| Domain event | Signals a state change other aggregates react to | `DomainEvent` | `TransactionPaidEvent` |
+| Domain event | Signals a state change other aggregates react to | `DomainEvent` | `UserCreatedDomainEvent` |
 
 Child entities don't inherit `BaseEntity`: they raise no events, declare their own `Guid Id`, and have an `internal static Create(...)` so only the root can build them. They assign their own `Id` with `Guid.NewGuid()`, because EF never generates keys (see [aggregate-root.md](references/aggregate-root.md#child-entity)). The architecture tests don't select child entities, so nothing checks a child's shape: follow `Subcategory` or `UserToken`.
 

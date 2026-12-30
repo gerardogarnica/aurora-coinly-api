@@ -37,6 +37,7 @@ Una fila por carpeta de feature. Sus historias, spec y plan están dentro de la 
 | 2026-003 | Reingeniería de wallets (Coinly 2.0) | Implementado | Reingeniería de Wallets | COI-9, COI-10, COI-11, COI-12 | [feature.md](features/2026-003-wallet-redesign/feature.md) |
 | 2026-004 | Reingeniería de transacciones (Coinly 2.0) | Implementado | Reingeniería de Transacciones | COI-13, COI-14, COI-15, COI-16, COI-17, COI-18 | [feature.md](features/2026-004-transaction-redesign/feature.md) |
 | 2026-005 | Reingeniería de presupuestos (Coinly 2.0) | Implementado | Reingeniería de Presupuestos | COI-19, COI-20, COI-21, COI-22, COI-23, COI-24 | [feature.md](features/2026-005-budget-redesign/feature.md) |
+| 2026-006 | Reingeniería del dashboard (Coinly 2.0) | Implementado | Reingeniería del Dashboard | COI-25, COI-26, COI-27 | [feature.md](features/2026-006-dashboard-redesign/feature.md) |
 
 ### Cambios sin feature
 

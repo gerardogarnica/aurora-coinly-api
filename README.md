@@ -69,7 +69,7 @@ The current version is **1.0.0**.
 ### Transactions
 
 - **Record** (`POST /aurora/coinly/transactions`): Record an income or an expense that already happened. An income goes into a wallet at once. An expense takes a payment method, whose type decides the rest: an immediate method pays it at once from its wallet, and a credit method leaves it pending with its max payment date.
-- **Plan** (`POST /aurora/coinly/transactions/planned`): Write down an income or an expense that is expected to happen. It doesn't change any balance or summary, and doesn't count as spent in a budget.
+- **Plan** (`POST /aurora/coinly/transactions/planned`): Write down an income or an expense that is expected to happen. It doesn't change any balance, and doesn't count as spent in a budget.
 - **Confirm** (`PUT /aurora/coinly/transactions/{id}/confirm`): Turn a planned transaction into a real one, with its actual date and amount.
 - **Discard** (`DELETE /aurora/coinly/transactions/{id}`): Delete a planned transaction that won't happen.
 - **Statuses**: Planned, Pending, Paid, Voided.
@@ -78,7 +78,6 @@ The current version is **1.0.0**.
 - **Undo payment** (`PUT /aurora/coinly/transactions/{id}/undopayment`): Return a paid credit expense to Pending. The money goes back to its wallet.
 - **Void** (`PUT /aurora/coinly/transactions/{id}/void`): Cancel a pending or paid transaction registered by mistake. The money goes back, and both operations stay in the wallet history.
 - **Filtered listing**: By transaction date range, status, type, category, subcategory, payment method, and wallet. Voided transactions are hidden unless they are asked for, and overdue ones are flagged.
-- **Automatic monthly summary**: Paid income and expenses automatically update monthly totals (MonthlySummary), one per currency. Voiding or undoing a payment corrects them.
 
 ### Budgets
 
@@ -109,15 +108,12 @@ Everything here is a monthly amount that repeats until it changes or ends: it is
 
 ### Dashboard and Insights
 
-- **Unified dashboard** (`GET /aurora/coinly/dashboard`): Summary for the main UI.
-  - Total balance.
-  - Summary cards: current vs previous month income and expenses (with % change).
-  - Monthly trends: last 12 months (income, expenses).
-  - Expenses by category (top categories for the month).
-  - Expenses by category group (top groups for the month).
-  - Recent transactions (pending and paid).
-  - Upcoming pending payments.
-  - List of active wallets with their balance and type.
+- **Dashboard** (`GET /aurora/coinly/dashboard?today=2026-12-29`): Everything the home screen needs in one call. `today` is the person's local date; without it, the UTC one is used.
+  - **What is left**, in each currency: the money in daily wallets minus everything owed on credit, with the debt of each payment method. Savings are shown apart.
+  - **Spending of the month**, in each currency: total and by category, by purchase date, paid or pending.
+  - **What is coming**: planned transactions and credit payments of the next 60 days, with the overdue ones first. The purchases of one payment method due on the same date are a single payment.
+  - **Active wallets**, with their balance, type, and purpose.
+- Nothing is stored: every figure is added up on each query, so it is always up to date.
 
 ### User Profile
 
@@ -127,13 +123,13 @@ Everything here is a monthly amount that repeats until it changes or ends: it is
 ### Operations
 
 - **Health check** (`GET /health`): Outside the `aurora/coinly/` prefix. It tells whether the API is running, but does not check the database.
-- **Outbox**: A background job delivers domain events every `Outbox:IntervalInSeconds`, so their effects (the monthly summary) are not immediate. Each event is tried once; a failure is recorded in the `error` column of `coinly.outbox_messages`.
+- **Outbox**: A background job delivers domain events every `Outbox:IntervalInSeconds`, so their effects are not immediate. Only user events exist today, and nothing reacts to them yet. Each event is tried once; a failure is recorded in the `error` column of `coinly.outbox_messages`.
 
 ### Architecture and Quality
 
 - **Business validations**: Rules in domain and application layers.
 - **Error handling**: `Result<T>`, problem details, and global exception handlers.
-- **Domain events**: For side effects (e.g. updating the monthly summary when a transaction is paid).
+- **Domain events**: For side effects, delivered through the outbox.
 - **RESTful API** documented with Swagger and easy to consume.
 - **Observability**: OpenTelemetry (traces, metrics, logs) with OTLP (Seq in Docker).
 - **Architecture tests**: The test suite fails when a layer dependency or a naming convention is broken.
@@ -255,7 +251,7 @@ Planned features and improvements for future versions:
 
 ### Upcoming releases
 
-- **Extended dashboard API**: More charts and metrics (period comparisons, projections).
+- **Reports**: Income and expenses month by month, period comparisons, and projections.
 - **AI integration**: Category suggestions, spending pattern detection, natural-language summaries.
 - **Transaction templates**: Recurring templates for income and expenses (subscriptions, payroll, etc.).
 - **Data export**: CSV/Excel export of transactions and summaries by date range.

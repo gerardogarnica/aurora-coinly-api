@@ -32,9 +32,6 @@ internal sealed class TransactionConfiguration : IEntityTypeConfiguration<Transa
 
         builder.HasIndex(x => new { x.UserId, x.TransactionDate });
 
-        // The monthly summary adds up what a user paid in a month
-        builder.HasIndex(x => new { x.UserId, x.PaymentDate });
-
         builder
             .HasOne(x => x.Subcategory)
             .WithMany()

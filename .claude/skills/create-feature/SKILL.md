@@ -39,7 +39,7 @@ The domain entity must already exist — if it does not, or a business rule has 
 - **Return `Result`, never throw** for an expected failure. Errors come from `{Entity}Errors` in the Domain layer.
 - **Validation lives in the validator**, not the handler. It runs automatically for commands and queries; the handler never checks input shape.
 - **Every query filters by owner.** Load with `x.UserId == userContext.UserId` (plus the id); nothing found → `{Entity}Errors.NotFound`. Never return another user's row and never answer "forbidden".
-- **Data access through `ICoinlyDbContext`.** Use `ICoinlyDbContextFactory` only when a handler runs several queries in parallel (`GetDashboardSummaryHandler`). Application never references Infrastructure.
+- **Data access through `ICoinlyDbContext`.** A handler with several queries awaits them one after another (`GetDashboardHandler`). Application never references Infrastructure.
 - **Don't call `Update()` on a tracked entity** — it only needs `SaveChangesAsync`. See `.claude/rules/ef-core-queries.md`.
 - **Queries return a response record of their own, never domain entities.** `{Entity}Response` for get by id, `{Entity}SummaryResponse` for a list, mapped in the handler. Every response record, nested ones included, has a unique name, because Swagger uses it as the schema id. Older features still share a `{Entity}Model`; see [query-slice.md](references/query-slice.md).
 - **Endpoints implement `IBaseEndpoint`**, resolve the handler interface from DI, close with `result.Match(..., ApiResponses.Problem)`, tag with `EndpointTags`, and call `.RequireAuthorization()`.
@@ -58,7 +58,7 @@ Logging wraps validation so the log captures the full round-trip, including vali
 
 ## Domain event handlers
 
-A side effect that recalculates another aggregate (the monthly summary) is a domain event handler, not a second write in the command handler. The exception is ending a budget, a goal or a contribution when its subcategory or wallet is archived, which goes in the same save (`RecurringAmountExtensions.EndAsync`). An event handler is named `{Effect}On{Event}EventHandler : IDomainEventHandler<TEvent>` in the folder of the use case that raises the event (`Transactions/Process/UpdateSummaryOnTransactionPaidEventHandler.cs`). It builds a command and calls that command's handler; on failure it throws `AuroraCoinlyException` so the outbox records the error. See `.claude/rules/domain-events-outbox.md`.
+A figure that one grouped query can work out (what was spent, what is left) is never stored, so it needs no event. A side effect that does change another aggregate is a domain event handler, not a second write in the command handler. The exception is ending a budget, a goal or a contribution when its subcategory or wallet is archived, which goes in the same save (`RecurringAmountExtensions.EndAsync`). An event handler is named `{Effect}On{Event}EventHandler : IDomainEventHandler<TEvent>` in the folder of the use case that raises the event. None exists today. It builds a command and calls that command's handler; on failure it throws `AuroraCoinlyException` so the outbox records the error. See `.claude/rules/domain-events-outbox.md`.
 
 ## Naming
 
@@ -71,6 +71,6 @@ A side effect that recalculates another aggregate (the monthly summary) is a dom
 | Validator | `{UseCase}Validator` | `CreateWalletValidator` |
 | Response (get by id) | `{Entity}Response` in `GetById/` | `CategoryResponse` |
 | Response (list item) | `{Entity}SummaryResponse` in `GetList/` | `CategorySummaryResponse` |
-| Event handler | `{Effect}On{Event}EventHandler` | `UpdateSummaryOnTransactionPaidEventHandler` |
+| Event handler | `{Effect}On{Event}EventHandler` | `SendWelcomeEmailOnUserCreatedEventHandler` |
 | Endpoint | `{UseCase}.cs` in `Endpoints/{Feature}/` | `Endpoints/Wallets/CreateWallet.cs` |
 | Request | nested `internal sealed record {UseCase}Request` | inside the endpoint class |

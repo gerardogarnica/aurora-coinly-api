@@ -120,7 +120,7 @@ public class ApplicationLayerTests : BaseTest
     [Fact]
     public void DomainEventHandlers_Should_BeSealed()
     {
-        PredicateList handlers = SelectImplementations(typeof(IDomainEventHandler<>));
+        PredicateList handlers = SelectConcreteTypes(typeof(IDomainEventHandler<>));
 
         handlers.Should().BeSealed().GetResult().IsSuccessful.ShouldBeTrue();
     }
@@ -128,7 +128,7 @@ public class ApplicationLayerTests : BaseTest
     [Fact]
     public void DomainEventHandlers_Should_HaveEventHandlerSuffix()
     {
-        PredicateList handlers = SelectImplementations(typeof(IDomainEventHandler<>));
+        PredicateList handlers = SelectConcreteTypes(typeof(IDomainEventHandler<>));
 
         handlers.Should().HaveNameEndingWith("EventHandler").GetResult().IsSuccessful.ShouldBeTrue();
     }
@@ -136,16 +136,20 @@ public class ApplicationLayerTests : BaseTest
     // A selector that matches nothing makes every rule pass, so each one must find at least one type.
     private static PredicateList SelectImplementations(Type contract)
     {
-        PredicateList types = Types.InAssembly(ApplicationAssembly)
-            .That()
-            .ImplementInterface(contract)
-            .And()
-            .AreNotAbstract();
+        PredicateList types = SelectConcreteTypes(contract);
 
         types.GetTypes().ShouldNotBeEmpty();
 
         return types;
     }
+
+    // On its own, only for the domain event handlers: an event can have none
+    private static PredicateList SelectConcreteTypes(Type contract) =>
+        Types.InAssembly(ApplicationAssembly)
+            .That()
+            .ImplementInterface(contract)
+            .And()
+            .AreNotAbstract();
 
     private static PredicateList SelectValidators()
     {
