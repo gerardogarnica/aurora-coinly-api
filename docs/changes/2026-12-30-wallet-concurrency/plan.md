@@ -482,7 +482,7 @@ Sin test: ningún proyecto comprueba la documentación de los endpoints. Se veri
 - Modificar: `.claude/skills/create-feature/references/endpoint.md`
 - Modificar: `CLAUDE.md`
 
-- [ ] Aplicar los cambios
+- [x] Aplicar los cambios
 
 `.claude/rules/architecture-tests.md`:
 
@@ -591,8 +591,8 @@ Sin test: ningún proyecto comprueba la documentación de los endpoints. Se veri
  | `authentication.md` | Refresh token hashing and rotation, filtered token includes, 401 vs 400, rate limit, known gaps |
 ```
 
-- [ ] `grep -rn "UserErrors.ConcurrentUpdate" .claude CLAUDE.md README.md` no devuelve nada
-- [ ] Commit: `Document the concurrency protection` con los seis ficheros y este plan
+- [x] `grep -rn "UserErrors.ConcurrentUpdate" .claude CLAUDE.md README.md` no devuelve nada
+- [x] Commit: `Document the concurrency protection` con los seis ficheros y este plan
 
 ## Verificación final
 

@@ -47,7 +47,7 @@ Package versions are centrally managed in `Directory.Packages.props` — add `<P
 Each use case lives in its own folder: `src/Aurora.Coinly.Application/<Feature>/<UseCase>/` containing `XxxCommand`/`XxxQuery`, its handler `XxxHandler` and optionally `XxxValidator` (named after the use case: `CreateWalletCommand` → `CreateWalletHandler`, `CreateWalletValidator`). The matching endpoint is one class per file in `src/Aurora.Coinly.Api/Endpoints/<Feature>/`.
 
 - Custom messaging abstractions in `Application/Abstractions/Messaging`: `ICommand`, `ICommand<TResponse>`, `IQuery<TResponse>`, `ICommandHandler<>`, `ICommandHandler<,>`, `IQueryHandler<,>`, `IDomainEventHandler<>`, `IDomainEventsDispatcher`.
-- Handlers are auto-registered via Scrutor assembly scanning (`Application/DependencyInjection.cs`) and decorated, outermost first, with `LoggingBehavior`, `PerformanceBehavior` (warns over 500 ms) and `ValidationBehavior` (runs FluentValidation validators, for commands and queries).
+- Handlers are auto-registered via Scrutor assembly scanning (`Application/DependencyInjection.cs`) and decorated, outermost first, with `LoggingBehavior`, `PerformanceBehavior` (warns over 500 ms), `ValidationBehavior` (runs FluentValidation validators, for commands and queries) and `ConcurrencyBehavior` (commands only: a concurrent update of the same row is a 409).
 - Endpoints implement `IBaseEndpoint.MapEndpoint`, are discovered by reflection (`BaseEndpointExtensions`), and inject the handler interface directly (e.g. `ICommandHandler<CreateWalletCommand, Guid>`). Endpoints map an API request record → command, call `handler.Handle`, and convert with `result.Match(onSuccess, ApiResponses.Problem)`.
 - Endpoint tag names live in `Endpoints/EndpointTags.cs`. Most endpoints call `.RequireAuthorization()`; the anonymous ones (`auth/login`, `auth/refresh`) are rate limited per IP. The current user comes from `IUserContext.UserId`.
 
@@ -93,6 +93,7 @@ Key sections: `ConnectionStrings:AuroraCoinlyConnection`, `Database:ApplyMigrati
 - Entities: `sealed`, private parameterless ctor, public static `Create`, no public setters (`init` is allowed). Domain events: `sealed`, inherit `DomainEvent`, suffix `Event`.
 - Value objects (`IValueObject`): `sealed record`, no public ctor, public static `Create` returning `Result<T>` (except the positional `Money`, and `Currency`, a catalog resolved with `FromCode`). Every public record in Domain outside `Abstractions` must implement `IValueObject`.
 - Errors: a public static class in Domain is an `XxxErrors` class, and it exposes only `static readonly BaseError` fields whose code starts with `Xxx.`, or static methods returning `BaseError` for parameterized errors. No enums in `Domain.Shared`.
+- EF model: `Wallet`, `Transaction`, `User` and `UserToken` have the `xmin` concurrency token.
 
 ## Tests
 
@@ -110,7 +111,7 @@ Detailed conventions live in `.claude/rules/` and load automatically when you re
 | Rule | Covers |
 |---|---|
 | `ef-core-queries.md` | `UserId` ownership filter, several queries in one handler, query shape, raw SQL, tracking and `Update()`, pagination |
-| `concurrency.md` | `xmin` concurrency token, translating conflicts in the handler, aggregates still unprotected |
+| `concurrency.md` | `xmin` concurrency token, the behavior that translates conflicts, aggregates still unprotected |
 | `authentication.md` | Refresh token hashing and rotation, filtered token includes, 401 vs 400, rate limit, known gaps |
 | `domain-model.md` | Enum placement, value objects, `Money`, soft delete, wallet balances and history, event payloads |
 | `domain-events-outbox.md` | Outbox flow, eventual consistency, retries and recovery, idempotent handlers, serialization and allowed types, job conventions |
