@@ -1,9 +1,9 @@
 # Reingeniería del dashboard — Plan de implementación
 
 **Fecha:** 2026-12-29
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-25, COI-26, COI-27
-**Rama:** `feature/dashboard-redesign` · **PR:** —
+**Rama:** `feature/dashboard-redesign` · **PR:** #18
 **Spec:** `docs/features/2026-006-dashboard-redesign/dashboard-redesign.design.md`
 
 **Objetivo:** que `GET /dashboard` diga, en una sola llamada y por moneda, cuánto queda de verdad, en qué se fue el dinero este mes y qué viene en los próximos 60 días.

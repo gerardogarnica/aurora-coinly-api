@@ -1,7 +1,7 @@
 # Reingeniería del dashboard (Coinly 2.0) — Feature
 
 **Fecha:** 2026-12-28
-**Estado:** Aprobado
+**Estado:** Implementado
 **Milestone:** Reingeniería del Dashboard
 **Historias:** `docs/features/2026-006-dashboard-redesign/COI-25-money-left.story.md`, `docs/features/2026-006-dashboard-redesign/COI-26-month-spending.story.md`, `docs/features/2026-006-dashboard-redesign/COI-27-upcoming.story.md`
 

@@ -1,7 +1,7 @@
 # Ver en qué se fue mi dinero este mes — Historia
 
 **Fecha:** 2026-12-29
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-26
 **Feature:** `docs/features/2026-006-dashboard-redesign/feature.md`
 **Spec:** `docs/features/2026-006-dashboard-redesign/dashboard-redesign.design.md`

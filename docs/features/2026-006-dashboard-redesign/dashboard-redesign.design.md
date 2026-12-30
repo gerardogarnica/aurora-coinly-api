@@ -1,9 +1,9 @@
 # Reingeniería del dashboard (Coinly 2.0) — Diseño
 
 **Fecha:** 2026-12-29
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** COI-25, COI-26, COI-27
-**Rama:** `feature/dashboard-redesign` · **PR:** —
+**Rama:** `feature/dashboard-redesign` · **PR:** #18
 **Plan:** `docs/features/2026-006-dashboard-redesign/dashboard-redesign.plan.md`
 
 ## 1. Contexto y problema
