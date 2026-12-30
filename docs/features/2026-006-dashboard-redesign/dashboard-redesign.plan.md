@@ -2380,10 +2380,10 @@ git commit -m "Document the dashboard redesign"
 
 ## Verificación final
 
-- [ ] `dotnet test "Aurora Coinly.slnx"` sale con 0.
-- [ ] `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` no informa cambios.
-- [ ] Agente `code-reviewer` con la lista de ficheros de este plan, el spec y lo que queda fuera de alcance: comparar meses, moneda principal, conversión, otro horizonte que no sea 60 días, y los reintentos del outbox.
-- [ ] Arrancar la API contra la base desechable de la tarea 8, en un puerto propio. En una terminal de Git Bash, desde la raíz del repo, después de `dotnet build "Aurora Coinly.slnx"`:
+- [x] `dotnet test "Aurora Coinly.slnx"` sale con 0.
+- [x] `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` no informa cambios.
+- [x] Agente `code-reviewer` con la lista de ficheros de este plan, el spec y lo que queda fuera de alcance: comparar meses, moneda principal, conversión, otro horizonte que no sea 60 días, y los reintentos del outbox.
+- [x] Arrancar la API contra la base desechable de la tarea 8, en un puerto propio. En una terminal de Git Bash, desde la raíz del repo, después de `dotnet build "Aurora Coinly.slnx"`:
 
 ```bash
 export ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://localhost:5099 OTEL_SDK_DISABLED=true
@@ -2395,7 +2395,7 @@ export Outbox__IntervalInSeconds=5 Outbox__BatchSize=100
 cd src/Aurora.Coinly.Api && dotnet bin/Debug/net10.0/Aurora.Coinly.Api.dll
 ```
 
-- [ ] Guardar este script como `check.js` en una carpeta temporal, fuera del repo, y ejecutarlo con `node check.js` → `bien 40 mal 0`. Cada ejecución usa dos personas nuevas, con tokens firmados con esa clave desechable, porque la API no permite crear usuarios. Cada comprobación lleva el número de su criterio: `25.1` es COI-25, criterio 1.
+- [x] Guardar este script como `check.js` en una carpeta temporal, fuera del repo, y ejecutarlo con `node check.js` → `bien 40 mal 0`. Cada ejecución usa dos personas nuevas, con tokens firmados con esa clave desechable, porque la API no permite crear usuarios. Cada comprobación lleva el número de su criterio: `25.1` es COI-25, criterio 1.
 
 ```js
 const c=require('crypto'),b=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
@@ -2469,7 +2469,7 @@ const mk=async(p,body,t)=>{const r=await call('POST',p,body,t);if(r.s!==201&&r.s
 ```
 
   Lo que no puede comprobar por HTTP lo cubren los tests: el mes de la persona cuando en UTC ya es otro (COI-26.5), porque depende del día en que se ejecute, y las catorce categorías (COI-26.3). Si se ejecuta cerca de fin de mes o de la medianoche UTC y algo falla, repítelo antes de investigar.
-- [ ] Comprobar los datos. La primera consulta devuelve 0, y la segunda no tiene filas:
+- [x] Comprobar los datos. La primera consulta devuelve 0, y la segunda no tiene filas:
 
 ```sql
 -- Transactions raise no events
@@ -2480,9 +2480,9 @@ SELECT w.name FROM coinly.wallets w
 WHERE w.balance <> (SELECT sum(h.amount) FROM coinly.wallet_history h WHERE h.wallet_id = w.id);
 ```
 
-- [ ] Abrir `http://localhost:5099/swagger` → `GET /aurora/coinly/dashboard` tiene `today` opcional y las respuestas 200, 400 y 500.
-- [ ] Detener la API que arrancaste y borrar la base desechable: `docker stop coinly-plan-check`.
-- [ ] Avisar al usuario, antes de fusionar, de tres cosas:
+- [x] Abrir `http://localhost:5099/swagger` → `GET /aurora/coinly/dashboard` tiene `today` opcional y las respuestas 200, 400 y 500.
+- [x] Detener la API que arrancaste y borrar la base desechable: `docker stop coinly-plan-check`.
+- [x] Avisar al usuario, antes de fusionar, de tres cosas:
   - **Producción:** la migración se aplica a mano y **después** de desplegar, porque la versión anterior todavía usa `monthly_summaries`. Staging la aplica al arrancar.
   - **Outbox:** conviene que esté vacío al desplegar. Un `TransactionPaidEvent` pendiente falla una vez, queda con su error registrado y no afecta a ninguna cifra (probado).
   - **Web:** según la sesión `cl-web`, la nueva ya está en `staging` y no usa `/dashboard`. La anterior sí lo usa y sigue en producción, así que allí la API y la web nueva tienen que salir juntas.
