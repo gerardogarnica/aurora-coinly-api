@@ -1,7 +1,6 @@
 ﻿namespace Aurora.Coinly.Infrastructure.Outbox;
 
-internal sealed class ConfigureProcessOutboxJob(IOptions<OutboxOptions> options)
-    : IConfigureOptions<QuartzOptions>
+internal sealed class ConfigureProcessOutboxJob(IOptions<OutboxOptions> options) : IConfigureOptions<QuartzOptions>
 {
     private readonly OutboxOptions _outboxOptions = options.Value;
 

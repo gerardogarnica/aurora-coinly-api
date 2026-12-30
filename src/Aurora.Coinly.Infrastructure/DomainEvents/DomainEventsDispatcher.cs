@@ -1,5 +1,4 @@
-﻿using Aurora.Coinly.Application.Abstractions.Messaging;
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 
 namespace Aurora.Coinly.Infrastructure.DomainEvents;
 
