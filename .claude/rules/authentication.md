@@ -10,7 +10,7 @@ paths:
 
 # Authentication and user tokens
 
-The `User` aggregate itself (passwords, roles, `IsActive`) is in `domain-model.md`. The endpoints are `auth/login`, `auth/refresh` (both anonymous) and `auth/change-password`. There is no registration and no logout.
+The `User` aggregate itself (passwords, roles, `IsActive`) is in `domain-model.md`. The endpoints are `auth/login`, `auth/refresh` (both anonymous) and `auth/change-password`. There is no registration and no logout: the first user is created on startup from the `Bootstrap` section (`startup-and-migrations.md`).
 
 ## No secrets in `user_tokens`
 
@@ -33,11 +33,14 @@ Never `.Include(u => u.Tokens)` unfiltered: the history grows with every login a
 - `InvalidCredentials` and `InvalidRefreshToken` are `BaseErrorType.Unauthorized` → 401. Every reason to refuse a login or a refresh returns that same error, so the response doesn't reveal which one it was.
 - A wrong current password in change password is `InvalidCurrentPassword` (`Validation`, 400), not 401: the caller is authenticated, and a 401 would make a client that renews its session automatically believe it expired.
 
+## Rate limit
+
+`auth/login` and `auth/refresh` require `RateLimitingExtensions.AuthPolicy`: 10 requests per minute and client IP (`RateLimiting:Auth`), **shared by both**, and a 429 after that. A new anonymous endpoint gets the policy too. It depends on the real client IP: see the forwarded headers note in `startup-and-migrations.md`.
+
 ## Known gaps
 
 Don't assume any of these exists; each is a deliberate piece of work.
 
 - **Access tokens outlive revocation.** An access token stays valid until it expires (`Jwt:LifeTimeInMinutes`, plus the default 5-minute `ClockSkew`) after a password change or deactivation: requests check neither its `jti` nor `IsActive`.
-- **No rate limiting or lockout** on the anonymous endpoints or on change password.
-- **`JwtAuthOptions` isn't validated on start** (point 5 of `docs/reviews/short-term-remediation.md`). `MinimumKeyLengthInBytes` (32, what HMAC-SHA256 needs) is declared for that check but nothing uses it yet.
+- **No lockout.** The rate limit is per IP, so it doesn't stop attempts on one account from many addresses. Change password has no limit.
 - **No cleanup of `user_tokens`.** A job would filter by `RefreshTokenExpiresOnUtc`, which is already indexed.

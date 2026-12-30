@@ -15,7 +15,7 @@ The endpoint binds the request, dispatches, and maps the `Result`. Nothing else.
 | Get by id | `Get{Entity}ById` | GET | 200 OK |
 | Get all | `Get{Entities}` | GET | 200 OK |
 
-Routes are lowercase plural (`wallets/{id}`, `wallets/{id}/archive`, `methods/{id}/default`). The endpoint declares only the resource segment; the `aurora/coinly/` prefix is applied centrally by the route group in `Program.cs`.
+Routes are lowercase plural (`wallets/{id}`, `wallets/{id}/archive`, `methods/{id}/default`). The endpoint declares only the resource segment; the `/api/v1/coinly` prefix is applied centrally by the route group in `Program.cs`.
 
 ## Create — POST
 
@@ -221,7 +221,7 @@ public sealed class Get{Entities} : IBaseEndpoint
 
 ## Authorization
 
-Every endpoint calls `.RequireAuthorization()`. Only `auth/login` and `auth/refresh` call `.AllowAnonymous()`. There are no role policies: authorization is ownership, enforced in the handler by filtering on `userContext.UserId`.
+Every endpoint calls `.RequireAuthorization()`. Only `auth/login` and `auth/refresh` call `.AllowAnonymous()`, together with `.RequireRateLimiting(RateLimitingExtensions.AuthPolicy)` and `.Produces<ProblemDetails>(StatusCodes.Status429TooManyRequests)`; a new anonymous endpoint does the same. There are no role policies: authorization is ownership, enforced in the handler by filtering on `userContext.UserId`.
 
 ## Rules
 

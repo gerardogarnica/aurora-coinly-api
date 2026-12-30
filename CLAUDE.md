@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Aurora Coinly is a personal finance REST API (.NET 10 / C# 14, EF Core + PostgreSQL) built with Clean Architecture: `Domain` ← `Application` ← `Infrastructure` ← `Api`. All endpoints are mounted under the `aurora/coinly/` route prefix; Swagger is at `/swagger`.
+Aurora Coinly is a personal finance REST API (.NET 10 / C# 14, EF Core + PostgreSQL) built with Clean Architecture: `Domain` ← `Application` ← `Infrastructure` ← `Api`. All endpoints are mounted under the `/api/v1/coinly` route prefix; Swagger is at `/swagger` (Development and Staging only).
 
 ## Commands
 
@@ -30,7 +30,7 @@ dotnet ef migrations add <Name> --project src/Aurora.Coinly.Infrastructure --sta
 dotnet ef database update --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api
 ```
 
-Migrations are applied automatically at startup in Development and Staging (`ApplyMigrationsAsync`).
+Migrations are applied automatically at startup in every environment, Production included (`ApplyMigrationsAsync`, ADR 0001), unless `Database:ApplyMigrationsOnStartup` is `false`. A model change without its migration stops the API from starting; check it with `dotnet ef migrations has-pending-model-changes` and the same `--project` and `--startup-project`.
 
 CI (`.github/workflows/build.yml`) runs restore → build (Release) → test on pushes to `main`/`staging`, then builds the Docker image to GHCR and triggers a Dokploy deploy webhook. Pull requests to `main`/`staging` only build and test. A `vX.Y.Z` tag (matching `<Version>` in `Directory.Build.props`) re-tags the already-built image without rebuilding; see `.claude/rules/build-and-packaging.md`.
 
@@ -46,10 +46,10 @@ Package versions are centrally managed in `Directory.Packages.props` — add `<P
 
 Each use case lives in its own folder: `src/Aurora.Coinly.Application/<Feature>/<UseCase>/` containing `XxxCommand`/`XxxQuery`, its handler `XxxHandler` and optionally `XxxValidator` (named after the use case: `CreateWalletCommand` → `CreateWalletHandler`, `CreateWalletValidator`). The matching endpoint is one class per file in `src/Aurora.Coinly.Api/Endpoints/<Feature>/`.
 
-- Custom messaging abstractions in `Application/Abstractions/Messaging`: `ICommand`, `ICommand<TResponse>`, `IQuery<TResponse>`, `ICommandHandler<>`, `ICommandHandler<,>`, `IQueryHandler<,>`, `IDomainEventHandler<>`.
+- Custom messaging abstractions in `Application/Abstractions/Messaging`: `ICommand`, `ICommand<TResponse>`, `IQuery<TResponse>`, `ICommandHandler<>`, `ICommandHandler<,>`, `IQueryHandler<,>`, `IDomainEventHandler<>`, `IDomainEventsDispatcher`.
 - Handlers are auto-registered via Scrutor assembly scanning (`Application/DependencyInjection.cs`) and decorated, outermost first, with `LoggingBehavior`, `PerformanceBehavior` (warns over 500 ms) and `ValidationBehavior` (runs FluentValidation validators, for commands and queries).
 - Endpoints implement `IBaseEndpoint.MapEndpoint`, are discovered by reflection (`BaseEndpointExtensions`), and inject the handler interface directly (e.g. `ICommandHandler<CreateWalletCommand, Guid>`). Endpoints map an API request record → command, call `handler.Handle`, and convert with `result.Match(onSuccess, ApiResponses.Problem)`.
-- Endpoint tag names live in `Endpoints/EndpointTags.cs`. Most endpoints call `.RequireAuthorization()`; the current user comes from `IUserContext.UserId`.
+- Endpoint tag names live in `Endpoints/EndpointTags.cs`. Most endpoints call `.RequireAuthorization()`; the anonymous ones (`auth/login`, `auth/refresh`) are rate limited per IP. The current user comes from `IUserContext.UserId`.
 
 ### Results and errors
 
@@ -66,10 +66,10 @@ Handlers return `Result` / `Result<T>` (Domain `Abstractions/Result.cs`) instead
 
 Domain events are **not** dispatched in-process on save. Flow:
 1. Entity raises an event via `AddDomainEvent`.
-2. `InsertOutboxMessagesInterceptor` (EF `SaveChangesInterceptor`) serializes events (Newtonsoft + `SerializerSettings.Instance`, type-name handling) into the `outbox_messages` table in the same transaction.
-3. Quartz `ProcessOutboxJob` polls (`Outbox:IntervalInSeconds`, `Outbox:BatchSize`), deserializes, and dispatches through `DomainEventsDispatcher` to all `IDomainEventHandler<T>` implementations, each in its own scope.
+2. `InsertOutboxMessagesInterceptor` (EF `SaveChangesInterceptor`) serializes events (Newtonsoft + `SerializerSettings.Instance`, with a type allow-list: only Domain events and value objects) into the `outbox_messages` table in the same transaction.
+3. Quartz `ProcessOutboxJob` polls (`Outbox:IntervalInSeconds`, `Outbox:BatchSize`), deserializes, and dispatches through `DomainEventsDispatcher` to all `IDomainEventHandler<T>` implementations, in one scope per event. A failed message is retried on the next runs, up to `Outbox:MaxAttempts`.
 
-No event has a handler today: only `User` raises events, and the job just marks them as processed. The dashboard, the budgets and the plan of a month use no events: their figures are added up on every query. A new event handler delegates to another command handler and recalculates instead of adding and subtracting, so it can run twice or out of order. Changing an event's shape affects already-persisted outbox rows.
+No event has a handler today: only `User` raises events, and the job just marks them as processed. The dashboard, the budgets and the plan of a month use no events: their figures are added up on every query. A new event handler delegates to another command handler and recalculates instead of adding and subtracting, so it can run twice or out of order (delivery is at least once). Changing an event's shape affects already-persisted outbox rows.
 
 ### Persistence
 
@@ -79,7 +79,7 @@ No event has a handler today: only `User` raises events, and the job just marks 
 
 ### Configuration
 
-Key sections: `ConnectionStrings:AuroraCoinlyConnection`, `Jwt` (`JwtAuthOptions`), `Encryption` (`EncryptionOptions`), `Outbox`, `Cors:AllowedOrigins`. Secrets are expected from user secrets / environment variables (docker-compose mounts the user-secrets folder).
+Key sections: `ConnectionStrings:AuroraCoinlyConnection`, `Database:ApplyMigrationsOnStartup`, `Bootstrap` (`BootstrapOptions`, the first user: there is no registration), `Jwt` (`JwtAuthOptions`), `Encryption` (`EncryptionOptions`), `Outbox`, `RateLimiting:Auth`, `Cors:AllowedOrigins`. `Jwt`, `Outbox` and `RateLimiting:Auth` are validated on startup. Secrets are expected from user secrets / environment variables (docker-compose mounts the user-secrets folder).
 
 ## Conventions enforced by architecture tests
 
@@ -111,11 +111,11 @@ Detailed conventions live in `.claude/rules/` and load automatically when you re
 |---|---|
 | `ef-core-queries.md` | `UserId` ownership filter, several queries in one handler, query shape, raw SQL, tracking and `Update()`, pagination |
 | `concurrency.md` | `xmin` concurrency token, translating conflicts in the handler, aggregates still unprotected |
-| `authentication.md` | Refresh token hashing and rotation, filtered token includes, 401 vs 400, known gaps |
+| `authentication.md` | Refresh token hashing and rotation, filtered token includes, 401 vs 400, rate limit, known gaps |
 | `domain-model.md` | Enum placement, value objects, `Money`, soft delete, wallet balances and history, event payloads |
-| `domain-events-outbox.md` | Outbox flow, eventual consistency, single-attempt delivery and recovery, idempotent handlers, serialization, job debt |
-| `startup-and-migrations.md` | Migrations on startup (Dev/Staging only), configuration sections and secrets, pipeline order, Quartz |
-| `health-and-observability.md` | `/health`, error responses, Swagger, OpenTelemetry/Seq |
+| `domain-events-outbox.md` | Outbox flow, eventual consistency, retries and recovery, idempotent handlers, serialization and allowed types, job conventions |
+| `startup-and-migrations.md` | Migrations on startup, first user, configuration sections, validation and secrets, pipeline order, Quartz |
+| `health-and-observability.md` | `/health` and `/alive`, error responses, Swagger, OpenTelemetry/Seq |
 | `unit-tests.md` | Domain and Application test layout, `Seed` and `MockDbSetHelper`, fixed dates, assertions, naming |
 | `architecture-tests.md` | NetArchTest pitfalls (`.Or()`, records, zero-type selectors), what the selectors cover |
 | `build-and-packaging.md` | No spaces in project names, central package management, warnings as errors, CI |

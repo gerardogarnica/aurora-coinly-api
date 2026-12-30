@@ -36,6 +36,8 @@ The solution file `Aurora Coinly.slnx` does have a space. That is harmless (noth
 | Pull request to `main` / `staging` | `build-and-test` only, as the required status check |
 | Push of a `vX.Y.Z` tag | `tag-release-image` only |
 
+A deploy also applies the pending migrations, because the API migrates on startup (`startup-and-migrations.md`).
+
 Pushes to feature branches don't run CI; run `dotnet test "Aurora Coinly.slnx"` before pushing.
 
 ## Versioning and releases

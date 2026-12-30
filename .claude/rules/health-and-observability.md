@@ -12,9 +12,18 @@ paths:
 
 ## Health
 
-- `/health` is mapped by `MapHealthCheckEndpoints` (`Api/Extensions/HealthCheckExtensions.cs`) outside the `aurora/coinly/` route group, anonymous. `AddHealthCheckServices` registers no checks, so today it answers "is the process up", never "can it reach the database".
-- Point the container or orchestrator health check (Dokploy) at `/health` as it is. If a database check is added (tagged `ready`, with a timeout, created from `IDbContextFactory<ApplicationDbContext>`), split the endpoints first: a liveness endpoint with no dependency checks for the orchestrator, and the readiness one for monitoring. Otherwise a database outage makes the orchestrator restart a healthy API in a loop.
-- A failing check must return a fixed description, never the host, the port or the exception message — `/health` is anonymous.
+Both endpoints are mapped by `MapHealthCheckEndpoints` (`Api/Extensions/HealthCheckExtensions.cs`) outside the `/api/v1/coinly` route group, and are anonymous:
+
+| Endpoint | Answers | Runs | Use it for |
+|---|---|---|---|
+| `/alive` | Does the process respond? | Checks tagged `live` (`self`) | The container or orchestrator, which restarts what fails |
+| `/health` | Can it do its work? | Every check, `DatabaseHealthCheck` included | Monitoring and alerts |
+
+- **Never point something that restarts the container at `/health`**: a database outage would restart a healthy API in a loop. For the same reason, a check of an external dependency is never tagged `live`.
+- `/health` answers a JSON with each check, and 503 when one fails. `DatabaseHealthCheck` (`Infrastructure/Database/`) opens a connection with a 5 second timeout, so the endpoint is limited to 30 requests per minute and IP. `/alive` has no limit: a 429 would look like a dead process.
+- A failing check must return a fixed description, never the host, the port or the exception message, because both endpoints are anonymous. Log the exception instead.
+- Neither answers until the migrations end (`startup-and-migrations.md`), so give the probe a start period.
+- The runtime image (`aspnet:10.0`) has no `curl`, `wget` or `bash`: a Docker `HEALTHCHECK` that runs one of them inside the container always fails. Probe from outside (the proxy or a monitor), or add the tool to the `Dockerfile` first.
 
 ## Errors
 
@@ -26,11 +35,11 @@ paths:
 
 ## Swagger
 
-`UseSwagger`/`UseSwaggerUI` run in every environment, including Production, and the document declares no security scheme, so the UI has no Authorize button. Restricting it to Development/Staging and adding the `Bearer` scheme is pending; until then, test protected endpoints with `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http` or a client that sends `Authorization: Bearer <token>`.
+`UseSwagger`/`UseSwaggerUI` run only in Development and Staging; in Production `/swagger` is a 404. The document declares the `Bearer` scheme (`AddApiServices`), so **Authorize** in the UI takes the access token from `auth/login`. The requirement is global: `auth/login` and `auth/refresh` also show the lock, but don't need the token.
 
 ## OpenTelemetry
 
 - `AddObservability` (`Api/DependencyInjection.cs`) configures tracing (ASP.NET Core, HttpClient, Npgsql), metrics (ASP.NET Core, HttpClient, runtime) and logs with scopes and formatted messages, exported over OTLP (`UseOtlpExporter`). The service name is the application name.
 - Locally, Docker Compose sends OTLP to Seq (`OTEL_EXPORTER_OTLP_ENDPOINT=http://aurora.coinly.seq:5341/ingest/otlp`, UI on http://localhost:8080). Without that variable the exporter targets the OTLP default endpoint.
 - There is no Serilog; log through `ILogger<T>` with message templates (`"... {OutboxId}"`), never string interpolation — Sonar flags it and it defeats structured logging.
-- `/health` is not excluded from tracing, so health probes show up as spans.
+- `/health` and `/alive` are not excluded from tracing, so health probes show up as spans.

@@ -46,7 +46,7 @@ Dependencies point inward. `test/Aurora.Coinly.ArchitectureTests` already enforc
 ## Layering and DDD
 
 **Domain purity**
-- No external dependencies: no `Microsoft.EntityFrameworkCore`, `Npgsql`, `Microsoft.AspNetCore.*`, `System.Data.*`, `FluentValidation`, `System.Net.Http`, DI attributes, logging framework types or `Newtonsoft.Json`. The outbox's Json.NET configuration lives in Infrastructure: `Serialization/SerializerSettings.cs` and `Outbox/ValueObjectContractResolver.cs`.
+- No external dependencies: no `Microsoft.EntityFrameworkCore`, `Npgsql`, `Microsoft.AspNetCore.*`, `System.Data.*`, `FluentValidation`, `System.Net.Http`, DI attributes, logging framework types or `Newtonsoft.Json`. The outbox's Json.NET configuration lives in Infrastructure: `Serialization/SerializerSettings.cs`, `Serialization/DomainSerializationBinder.cs` and `Outbox/ValueObjectContractResolver.cs`.
 - No persistence, HTTP or serialization attributes.
 - `Aurora.Coinly.Domain.csproj` gets no new `ProjectReference` or `PackageReference`.
 
@@ -77,7 +77,7 @@ Dependencies point inward. `test/Aurora.Coinly.ArchitectureTests` already enforc
 - A query handler that loads without `AsNoTracking()` and never saves.
 Unit tests cannot see these, so report them as Warning at minimum.
 
-**Domain events**: read `.claude/rules/domain-events-outbox.md` and flag event payloads that carry entities, and renames or namespace moves of an existing event class (pending outbox rows still reference the old type name).
+**Domain events**: read `.claude/rules/domain-events-outbox.md` and flag event payloads that carry entities or collections (the outbox rejects them when saving), event handlers that are not idempotent (failed messages are retried), and renames or namespace moves of an existing event class (pending outbox rows still reference the old type name).
 
 ## Migrations
 
@@ -87,8 +87,10 @@ For any new or changed file under `src/Aurora.Coinly.Infrastructure/Database/Mig
 - **Non-nullable columns without a default** added to a table that already has rows: the migration fails on apply.
 - Unique indexes or constraints added over data that may already violate them.
 - Missing or incorrect `Down()`.
+- **A model change with no migration**: an entity or configuration change in the diff that alters the schema, without a file here. The API doesn't start. Always Critical.
+- Edits to a migration that is already merged.
 
-Migrations apply on startup in Development and Staging (`ApplyMigrationsAsync` in `Program.cs`), so a bad migration breaks the staging deploy.
+Migrations apply on startup in every environment, Production included (`ApplyMigrationsAsync` in `Program.cs`, ADR 0001), so a bad migration takes the deploy down.
 
 ## Test gaps
 

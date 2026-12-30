@@ -46,7 +46,7 @@ Crea el plan a partir de `docs/templates/plan.md`, en la misma carpeta que el sp
 - Solo el dominio tiene tests unitarios. Lo que no tiene proyecto de tests (handlers, validators, endpoints, configuraciones de EF, `Program.cs`) lleva:
   - `dotnet build "Aurora Coinly.slnx"` y el proyecto `Aurora.Coinly.ArchitectureTests` (`dotnet test test/Aurora.Coinly.ArchitectureTests --no-build`), que comprueba nombres, `sealed` y visibilidad de cada tipo nuevo;
   - pasos de verificación manual exactos: petición HTTP (Swagger o `src/Aurora.Coinly.Api/Aurora.Coinly.Api.http`) con el token de `auth/login`, resultado esperado y, si aplica, la consulta SQL sobre el esquema `coinly`.
-- Si el plan añade o cambia un evento de dominio, la verificación manual incluye esperar al `ProcessOutboxJob` (`Outbox:IntervalInSeconds`) y comprobar `coinly.outbox_messages` (`is_processed`, `error`).
+- Si el plan añade o cambia un evento de dominio, la verificación manual incluye esperar al `ProcessOutboxJob` (`Outbox:IntervalInSeconds`) y comprobar `coinly.outbox_messages` (`is_processed`, `attempts`, `error`).
 - La sección "Verificación final" de la plantilla se completa con lo que aplique al plan.
 
 ## 5. Autorrevisión

@@ -17,32 +17,37 @@ Cuando se resuelva un punto, márcalo en la tabla, enlaza el PR y actualiza la r
 
 | # | Prioridad | Problema | Enfoque | Estado |
 |---|---|---|---|---|
-| 1 | Alta | Tokens guardados en claro en `user_tokens` | Spec | Pendiente |
-| 2 | Alta | El outbox no reintenta: un fallo es un efecto perdido | Spec | Pendiente |
-| 3 | Alta | El outbox deserializa cualquier `$type` | Acotado | Pendiente |
-| 4 | Alta | Swagger se publica en Producción | Acotado | Pendiente |
-| 5 | Media | Ninguna sección de opciones se valida al arrancar | Acotado | Pendiente |
-| 6 | Media | Producción no aplica migraciones | ADR | Pendiente |
-| 7 | Media | Las tablas no tienen índice por `UserId` | Acotado | Pendiente |
+| 1 | Alta | Tokens guardados en claro en `user_tokens` | Spec | Hecho en `feature/domain-improvements` (PR #7) |
+| 2 | Alta | El outbox no reintenta: un fallo es un efecto perdido | Spec | Hecho en `feature/production-readiness`, sin espera creciente entre intentos |
+| 3 | Alta | El outbox deserializa cualquier `$type` | Acotado | Hecho en `feature/production-readiness` |
+| 4 | Alta | Swagger se publica en Producción | Acotado | Hecho en `feature/production-readiness` |
+| 5 | Media | Ninguna sección de opciones se valida al arrancar | Acotado | Hecho en `feature/production-readiness` (`Encryption` no se valida, porque nada la usa) |
+| 6 | Media | Producción no aplica migraciones | ADR | Hecho en `feature/production-readiness` ([ADR 0001](../architecture/adr/0001-apply-migrations-on-startup.md)) |
+| 7 | Media | Las tablas no tienen índice por `UserId` | Acotado | Hecho en las reingenierías de Coinly 2.0 |
 | 8 | Media | Los validadores de queries nunca se ejecutan | Acotado | Hecho en `feature/application-improvements` |
-| 9 | Media | `/health` no comprueba nada | Acotado | Pendiente |
-| 10 | Baja | `BudgetUpdatedEvent` lleva una entidad y no se usa | Acotado | Pendiente |
-| 11 | Baja | `ProcessOutboxJob` ignora el `CancellationToken` y registra demasiados logs | Acotado (con el punto 2) | Pendiente |
+| 9 | Media | `/health` no comprueba nada | Acotado | Hecho en `feature/production-readiness`, junto con `/alive` |
+| 10 | Baja | `BudgetUpdatedEvent` lleva una entidad y no se usa | Acotado | Hecho en las reingenierías de Coinly 2.0 |
+| 11 | Baja | `ProcessOutboxJob` ignora el `CancellationToken` y registra demasiados logs | Acotado (con el punto 2) | Hecho en `feature/production-readiness` |
 | 12 | Baja | `Update()` sobre entidades ya trackeadas | Acotado | Hecho en `feature/application-improvements` |
 | 13 | Baja | Tests de arquitectura con el error de `.Or()` | Acotado | Hecho en `feature/application-improvements` |
-| 14 | Baja | Los datos de prueba de los tests de dominio dependen de la fecha actual | Acotado | Pendiente |
+| 14 | Baja | Los datos de prueba de los tests de dominio dependen de la fecha actual | Acotado | Hecho en las reingenierías de Coinly 2.0 |
 
-Orden sugerido:
-
-1. **Primero:** los puntos 3, 4, 5 y 10. Son pequeños, independientes y quitan riesgo enseguida.
-2. **Después:** el 1 y el 2, cada uno con su spec.
-3. **El resto:** cuando se toque cada área.
+No queda ningún punto pendiente. Las secciones de abajo describen cada problema tal como estaba al encontrarlo, así que sus rutas y líneas corresponden al código anterior.
 
 ---
 
 ## Prioridad alta
 
 ### 1. Tokens guardados en claro en `user_tokens`
+
+> **Resuelto** en `feature/domain-improvements` (PR #7), al rehacer el agregado `Users`. Se aplicó toda la propuesta:
+>
+> - `user_tokens` guarda `RefreshTokenHash` (SHA-256, 64 caracteres fijos) con índice único, y `RefreshTokenHandler` busca por ese hash.
+> - El access token ya no se guarda: solo su id (`AccessTokenId`).
+> - Cada refresh revoca el token usado y emite uno nuevo.
+> - La rule `.claude/rules/authentication.md` documenta el resultado y las brechas que quedan.
+>
+> Lo que sigue describe el problema tal como estaba. Las rutas y líneas corresponden al código anterior.
 
 - **Dónde:**
   - `src/Aurora.Coinly.Domain/Users/UserToken.cs:6` y `:8`
