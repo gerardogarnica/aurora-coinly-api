@@ -30,14 +30,7 @@ internal sealed class UpdateUserHandler(
             return updateUserResult;
         }
 
-        try
-        {
-            await dbContext.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            return Result.Fail(UserErrors.ConcurrentUpdate);
-        }
+        await dbContext.SaveChangesAsync(cancellationToken);
 
         return Result.Ok();
     }

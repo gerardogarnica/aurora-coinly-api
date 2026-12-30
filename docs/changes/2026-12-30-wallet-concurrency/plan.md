@@ -308,7 +308,7 @@ Se registra antes que `ValidationBehavior`: Scrutor envuelve en el orden de regi
 
 Sin test nuevo: el conflicto lo cubre ahora `ConcurrencyBehaviorTests`. `RefreshTokenHandler` y `ChangePasswordHandler` conservan su `catch`, porque su respuesta es otra.
 
-- [ ] Quitar el `catch` y el error que deja de usarse
+- [x] Quitar el `catch` y el error que deja de usarse
 
 `src/Aurora.Coinly.Application/Users/UpdateUser/UpdateUserHandler.cs`:
 
@@ -342,9 +342,9 @@ Sin test nuevo: el conflicto lo cubre ahora `ConcurrencyBehaviorTests`. `Refresh
  }
 ```
 
-- [ ] `grep -rn "UserErrors.ConcurrentUpdate" src test --include=*.cs` no devuelve nada
-- [ ] `dotnet build "Aurora Coinly.slnx"` y `dotnet test "Aurora Coinly.slnx" --no-build`
-- [ ] Commit: `Use the common conflict error when updating the profile` con los dos ficheros y este plan
+- [x] `grep -rn "UserErrors.ConcurrentUpdate" src test --include=*.cs` no devuelve nada
+- [x] `dotnet build "Aurora Coinly.slnx"` y `dotnet test "Aurora Coinly.slnx" --no-build`
+- [x] Commit: `Use the common conflict error when updating the profile` con los dos ficheros y este plan
 
 ### Tarea 3: token de concurrencia en wallets y transacciones
 
