@@ -10,6 +10,8 @@ internal sealed class WalletConfiguration : IEntityTypeConfiguration<Wallet>
 
         builder.HasKey(x => x.Id);
 
+        builder.HasXminConcurrencyToken();
+
         builder.Property(x => x.Name).HasMaxLength(Wallet.MaxNameLength);
 
         builder.OwnsOne(x => x.Balance, y =>

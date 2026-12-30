@@ -357,7 +357,7 @@ Sin test nuevo: el conflicto lo cubre ahora `ConcurrencyBehaviorTests`. `Refresh
 - Modificar (generado): `src/Aurora.Coinly.Infrastructure/Database/Migrations/ApplicationDbContextModelSnapshot.cs`
 - Test, crear: `test/Aurora.Coinly.ArchitectureTests/InfrastructureLayerTests.cs`
 
-- [ ] Escribir el test que falla
+- [x] Escribir el test que falla
 
 `test/Aurora.Coinly.ArchitectureTests/InfrastructureLayerTests.cs`:
 
@@ -408,8 +408,8 @@ public class InfrastructureLayerTests : BaseTest
 }
 ```
 
-- [ ] Verlo fallar: `dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.ArchitectureTests --no-build --filter-class "Aurora.Coinly.ArchitectureTests.InfrastructureLayerTests"`. Fallan 2 de 4, `Transaction` y `Wallet`: se espera `["xmin"]` y la lista está vacía.
-- [ ] Implementar
+- [x] Verlo fallar: `dotnet build "Aurora Coinly.slnx"` y `dotnet test test/Aurora.Coinly.ArchitectureTests --no-build --filter-class "Aurora.Coinly.ArchitectureTests.InfrastructureLayerTests"`. Fallan 2 de 4, `Transaction` y `Wallet`: se espera `["xmin"]` y la lista está vacía.
+- [x] Implementar
 
 `src/Aurora.Coinly.Infrastructure/Configurations/WalletConfiguration.cs`:
 
@@ -431,12 +431,12 @@ public class InfrastructureLayerTests : BaseTest
          builder.Property(x => x.Description).HasMaxLength(Transaction.MaxDescriptionLength);
 ```
 
-- [ ] `dotnet build "Aurora Coinly.slnx"` y generar la migración: `dotnet ef migrations add AddConcurrencyTokens --no-build --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api --output-dir Database/Migrations`
-- [ ] Revisarla: `Up` solo tiene dos `AddColumn<uint>` de `xmin` (`wallets` y `transactions`) y `Down` sus dos `DropColumn`. Si trae algo más, para.
-- [ ] `dotnet build "Aurora Coinly.slnx"` y comprobar que el SQL no toca ninguna tabla: `dotnet ef migrations script InitialMigration AddConcurrencyTokens --no-build --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` solo contiene el `INSERT` en `coinly."__EFMigrationsHistory"`, y `dotnet ef migrations script AddConcurrencyTokens InitialMigration --no-build --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` solo su `DELETE`.
-- [ ] Ver pasar el test con los mismos comandos: 4 de 4
-- [ ] `dotnet ef migrations has-pending-model-changes --no-build --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` dice que no hay cambios
-- [ ] Commit: `Protect wallets and transactions from concurrent updates` con las dos configuraciones, los dos ficheros de la migración, el snapshot, el test y este plan
+- [x] `dotnet build "Aurora Coinly.slnx"` y generar la migración: `dotnet ef migrations add AddConcurrencyTokens --no-build --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api --output-dir Database/Migrations`
+- [x] Revisarla: `Up` solo tiene dos `AddColumn<uint>` de `xmin` (`wallets` y `transactions`) y `Down` sus dos `DropColumn`. Si trae algo más, para.
+- [x] `dotnet build "Aurora Coinly.slnx"` y comprobar que el SQL no toca ninguna tabla: `dotnet ef migrations script InitialMigration AddConcurrencyTokens --no-build --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` solo contiene el `INSERT` en `coinly."__EFMigrationsHistory"`, y `dotnet ef migrations script AddConcurrencyTokens InitialMigration --no-build --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` solo su `DELETE`.
+- [x] Ver pasar el test con los mismos comandos: 4 de 4
+- [x] `dotnet ef migrations has-pending-model-changes --no-build --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api` dice que no hay cambios
+- [x] Commit: `Protect wallets and transactions from concurrent updates` con las dos configuraciones, los dos ficheros de la migración, el snapshot, el test y este plan
 
 ### Tarea 4: los endpoints declaran el 409
 

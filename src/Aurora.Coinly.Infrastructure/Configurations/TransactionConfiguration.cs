@@ -10,6 +10,8 @@ internal sealed class TransactionConfiguration : IEntityTypeConfiguration<Transa
 
         builder.HasKey(x => x.Id);
 
+        builder.HasXminConcurrencyToken();
+
         builder.Property(x => x.Description).HasMaxLength(Transaction.MaxDescriptionLength);
 
         builder.OwnsOne(x => x.Amount, y =>
