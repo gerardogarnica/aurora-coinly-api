@@ -36,6 +36,10 @@ public static class DependencyInjection
 
     private static IServiceCollection AddBehaviors(this IServiceCollection services)
     {
+        // Each Decorate call wraps the previous ones, so these must stay first: ConcurrencyBehavior goes right around the handler
+        services.Decorate(typeof(ICommandHandler<,>), typeof(ConcurrencyBehavior.CommandHandler<,>));
+        services.Decorate(typeof(ICommandHandler<>), typeof(ConcurrencyBehavior.CommandBaseHandler<>));
+
         services.Decorate(typeof(IQueryHandler<,>), typeof(ValidationBehavior.QueryHandler<,>));
         services.Decorate(typeof(ICommandHandler<,>), typeof(ValidationBehavior.CommandHandler<,>));
         services.Decorate(typeof(ICommandHandler<>), typeof(ValidationBehavior.CommandBaseHandler<>));

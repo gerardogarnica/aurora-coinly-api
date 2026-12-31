@@ -28,6 +28,7 @@ public sealed class UpdateProfile : IBaseEndpoint
             .WithTags(EndpointTags.Users)
             .Produces(StatusCodes.Status202Accepted)
             .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
+            .Produces<ProblemDetails>(StatusCodes.Status409Conflict)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     }
 

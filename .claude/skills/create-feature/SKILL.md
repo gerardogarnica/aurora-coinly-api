@@ -51,10 +51,11 @@ The domain entity must already exist — if it does not, or a business rule has 
 Handlers are wrapped by decorators registered with Scrutor's `Decorate(...)` in `Application/DependencyInjection.cs`. Execution order:
 
 ```
-LoggingBehavior → PerformanceBehavior → ValidationBehavior → handler      (commands and queries)
+LoggingBehavior → PerformanceBehavior → ValidationBehavior → ConcurrencyBehavior → handler      (commands)
+LoggingBehavior → PerformanceBehavior → ValidationBehavior → handler                            (queries)
 ```
 
-Logging wraps validation so the log captures the full round-trip, including validation failures. `PerformanceBehavior` sits between them and logs a `Warning` for any request over 500 ms, measured in a `finally` so a request that throws is reported too. A failed validation returns a `ValidationError` (400 with an `errors` extension) without reaching the handler. `LoggingBehavior` logs a failure as `Warning` with its error code, and as `Error` only for `BaseErrorType.Failure`; expected outcomes (validation, not found, conflict, unauthorized) are not faults.
+Logging wraps validation so the log captures the full round-trip, including validation failures. `PerformanceBehavior` sits between them and logs a `Warning` for any request over 500 ms, measured in a `finally` so a request that throws is reported too. A failed validation returns a `ValidationError` (400 with an `errors` extension) without reaching the handler. `ConcurrencyBehavior` returns `ConcurrencyErrors.ConcurrentUpdate` (409) when another request changed the same row first, so handlers don't catch `DbUpdateConcurrencyException`; see `.claude/rules/concurrency.md`. `LoggingBehavior` logs a failure as `Warning` with its error code, and as `Error` only for `BaseErrorType.Failure`; expected outcomes (validation, not found, conflict, unauthorized) are not faults.
 
 ## Domain event handlers
 

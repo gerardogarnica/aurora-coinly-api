@@ -230,5 +230,5 @@ Every endpoint calls `.RequireAuthorization()`. Only `auth/login` and `auth/refr
 3. Never return a domain entity.
 4. Always pass `CancellationToken` to `handler.Handle(...)`.
 5. No manual validation — the validator runs in the pipeline.
-6. Declare the status codes the route can produce so the OpenAPI document matches reality: the success code with `.Produces(...)`, each error the handler can return with `.Produces<ProblemDetails>(...)` (`Validation` → 400, `NotFound` → 404, `Conflict` → 409, see `ApiResponses.GetStatusCodeFromError`), and always 500.
+6. Declare the status codes the route can produce so the OpenAPI document matches reality: the success code with `.Produces(...)`, each error the handler can return with `.Produces<ProblemDetails>(...)` (`Validation` → 400, `NotFound` → 404, `Conflict` → 409, see `ApiResponses.GetStatusCodeFromError`), and always 500. A command that updates or deletes a wallet, a transaction or a user also declares the 409 of a concurrent update.
 7. A new feature gets its tag constant in `Endpoints/EndpointTags.cs`.
