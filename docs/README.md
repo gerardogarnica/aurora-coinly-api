@@ -46,7 +46,7 @@ Una fila por carpeta de `changes/`.
 
 | Fecha | Tema | Estado | Tickets | Carpeta |
 |---|---|---|---|---|
-| 2026-12-30 | Operaciones simultáneas en wallets y transacciones | Aprobado | — | [2026-12-30-wallet-concurrency](changes/2026-12-30-wallet-concurrency/design.md) |
+| 2026-12-30 | Operaciones simultáneas en wallets y transacciones | Implementado | — | [2026-12-30-wallet-concurrency](changes/2026-12-30-wallet-concurrency/design.md) |
 
 ### Revisiones
 - [Remediación a corto plazo](reviews/short-term-remediation.md): 14 problemas encontrados al adaptar los agents y las rules, priorizados

@@ -1,9 +1,9 @@
 # Operaciones simultáneas en wallets y transacciones — Diseño
 
 **Fecha:** 2026-12-30
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** —
-**Rama:** `feature/wallet-concurrency` · **PR:** —
+**Rama:** `feature/wallet-concurrency` · **PR:** #20
 **Plan:** `docs/changes/2026-12-30-wallet-concurrency/plan.md`
 
 ## 1. Contexto y problema

@@ -1,9 +1,9 @@
 # Operaciones simultáneas en wallets y transacciones — Plan de implementación
 
 **Fecha:** 2026-12-30
-**Estado:** Aprobado
+**Estado:** Implementado
 **Tickets:** —
-**Rama:** `feature/wallet-concurrency` · **PR:** —
+**Rama:** `feature/wallet-concurrency` · **PR:** #20
 **Spec:** `docs/changes/2026-12-30-wallet-concurrency/design.md`
 
 **Objetivo:** si dos operaciones simultáneas cambian el mismo wallet o la misma transacción, solo una se guarda y la otra recibe un 409.
