@@ -596,10 +596,10 @@ Sin test: ningún proyecto comprueba la documentación de los endpoints. Se veri
 
 ## Verificación final
 
-- [ ] `dotnet test "Aurora Coinly.slnx"` sale con 0 (854 tests: 844 más los 10 nuevos)
-- [ ] `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api`
-- [ ] Agente `code-reviewer`, con este plan, el spec y lo que queda fuera de alcance
-- [ ] Verificación manual, con Git Bash, Node y Docker. Cambia `<temp>` por la carpeta temporal de la sesión, en formato `C:/...`; nada de esto se commitea.
+- [x] `dotnet test "Aurora Coinly.slnx"` sale con 0 (854 tests: 844 más los 10 nuevos)
+- [x] `dotnet ef migrations has-pending-model-changes --project src/Aurora.Coinly.Infrastructure --startup-project src/Aurora.Coinly.Api`
+- [x] Agente `code-reviewer`, con este plan, el spec y lo que queda fuera de alcance
+- [x] Verificación manual, con Git Bash, Node y Docker. Cambia `<temp>` por la carpeta temporal de la sesión, en formato `C:/...`; nada de esto se commitea.
 
 **1. Guardar el script** en `<temp>/race.mjs`:
 

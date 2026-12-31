@@ -19,6 +19,8 @@ paths:
 
 `ConcurrencyBehavior` (`Application/Abstractions/Behaviors`) is the innermost decorator of every command handler. It turns `DbUpdateConcurrencyException` into `ConcurrencyErrors.ConcurrentUpdate` (409, `Concurrency.ConcurrentUpdate`), so a handler needs no `catch` and an entity gets protected just by calling `HasXminConcurrencyToken()`. An endpoint whose command updates or deletes one of these entities declares the 409.
 
+EF throws the same exception when the row to update or delete no longer exists, with or without a token. So discarding the same budget, annual goal, savings contribution or expected income twice at once is also a 409, and those four discard endpoints declare it. Editing one of them while it is being discarded gives it too, but those endpoints don't declare it.
+
 - **It never retries, and neither should the client on its own.** Two transfers sent by a double click would both succeed. The client reloads the data and the person decides.
 - The whole row is guarded, so renaming a wallet while a payment uses it also conflicts. That is accepted.
 - Of two identical simultaneous requests, the second gets the 409, or the domain error (`Transaction.IsVoided`, 400) if it read after the first one saved.
